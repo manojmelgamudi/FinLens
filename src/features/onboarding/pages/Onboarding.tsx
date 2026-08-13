@@ -1,0 +1,289 @@
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { ChevronLeft, Check, PieChart, Users, Repeat, Image, FileText, FileSpreadsheet, MessageSquare } from "lucide-react";
+import { APP_LOGO } from "@/src/features/core/constants/branding";
+import { Button } from "@/src/features/core/components/Button";
+import { useAuth } from "@/src/features/auth/context/AuthContext";
+
+interface OnboardingProps {
+  onComplete: () => void;
+}
+
+export function Onboarding({ onComplete }: OnboardingProps) {
+  const [currentStep, setCurrentStep] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [localName, setLocalName] = useState("");
+  const { user, signInWithGoogle } = useAuth();
+
+  useEffect(() => {
+    if (user?.displayName && !localName) {
+      setLocalName(user.displayName);
+    }
+  }, [user?.displayName]);
+
+  const nextStep = () => {
+    if (currentStep < 6) {
+      setDirection(1);
+      setCurrentStep((prev) => prev + 1);
+    } else {
+      finishOnboarding();
+    }
+  };
+
+  const prevStep = () => {
+    if (currentStep > 0) {
+      setDirection(-1);
+      setCurrentStep((prev) => prev - 1);
+    }
+  };
+
+  const finishOnboarding = () => {
+    if (localName.trim()) {
+      localStorage.setItem("preferredLocalName", localName.trim());
+    }
+    onComplete();
+  };
+
+  const skipOnboarding = () => {
+    finishOnboarding();
+  };
+
+  const variants = {
+    enter: (direction: number) => {
+      return {
+        x: direction > 0 ? "100%" : "-100%",
+        opacity: 0,
+      };
+    },
+    center: {
+      zIndex: 1,
+      x: 0,
+      opacity: 1,
+    },
+    exit: (direction: number) => {
+      return {
+        zIndex: 0,
+        x: direction < 0 ? "100%" : "-100%",
+        opacity: 0,
+      };
+    },
+  };
+
+  const swipeConfidenceThreshold = 10000;
+  const swipePower = (offset: number, velocity: number) => {
+    return Math.abs(offset) * velocity;
+  };
+
+  const pages = [
+    // 0: Welcome
+    <div key="page-0" className="flex flex-col items-center justify-center h-full text-center px-6">
+      <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.1 }}>
+        <img src={APP_LOGO} alt="FinLens Logo" className="w-24 h-24 rounded-[22.5%] mb-6 mx-auto shadow-lg" />
+      </motion.div>
+      <h2 className="text-2xl font-bold text-white/95 tracking-tight mb-6">FinLens</h2>
+      <h1 className="text-4xl font-bold text-white tracking-tight mb-3">Finance, Clearly.</h1>
+      <p className="text-[17px] text-white/80 font-medium">Your money, organized in one simple place.</p>
+    </div>,
+
+    // 1: See your money clearly
+    <div key="page-1" className="flex flex-col items-center justify-center h-full text-center px-6">
+      <div className="w-20 h-20 bg-white/10 rounded-full flex items-center justify-center mb-8 backdrop-blur-md">
+        <PieChart size={40} className="text-white" />
+      </div>
+      <h1 className="text-3xl font-bold text-white tracking-tight mb-4">See your money clearly.</h1>
+      <p className="text-[17px] text-white/80 font-medium leading-relaxed max-w-[280px]">
+        Track income, expenses, and payments in one simple view.
+      </p>
+    </div>,
+
+    // 2: More than expenses
+    <div key="page-2" className="flex flex-col items-center justify-center h-full text-center px-6">
+      <div className="flex space-x-4 mb-8">
+        <div className="w-14 h-14 bg-white/10 rounded-full flex items-center justify-center backdrop-blur-md">
+          <Users size={28} className="text-white" />
+        </div>
+        <div className="w-14 h-14 bg-white/10 rounded-full flex items-center justify-center backdrop-blur-md">
+          <Repeat size={28} className="text-white" />
+        </div>
+      </div>
+      <h1 className="text-3xl font-bold text-white tracking-tight mb-4">More than expenses.</h1>
+      <p className="text-[17px] text-white/80 font-medium leading-relaxed max-w-[300px]">
+        Manage people, groups, debts, investments, savings goals, budgets, and accounts in one place.
+      </p>
+    </div>,
+
+    // 3: Start without an account
+    <div key="page-3" className="flex flex-col items-center justify-center h-full text-center px-6">
+      <div className="w-20 h-20 bg-white/10 rounded-full flex items-center justify-center mb-8 backdrop-blur-md">
+        <Check size={40} className="text-white" />
+      </div>
+      <h1 className="text-3xl font-bold text-white tracking-tight mb-4">No account required.</h1>
+      <p className="text-[17px] text-white/80 font-medium leading-relaxed max-w-[280px] mb-8">
+        Your data is stored securely on this device. You can start right away.
+      </p>
+      
+      {!user ? (
+        <button 
+          onClick={() => {
+            signInWithGoogle().then(() => nextStep()).catch(console.error);
+          }}
+          className="px-6 py-3 bg-white/5 hover:bg-white/10 text-white rounded-2xl font-semibold transition-colors flex items-center space-x-3 backdrop-blur-md border border-white/10"
+        >
+          <svg className="w-5 h-5 opacity-80" viewBox="0 0 24 24">
+            <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+            <path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+            <path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+            <path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+          </svg>
+          <span className="opacity-90">Optional: Sign in with Google</span>
+        </button>
+      ) : (
+        <div className="px-6 py-3 bg-white/10 text-white rounded-2xl font-semibold backdrop-blur-md flex items-center space-x-2 border border-white/20">
+           <Check size={18} />
+           <span>Signed in as {user.displayName || "Google User"}</span>
+        </div>
+      )}
+    </div>,
+
+    // 4: Import existing
+    <div key="page-4" className="flex flex-col items-center justify-center h-full text-center px-6">
+      <div className="grid grid-cols-2 gap-4 mb-8">
+        <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center backdrop-blur-md">
+          <Image size={24} className="text-white" />
+        </div>
+        <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center backdrop-blur-md">
+          <FileText size={24} className="text-white" />
+        </div>
+        <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center backdrop-blur-md">
+          <FileSpreadsheet size={24} className="text-white" />
+        </div>
+        <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center backdrop-blur-md">
+          <MessageSquare size={24} className="text-white" />
+        </div>
+      </div>
+      <h1 className="text-3xl font-bold text-white tracking-tight mb-4">AI Import.</h1>
+      <p className="text-[17px] text-white/80 font-medium leading-relaxed max-w-[300px]">
+        Scan receipts, copy-paste bank statements, or type naturally. FinLens uses AI to automatically categorize and log it.
+      </p>
+    </div>,
+
+    // 5: Personalize
+    <div key="page-5" className="flex flex-col items-center justify-center h-full text-center px-6 w-full">
+      <h1 className="text-3xl font-bold text-white tracking-tight mb-4">What should we call you?</h1>
+      <p className="text-[17px] text-white/80 font-medium mb-10">
+        Choose a name for your FinLens experience.
+      </p>
+      <div className="w-full max-w-[280px]">
+        <input
+          type="text"
+          value={localName}
+          onChange={(e) => setLocalName(e.target.value)}
+          placeholder="e.g. Kiran"
+          className="w-full bg-white/20 border border-white/30 text-white placeholder-white/50 rounded-2xl px-5 py-4 text-center text-lg font-semibold focus:outline-none focus:ring-2 focus:ring-white/50 backdrop-blur-md"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              nextStep();
+            }
+          }}
+        />
+      </div>
+    </div>,
+
+    // 6: You're all set
+    <div key="page-6" className="flex flex-col items-center justify-center h-full text-center px-6">
+      <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mb-8 shadow-lg">
+        <Check size={40} className="text-brand-primary text-emerald-500" />
+      </div>
+      <h1 className="text-4xl font-bold text-white tracking-tight mb-4">You're all set.</h1>
+      <p className="text-[17px] text-white/80 font-medium leading-relaxed max-w-[280px]">
+        Start by adding your first income or expense.
+      </p>
+    </div>
+  ];
+
+  return (
+    <div className="fixed inset-0 z-[9999] bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 flex flex-col overflow-hidden">
+      {/* Top Bar */}
+      <div className="absolute top-0 left-0 right-0 p-4 pt-[max(env(safe-area-inset-top,0px),16px)] flex justify-between items-center z-50">
+        {currentStep > 0 && currentStep < 6 ? (
+          <button onClick={prevStep} className="p-2 text-white/80 hover:text-white transition-colors rounded-full hover:bg-white/10">
+            <ChevronLeft size={28} />
+          </button>
+        ) : <div className="w-11" />}
+        
+        {currentStep < 6 && (
+          <button onClick={skipOnboarding} className="px-4 py-2 text-[16px] font-semibold text-white/80 hover:text-white transition-colors rounded-full hover:bg-white/10">
+            Skip
+          </button>
+        )}
+      </div>
+
+      {/* Pages */}
+      <div className="flex-1 relative">
+        <AnimatePresence initial={false} custom={direction}>
+          <motion.div
+            key={currentStep}
+            custom={direction}
+            variants={variants}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{
+              x: { type: "spring", stiffness: 300, damping: 30 },
+              opacity: { duration: 0.2 }
+            }}
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={1}
+            onDragEnd={(e, { offset, velocity }) => {
+              const swipe = swipePower(offset.x, velocity.x);
+              if (swipe < -swipeConfidenceThreshold) {
+                nextStep();
+              } else if (swipe > swipeConfidenceThreshold) {
+                prevStep();
+              }
+            }}
+            className="absolute inset-0 w-full h-full"
+          >
+            {pages[currentStep]}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      {/* Bottom Area */}
+      <div className="pb-[max(0px,32px)] px-6 pt-6 flex flex-col items-center z-50">
+        {/* Indicators */}
+        <div className="flex space-x-2 mb-8">
+          {pages.map((_, idx) => (
+            <div 
+              key={idx} 
+              className={`h-2 rounded-full transition-all duration-300 ${
+                idx === currentStep ? "w-6 bg-white" : "w-2 bg-white/30"
+              }`} 
+            />
+          ))}
+        </div>
+
+        {/* Buttons */}
+        <div className="w-full max-w-sm">
+          <Button 
+            fullWidth 
+            onClick={nextStep}
+            className="bg-white text-emerald-600 hover:bg-gray-50 active:scale-95 py-4 rounded-[20px] shadow-lg text-[17px] border-0"
+          >
+            {currentStep === 0 ? "Get Started" : currentStep === 6 ? "Start Using FinLens" : "Continue"}
+          </Button>
+          
+          {currentStep === 5 && (
+            <button 
+              onClick={skipOnboarding}
+              className="w-full mt-4 py-3 text-white/90 font-semibold text-[16px] hover:bg-white/10 rounded-2xl transition-colors"
+            >
+              Skip
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,635 @@
+import toast from "react-hot-toast";
+import { createPortal } from "react-dom";
+import React, { useState, useRef } from "react";
+import { Link } from "react-router-dom";
+import { useAuth } from "@/src/features/auth/context/AuthContext";
+import { useTheme } from "@/src/features/core/context/ThemeContext";
+import { db } from "@/src/features/core/db/db";
+import {
+  ChevronLeft,
+  LogOut,
+  User as UserIcon,
+  Moon,
+  Sun,
+  Monitor,
+  Download,
+  Upload,
+  Save,
+  Bell,
+  Trash2,
+  Shield,
+  Lock,
+  
+  Info,
+  ChevronRight, IndianRupee,
+  Target,
+  Wallet,
+  Landmark,
+  Repeat,
+  TrendingUp,
+  HelpCircle,
+  Mail,
+  BookOpen,
+  Database,
+  CheckCircle2,
+  MessageSquare,
+} from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
+import { useAppLock } from "@/src/features/auth/context/AppLockContext";
+import { useToast } from "@/src/features/core/context/ToastContext";
+import { APP_LOGO } from "@/src/features/core/constants/branding";
+import { AppLayout } from "@/src/features/core/components/AppLayout";
+import { PWAInstallPrompt } from "@/src/features/core/components/PWAInstallPrompt";
+import { FeedbackSuggestionsForm } from "../components/FeedbackSuggestionsForm";
+import { UserGuide } from "../components/UserGuide";
+import {
+  downloadFinLensBackup,
+  restoreFinLensBackup,
+  resetFinLensData,
+} from "@/src/features/core/services/backupService";
+export function Settings() {
+  const { user, signInWithGoogle, signOut, isLoading } = useAuth();
+  const localName = localStorage.getItem("preferredLocalName");
+  const localAvatar = localStorage.getItem("preferredLocalAvatar");
+  const { theme, setTheme } = useTheme();
+  const { pinEnabled, setPin } = useAppLock();
+  /* Mock states for toggles */ const [_pinEnabled, _setPinEnabled] =
+    useState(false);
+    const backupInputRef = useRef<HTMLInputElement>(null);
+
+  const handleRestoreBackup = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      try {
+        const text = event.target?.result as string;
+        const summary = await restoreFinLensBackup(text);
+        
+        setShowManageData(false);
+        const details = Object.entries(summary.collections)
+          .filter(([_, count]) => count > 0)
+          .map(([key, count]) => `${key}: ${count}`)
+          .join(", ");
+
+        setActionDialog({
+          title: "Import Successful",
+          message: `Restored ${summary.totalImportedRecords} total items (${details || "No records"}). Preferences restored: ${summary.preferencesRestored.join(", ") || "None"}.`
+        });
+      } catch (err: any) {
+        console.error(err);
+        toast.error(err?.message || "Failed to restore backup.");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  };
+
+  const handleBackupData = async () => {
+    try {
+      const payload = await downloadFinLensBackup();
+      setShowManageData(false);
+      setActionDialog({
+        title: "Export Successful",
+        message: `Complete backup created with ${payload.manifest.totalRecords} total items across all financial collections.`
+      });
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to backup data.");
+    }
+  };
+
+  const handlePinToggle = () => {
+    if (!pinEnabled) {
+      const pin = prompt("Enter a new 4-digit PIN:");
+      if (pin && pin.length === 4 && /^\d+$/.test(pin)) {
+        setPin(pin);
+        toast("PIN set successfully.");
+      } else if (pin) {
+        toast.error("Invalid PIN. It must be exactly 4 digits.");
+      }
+    } else {
+      setPin(null);
+      toast("PIN disabled.");
+    }
+  };
+  
+  const [showConfirmReset, setShowConfirmReset] = useState(false);
+  const handleResetData = () => {
+    setShowConfirmReset(true);
+  };
+  
+  const confirmResetData = async () => {
+    try {
+      await resetFinLensData();
+      setTheme("light");
+      setActionDialog({
+        title: "Reset Successful",
+        message: "All your local financial data and preferences have been permanently cleared."
+      });
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to reset data.");
+    }
+    setShowConfirmReset(false);
+  };
+  const [showAbout, setShowAbout] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
+  const [showManageData, setShowManageData] = useState(false);
+  const [showFeedbackForm, setShowFeedbackForm] = useState(false);
+  const [showUserGuide, setShowUserGuide] = useState(false);
+  const [actionDialog, setActionDialog] = useState<{title: string; message: string} | null>(null);
+  const handleAbout = () => setShowAbout(true);
+  const handleHelp = () => setShowHelp(true);
+  return (
+    <>
+      {" "}
+      <AnimatePresence>
+        {" "}
+        {showHelp && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            className="absolute inset-0 z-50"
+          >
+            <div className="flex flex-col h-full min-h-0 bg-[#F8F9FB] overflow-hidden relative">
+              <div className="bg-[#F8F9FB]">
+                <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
+                  <div className="px-6 pt-28 pb-6 flex items-center justify-between">
+                    <div className="flex items-center">
+                      <button
+                        onClick={() => setShowHelp(false)}
+                        className="p-2 -ml-2 mr-2 text-white hover:bg-white/20 rounded-full transition-colors"
+                      >
+                        <ChevronLeft size={24} />
+                      </button>
+                      <h1 className="text-[28px] font-bold text-white tracking-wide">
+                        Help & Contact Us
+                      </h1>
+                    </div>
+                  </div>
+                </header>
+              </div>
+
+              <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-4 space-y-6 bg-[#F8F9FB]">
+              <section>
+                <h2 className="text-[14px] font-bold text-text-secondary uppercase tracking-widest mb-4 ml-1">
+                  User Manual
+                </h2>
+                <div className="bg-surface rounded-[24px] border border-border shadow-sm overflow-hidden">
+                  <button 
+                    onClick={() => setShowUserGuide(true)} 
+                    className="p-5 w-full flex items-center space-x-4 hover:bg-black/5 transition-colors text-left"
+                  >
+                    <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary flex-shrink-0">
+                      <BookOpen size={20} />
+                    </div>
+                    <div>
+                      <h3 className="text-[16px] font-bold text-text-primary">FinLens Guide</h3>
+                      <p className="text-[14px] text-text-secondary mt-1">Everything you need to manage your money clearly.</p>
+                    </div>
+                  </button>
+                </div>
+              </section>
+
+              <section>
+                <h2 className="text-[14px] font-bold text-text-secondary uppercase tracking-widest mb-4 ml-1">
+                  Contact Support
+                </h2>
+                <div className="bg-surface rounded-[24px] border border-border shadow-sm overflow-hidden">
+                  <a href="mailto:support.finlens.info@gmail.com" className="p-5 flex items-center justify-between hover:bg-background/50 transition-colors w-full text-left block">
+                    <div className="flex items-center space-x-4">
+                      <div className="w-10 h-10 bg-success-bg rounded-full flex items-center justify-center text-success flex-shrink-0">
+                        <Mail size={20} />
+                      </div>
+                      <div>
+                        <h3 className="text-[16px] font-bold text-text-primary">Email Us</h3>
+                        <p className="text-[14px] text-text-secondary mt-1">support.finlens.info@gmail.com</p>
+                      </div>
+                    </div>
+                    <ChevronRight size={20} className="text-text-secondary" />
+                  </a>
+                </div>
+              </section>
+
+              <section>
+                <h2 className="text-[14px] font-bold text-text-secondary uppercase tracking-widest mb-4 ml-1">
+                  Feedback & Suggestions
+                </h2>
+                <div className="bg-surface rounded-[24px] border border-border shadow-sm overflow-hidden">
+                  <button onClick={() => setShowFeedbackForm(true)} className="p-5 flex items-center justify-between hover:bg-background/50 transition-colors w-full text-left block">
+                    <div className="flex items-center space-x-4">
+                      <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary flex-shrink-0">
+                        <MessageSquare size={20} />
+                      </div>
+                      <div>
+                        <h3 className="text-[16px] font-bold text-text-primary">Feedback & Suggestions</h3>
+                        <p className="text-[14px] text-text-secondary mt-1">Share ideas and help improve FinLens</p>
+                      </div>
+                    </div>
+                    <ChevronRight size={20} className="text-text-secondary" />
+                  </button>
+                </div>
+              </section>
+              </main>
+            </div>
+          </motion.div>
+        )}
+        
+        {/* Native Feedback Form Overlay */}
+        {showFeedbackForm && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            className="absolute inset-0 z-[60]"
+          >
+            <FeedbackSuggestionsForm onClose={() => setShowFeedbackForm(false)} />
+          </motion.div>
+        )}
+
+        {/* User Guide Overlay */}
+        {showUserGuide && (
+          <UserGuide onClose={() => setShowUserGuide(false)} />
+        )}
+
+        {showAbout && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            className="absolute inset-0 z-50"
+          >
+            <div className="flex flex-col h-full min-h-0 bg-[#F8F9FB] overflow-hidden relative">
+              <div className="bg-[#F8F9FB]">
+                <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
+                  <div className="px-6 pt-28 pb-6 flex items-center justify-between">
+                    <div className="flex items-center">
+                      <button
+                        onClick={() => setShowAbout(false)}
+                        className="p-2 -ml-2 mr-2 text-white hover:bg-white/20 rounded-full transition-colors"
+                      >
+                        <ChevronLeft size={24} />
+                      </button>
+                      <h1 className="text-[28px] font-bold text-white tracking-wide">
+                        About
+                      </h1>
+                    </div>
+                  </div>
+                </header>
+              </div>
+
+              <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-4 space-y-6 bg-[#F8F9FB]">
+              <div className="flex flex-col items-center w-full max-w-sm mx-auto">
+              {" "}
+              <img
+                src={APP_LOGO}
+                alt="FinLens Logo"
+                className="w-32 h-32 object-contain mb-6"
+              />{" "}
+              <h2 className="text-[28px] font-bold text-brand-gradient mb-1">
+                FinLens
+              </h2>{" "}
+              <p className="text-[17px] text-text-secondary font-medium mb-8">
+                Finance, Clearly.
+              </p>{" "}
+              <div className="bg-surface w-full rounded-[24px] border border-border shadow-sm p-6 space-y-4">
+                {" "}
+                <div className="flex justify-between items-center">
+                  {" "}
+                  <span className="text-text-secondary font-medium text-[15px]">
+                    App Version
+                  </span>{" "}
+                  <span className="text-text-primary font-bold text-[15px]">
+                    3.4.0
+                  </span>{" "}
+                </div>{" "}
+                <div className="flex justify-between items-center">
+                  {" "}
+                  <span className="text-text-secondary font-medium text-[15px]">
+                    Build Number
+                  </span>{" "}
+                  <span className="text-text-primary font-bold text-[15px]">
+                    2026.07
+                  </span>{" "}
+                </div>{" "}
+                <div className="flex justify-between items-center">
+                  {" "}
+                  <span className="text-text-secondary font-medium text-[15px]">
+                    Copyright
+                  </span>{" "}
+                  <span className="text-text-primary font-bold text-[15px]">
+                    &copy; 2026
+                  </span>{" "}
+                </div>{" "}
+                <div className="pt-4 mt-4 border-t border-border/50 text-[14px] text-text-secondary leading-relaxed">
+                  {" "}
+                  FinLens is a secure, offline-first personal finance manager
+                  designed to help you track finances clearly and
+                  efficiently.{" "}
+                </div>{" "}
+              </div>{" "}
+            </div>
+              </main>
+            </div>
+          </motion.div>
+        )}
+        {showManageData && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            className="absolute inset-0 z-50"
+          >
+            <div className="flex flex-col h-full min-h-0 bg-[#F8F9FB] overflow-hidden relative">
+              <div className="bg-[#F8F9FB]">
+                <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
+                  <div className="px-6 pt-28 pb-6 flex items-center justify-between">
+                    <div className="flex items-center">
+                      <button
+                        onClick={() => setShowManageData(false)}
+                        className="p-2 -ml-2 mr-2 text-white hover:bg-white/20 rounded-full transition-colors"
+                      >
+                        <ChevronLeft size={24} />
+                      </button>
+                      <h1 className="text-[28px] font-bold text-white tracking-wide">
+                        Manage Data
+                      </h1>
+                    </div>
+                  </div>
+                </header>
+              </div>
+
+              <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-4 space-y-6 bg-[#F8F9FB]">
+              <section>
+                <div className="bg-surface rounded-[24px] border border-border shadow-sm divide-y divide-border/50 overflow-hidden">
+                  <button
+                    onClick={handleBackupData}
+                    className="w-full p-5 flex items-center justify-between hover:bg-background/50 transition-colors"
+                  >
+                    <div className="flex items-center text-text-primary">
+                      <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary mr-4">
+                        <Upload size={20} />
+                      </div>
+                      <span className="text-[17px] font-bold">
+                        Export Data
+                      </span>
+                    </div>
+                    <ChevronRight size={20} className="text-text-secondary/50" />
+                  </button>
+
+                  <button
+                    onClick={() => backupInputRef.current?.click()}
+                    className="w-full p-5 flex items-center justify-between hover:bg-background/50 transition-colors"
+                  >
+                    <div className="flex items-center text-text-primary">
+                      <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary mr-4">
+                        <Download size={20} />
+                      </div>
+                      <span className="text-[17px] font-bold">
+                        Import Data
+                      </span>
+                    </div>
+                    <ChevronRight size={20} className="text-text-secondary/50" />
+                  </button>
+
+                  <Link
+                    to="/backup"
+                    className="w-full p-5 flex items-center justify-between hover:bg-background/50 transition-colors border-b border-border/50"
+                  >
+                    <div className="flex items-center text-text-primary">
+                      <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary mr-4">
+                        <Save size={20} />
+                      </div>
+                      <span className="text-[17px] font-bold">
+                        Backup Data
+                      </span>
+                    </div>
+                    <ChevronRight size={20} className="text-text-secondary/50" />
+                  </Link>
+
+                  <input
+                    type="file"
+                    accept=".json"
+                    ref={backupInputRef}
+                    onChange={handleRestoreBackup}
+                    className="hidden"
+                  />
+                </div>
+              </section>
+              </main>
+            </div>
+          </motion.div>
+        )}
+        
+        {showConfirmReset && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.95 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.95 }}
+              className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl"
+            >
+              <h3 className="text-xl font-bold text-gray-900 mb-3">Reset All Data?</h3>
+              <p className="text-gray-500 mb-6 text-[15px]">
+                This will permanently delete all your accounts, transactions, and settings. This action cannot be undone. Are you absolutely sure?
+              </p>
+              <div className="flex space-x-3">
+                <button
+                  onClick={() => setShowConfirmReset(false)}
+                  className="flex-1 py-3 bg-gray-100 text-gray-700 font-bold rounded-xl"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={confirmResetData}
+                  className="flex-1 py-3 bg-red-500 text-white font-bold rounded-xl"
+                >
+                  Yes, Reset
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+
+        {actionDialog && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.95 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.95 }}
+              className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl text-center"
+            >
+              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 text-green-600">
+                <CheckCircle2 size={32} />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">{actionDialog.title}</h3>
+              <p className="text-gray-500 mb-6 text-[15px]">
+                {actionDialog.message}
+              </p>
+              <button
+                onClick={() => setActionDialog(null)}
+                className="w-full py-3 bg-gray-100 hover:bg-gray-200 text-gray-900 font-bold rounded-xl transition-colors"
+              >
+                Okay
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <AppLayout hideBottomNav={false} header={null} className="bg-white p-0">
+        <div className="relative min-h-full">
+          <div className="absolute top-0 left-0 right-0 h-[380px] bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 z-0 rounded-b-[40px]" />
+          
+          <div className="relative z-10 pt-16 flex flex-col min-h-full">
+            <div className="flex flex-col items-center mb-8 text-white px-6">
+              <div className="w-24 h-24 rounded-full border-4 border-white/20 mb-4 bg-white/10 flex items-center justify-center overflow-hidden shadow-lg backdrop-blur-sm">
+                {localAvatar ? (
+                  <img src={localAvatar} alt="Profile" className="w-full h-full object-cover" />
+                ) : user?.photoURL ? (
+                  <img src={user.photoURL} alt="Profile" className="w-full h-full object-cover" />
+                ) : (
+                  <UserIcon size={40} className="text-white" />
+                )}
+              </div>
+              <h2 className="text-[22px] font-bold tracking-wide">
+                {user ? user.displayName?.split(" ")[0] || "User" : (localName || "Sign in to sync")}
+              </h2>
+              <p className="text-[14px] font-medium opacity-80 mt-1">
+                {user ? user.email : "Local Account"}
+              </p>
+            </div>
+
+            <div className="flex-1 bg-white rounded-t-[40px] px-8 pt-8 pb-4 shadow-[0_-8px_30px_rgba(0,0,0,0.08)]">
+              <div className="space-y-8">
+                <section>
+                  <h3 className="text-[13px] font-bold text-gray-400 uppercase tracking-wider mb-2">Account</h3>
+                  <div className="flex flex-col">
+                    <Link to="/profile" className="flex items-center justify-between py-4 border-b border-gray-100/60 hover:opacity-70 transition-opacity">
+                      <span className="text-[16px] font-bold text-gray-800">Profile</span>
+                      <ChevronRight size={18} className="text-gray-400" />
+                    </Link>
+                  </div>
+                </section>
+
+                <section>
+                  <h3 className="text-[13px] font-bold text-gray-400 uppercase tracking-wider mb-2">Features</h3>
+                  <div className="flex flex-col">
+                    <Link to="/accounts" className="flex items-center justify-between py-4 border-b border-gray-100/60 hover:opacity-70 transition-opacity">
+                      <span className="text-[16px] font-bold text-gray-800">Accounts & Balances</span>
+                      <ChevronRight size={18} className="text-gray-400" />
+                    </Link>
+                    <Link to="/loans" className="flex items-center justify-between py-4 border-b border-gray-100/60 hover:opacity-70 transition-opacity">
+                      <span className="text-[16px] font-bold text-gray-800">Debts</span>
+                      <ChevronRight size={18} className="text-gray-400" />
+                    </Link>
+                    <Link to="/recurring" className="flex items-center justify-between py-4 border-b border-gray-100/60 hover:opacity-70 transition-opacity">
+                      <span className="text-[16px] font-bold text-gray-800">Recurring Payments</span>
+                      <ChevronRight size={18} className="text-gray-400" />
+                    </Link>
+                    <Link to="/categories" className="flex items-center justify-between py-4 border-b border-gray-100/60 hover:opacity-70 transition-opacity">
+                      <span className="text-[16px] font-bold text-gray-800">Categories</span>
+                      <ChevronRight size={18} className="text-gray-400" />
+                    </Link>
+                    <Link to="/budgets" className="flex items-center justify-between py-4 border-b border-gray-100/60 hover:opacity-70 transition-opacity">
+                      <span className="text-[16px] font-bold text-gray-800">Budgets</span>
+                      <ChevronRight size={18} className="text-gray-400" />
+                    </Link>
+                    <Link to="/savings" className="flex items-center justify-between py-4 border-b border-gray-100/60 hover:opacity-70 transition-opacity">
+                      <span className="text-[16px] font-bold text-gray-800">Savings Goals</span>
+                      <ChevronRight size={18} className="text-gray-400" />
+                    </Link>
+                    <Link to="/investments" className="flex items-center justify-between py-4 border-b border-gray-100/60 hover:opacity-70 transition-opacity">
+                      <span className="text-[16px] font-bold text-gray-800">Investments</span>
+                      <ChevronRight size={18} className="text-gray-400" />
+                    </Link>
+                  </div>
+                </section>
+
+                <section>
+                  <h3 className="text-[13px] font-bold text-gray-400 uppercase tracking-wider mb-2">Appearance</h3>
+                  <div className="flex space-x-2 py-2">
+                    <button
+                      onClick={() => setTheme("light")}
+                      className={`flex-1 flex flex-row items-center justify-center space-x-2 py-3 rounded-[20px] transition-all ${theme === "light" ? "bg-gray-100 shadow-sm border border-gray-100 text-gray-900 font-bold" : "text-gray-500 hover:text-gray-900 font-medium"}`}
+                    >
+                      <Sun size={18} />
+                      <span className="text-[14px]">Light</span>
+                    </button>
+                    <button
+                      onClick={() => setTheme("dark")}
+                      className={`flex-1 flex flex-row items-center justify-center space-x-2 py-3 rounded-[20px] transition-all ${theme === "dark" ? "bg-gray-100 shadow-sm border border-gray-100 text-gray-900 font-bold" : "text-gray-500 hover:text-gray-900 font-medium"}`}
+                    >
+                      <Moon size={18} />
+                      <span className="text-[14px]">Dark</span>
+                    </button>
+                    <button
+                      onClick={() => setTheme("system")}
+                      className={`flex-1 flex flex-row items-center justify-center space-x-2 py-3 rounded-[20px] transition-all ${theme === "system" ? "bg-gray-100 shadow-sm border border-gray-100 text-gray-900 font-bold" : "text-gray-500 hover:text-gray-900 font-medium"}`}
+                    >
+                      <Monitor size={18} />
+                      <span className="text-[14px]">System</span>
+                    </button>
+                  </div>
+                </section>
+
+                <section>
+                  <h3 className="text-[13px] font-bold text-gray-400 uppercase tracking-wider mb-2">Notifications</h3>
+                  <div className="flex flex-col">
+                    <Link to="/settings/notifications" className="flex items-center justify-between py-4 border-b border-gray-100/60 hover:opacity-70 transition-opacity">
+                      <span className="text-[16px] font-bold text-gray-800">Push notifications</span>
+                      <ChevronRight size={18} className="text-gray-400" />
+                    </Link>
+                  </div>
+                </section>
+
+                <section>
+                  <h3 className="text-[13px] font-bold text-gray-400 uppercase tracking-wider mb-2">Data & Sync</h3>
+                  <div className="flex flex-col">
+                    <button onClick={() => setShowManageData(true)} className="flex items-center justify-between py-4 border-b border-gray-100/60 hover:opacity-70 transition-opacity">
+                      <span className="text-[16px] font-bold text-gray-800">Manage Data</span>
+                      <ChevronRight size={18} className="text-gray-400" />
+                    </button>
+                    <button onClick={handleResetData} className="flex items-center justify-between py-4 border-b border-gray-100/60 hover:opacity-70 transition-opacity">
+                      <span className="text-[16px] font-bold text-red-500">Reset All Data</span>
+                      <ChevronRight size={18} className="text-red-300" />
+                    </button>
+                  </div>
+                </section>
+
+                <section>
+                  <h3 className="text-[13px] font-bold text-gray-400 uppercase tracking-wider mb-2">About</h3>
+                  <div className="flex flex-col">
+                    <button onClick={handleHelp} className="flex items-center justify-between py-4 border-b border-gray-100/60 hover:opacity-70 transition-opacity">
+                      <span className="text-[16px] font-bold text-gray-800">Help & Support</span>
+                      <ChevronRight size={18} className="text-gray-400" />
+                    </button>
+                    <button onClick={() => setShowFeedbackForm(true)} className="flex items-center justify-between py-4 border-b border-gray-100/60 hover:opacity-70 transition-opacity">
+                      <span className="text-[16px] font-bold text-gray-800">Feedback & Suggestions</span>
+                      <ChevronRight size={18} className="text-gray-400" />
+                    </button>
+                    <button onClick={handleAbout} className="flex items-center justify-between py-4 hover:opacity-70 transition-opacity">
+                      <span className="text-[16px] font-bold text-gray-800">About FinLens</span>
+                      <ChevronRight size={18} className="text-gray-400" />
+                    </button>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </div>
+      </AppLayout>
+    </>
+  );
+}

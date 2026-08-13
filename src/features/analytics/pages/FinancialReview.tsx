@@ -1,0 +1,243 @@
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ChevronLeft, ChevronRight, TrendingUp, TrendingDown, Target, ShieldAlert, Sparkles, ArrowRight, User } from "lucide-react";
+import { AppLayout } from "@/src/features/core/components/AppLayout";
+import { useAnalyticsEngine } from "../utils/useAnalyticsEngine";
+import { AnalyticsPeriod, getDateRangeForPeriod } from "../utils/periodUtils";
+import { generateFinancialReview } from "../utils/reviewEngine";
+import { useLiveQuery } from "dexie-react-hooks";
+import { db } from "@/src/features/core/db/db";
+
+export function FinancialReview() {
+  const navigate = useNavigate();
+  const [period, setPeriod] = useState<AnalyticsPeriod>("This Month");
+
+  const analytics = useAnalyticsEngine(period);
+  const goals = useLiveQuery(() => db.savingsGoals.toArray()) || [];
+  const people = useLiveQuery(() => db.people.toArray()) || [];
+  
+  const report = generateFinancialReview(analytics, goals, people);
+
+  const cyclePeriod = (direction: 'prev' | 'next') => {
+    // Basic navigation cycle for demo purposes
+    if (period === "This Month" && direction === 'prev') setPeriod("Last Month");
+    if (period === "Last Month" && direction === 'next') setPeriod("This Month");
+  };
+
+  const renderChangeAmount = (change: { value: number; formatted: string } | null, isExpense = false) => {
+    if (!change) return <span className="text-gray-400">0%</span>;
+    
+    // For expenses, a negative percentage means spending decreased (which is good)
+    let isPositive = change.value > 0;
+    if (isExpense) isPositive = change.value < 0;
+
+    return (
+      <span className={`text-sm font-medium flex items-center ${isPositive ? 'text-green-500' : 'text-red-500'}`}>
+        {isPositive ? <TrendingUp size={14} className="mr-1"/> : <TrendingDown size={14} className="mr-1"/>}
+        {change.formatted.replace('+', '').replace('-', '')}
+      </span>
+    );
+  };
+
+  const maxTrend = Math.max(...report.trend.months.map(m => m.amount), 1);
+
+  return (
+    <AppLayout title="Financial Review" showBackButton>
+      
+      {/* Sticky Period Header */}
+      <div className="sticky top-0 z-10 bg-[#0F0F13]/90 backdrop-blur-md border-b border-[#2A2A35] pb-3 pt-2 px-4 mb-4 flex items-center justify-between">
+        <button onClick={() => cyclePeriod('prev')} className="p-2 text-gray-400 hover:text-white transition-colors" disabled={period !== 'This Month'}>
+          <ChevronLeft size={20} />
+        </button>
+        <div className="text-center">
+          <h2 className="text-lg font-bold text-white uppercase tracking-wider">{report.periodLabel} {report.isPartial && <span className="text-xs text-yellow-500 ml-2 bg-yellow-500/10 px-2 py-0.5 rounded-full">MTD</span>}</h2>
+        </div>
+        <button onClick={() => cyclePeriod('next')} className="p-2 text-gray-400 hover:text-white transition-colors" disabled={period !== 'Last Month'}>
+          <ChevronRight size={20} />
+        </button>
+      </div>
+
+      <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-forwards px-4">
+        
+        {/* Overview */}
+        <section className="bg-[#1A1A24] p-5 rounded-3xl border border-[#2A2A35]">
+          <h3 className="text-sm font-semibold text-gray-400 mb-4 uppercase tracking-wider">Overview</h3>
+          
+          <div className="space-y-5">
+            <div className="flex justify-between items-center">
+              <span className="text-gray-300 font-medium">Income</span>
+              <div className="text-right">
+                <span className="text-white font-bold block">₹{report.overview.income.toLocaleString()}</span>
+                {renderChangeAmount(report.overview.incomeChange)}
+              </div>
+            </div>
+            
+            <div className="flex justify-between items-center">
+              <span className="text-gray-300 font-medium">Spending</span>
+              <div className="text-right">
+                <span className="text-white font-bold block">₹{report.overview.spending.toLocaleString()}</span>
+                {renderChangeAmount(report.overview.spendingChange, true)}
+              </div>
+            </div>
+
+            <div className="flex justify-between items-center pt-4 border-t border-[#2A2A35]">
+              <span className="text-gray-300 font-medium">Savings</span>
+              <div className="text-right">
+                <span className="text-emerald-400 font-bold block">₹{report.overview.savings.toLocaleString()}</span>
+                {renderChangeAmount(report.overview.savingsChange)}
+              </div>
+            </div>
+
+            <div className="flex justify-between items-center">
+              <span className="text-gray-400 font-medium text-sm">Savings Rate</span>
+              <span className="text-white font-medium">{report.overview.savingsRate !== null ? report.overview.savingsRate.toFixed(1) : 0}%</span>
+            </div>
+          </div>
+        </section>
+
+        {/* 6-Month Trend */}
+        <section className="bg-[#1A1A24] p-5 rounded-3xl border border-[#2A2A35]">
+          <h3 className="text-sm font-semibold text-gray-400 mb-4 uppercase tracking-wider">6-Month Spending Trend</h3>
+          <div className="flex items-end justify-between h-32 mt-4 space-x-2">
+            {report.trend.months.map((point, index) => (
+              <div key={index} className="flex flex-col items-center flex-1 group">
+                <div 
+                  className={`w-full max-w-[24px] rounded-t-md transition-all duration-300 ${index === report.trend.months.length - 1 ? 'bg-indigo-500' : 'bg-[#2A2A35] group-hover:bg-[#3A3A45]'}`}
+                  style={{ height: `${(point.amount / maxTrend) * 100}%`, minHeight: '4px' }}
+                />
+                <span className="text-[10px] text-gray-500 mt-2">{point.label}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Top Spending */}
+        <section className="bg-[#1A1A24] p-5 rounded-3xl border border-[#2A2A35]">
+          <h3 className="text-sm font-semibold text-gray-400 mb-4 uppercase tracking-wider">Where Your Money Went</h3>
+          <div className="space-y-4">
+            {report.spendingBreakdown.categories.map((cat, i) => (
+              <div key={i} className="flex items-center justify-between" onClick={() => navigate('/transactions')}>
+                <div className="flex items-center">
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center mr-3" style={{ backgroundColor: cat.color + '20', color: cat.color }}>
+                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: cat.color }} />
+                  </div>
+                  <div>
+                    <h4 className="text-white font-medium">{cat.name}</h4>
+                    <p className="text-xs text-gray-400">{Math.round(cat.percentage)}%</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <span className="text-white font-medium block">₹{cat.amount.toLocaleString()}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <button onClick={() => navigate('/transactions')} className="mt-5 w-full py-3 rounded-xl bg-[#2A2A35] text-white font-medium hover:bg-[#3A3A45] transition-colors flex items-center justify-center">
+            View Spending <ArrowRight size={16} className="ml-2" />
+          </button>
+        </section>
+
+        {/* What Changed */}
+        {report.biggestChanges.length > 0 && (
+          <section className="bg-[#1A1A24] p-5 rounded-3xl border border-[#2A2A35]">
+            <h3 className="text-sm font-semibold text-gray-400 mb-4 uppercase tracking-wider">What Changed</h3>
+            <div className="space-y-4">
+              {report.biggestChanges.map((change, i) => (
+                <div key={i} className="flex items-center justify-between">
+                  <h4 className="text-white font-medium">{change.name}</h4>
+                  <div className="text-right">
+                    <span className={`font-medium block ${change.isIncrease ? 'text-red-400' : 'text-green-400'}`}>
+                      {change.isIncrease ? '+' : '-'}₹{change.changeAmount.toLocaleString()}
+                    </span>
+                    <span className="text-xs text-gray-400">{change.isIncrease ? '+' : '-'}{Math.round(change.changePercentage)}%</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Budgets & Goals Grid */}
+        <div className="grid grid-cols-2 gap-4">
+          <section className="bg-[#1A1A24] p-5 rounded-3xl border border-[#2A2A35]" onClick={() => navigate('/budgets')}>
+            <h3 className="text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider">Budgets</h3>
+            {report.budgets.overBudgetItems.length > 0 ? (
+              <div>
+                <span className="text-red-400 font-bold text-xl block">{report.budgets.overBudgetItems.length} Over</span>
+                <p className="text-xs text-gray-400 mt-1">Tap to review</p>
+              </div>
+            ) : (
+              <div>
+                <span className="text-green-400 font-bold text-xl block">All On Track</span>
+                <p className="text-xs text-gray-400 mt-1">{report.budgets.totalBudgets} budgets active</p>
+              </div>
+            )}
+          </section>
+
+          <section className="bg-[#1A1A24] p-5 rounded-3xl border border-[#2A2A35]" onClick={() => navigate('/analytics/net-worth')}>
+            <h3 className="text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider">Net Worth</h3>
+            <span className="text-white font-bold text-xl block">₹{(report.wealth.netWorth / 100000).toFixed(1)}L</span>
+            <span className={`text-xs mt-1 font-medium ${report.wealth.change >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+              {report.wealth.change >= 0 ? '+' : ''}₹{(report.wealth.change / 1000).toFixed(1)}K this month
+            </span>
+          </section>
+        </div>
+        
+        {/* Goals */}
+        {report.goals.length > 0 && (
+          <section className="bg-[#1A1A24] p-5 rounded-3xl border border-[#2A2A35]">
+            <h3 className="text-sm font-semibold text-gray-400 mb-4 uppercase tracking-wider">Goals Progress</h3>
+            <div className="space-y-4">
+              {report.goals.map((goal, i) => (
+                <div key={i}>
+                  <div className="flex justify-between items-end mb-2">
+                    <span className="text-white font-medium">{goal.name}</span>
+                    <span className="text-xs font-medium text-emerald-400">+{Math.round(goal.percentage)}%</span>
+                  </div>
+                  <div className="w-full bg-[#2A2A35] rounded-full h-1.5 mb-1 overflow-hidden">
+                    <div className="bg-emerald-500 h-1.5 rounded-full" style={{ width: `${Math.min(goal.percentage, 100)}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Key Changes */}
+        {report.keyChanges.length > 0 && (
+          <section className="bg-[#1A1A24] p-5 rounded-3xl border border-[#2A2A35]">
+            <h3 className="text-sm font-semibold text-gray-400 mb-4 uppercase tracking-wider flex items-center">
+              <Sparkles size={16} className="text-yellow-500 mr-2" /> Key Changes
+            </h3>
+            <ul className="space-y-3">
+              {report.keyChanges.map((change, i) => (
+                <li key={i} className="flex items-start">
+                  <div className="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-2 mr-3 flex-shrink-0" />
+                  <span className="text-gray-300 text-sm leading-relaxed">{change}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* AI Call to Action */}
+        <button 
+          onClick={() => navigate('/ask')}
+          className="w-full p-4 rounded-3xl bg-gradient-to-r from-indigo-500/20 to-purple-500/20 border border-indigo-500/30 flex items-center justify-between group hover:from-indigo-500/30 hover:to-purple-500/30 transition-all"
+        >
+          <div className="flex items-center">
+            <div className="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center mr-4">
+              <Sparkles className="text-indigo-400" size={20} />
+            </div>
+            <div className="text-left">
+              <h4 className="text-white font-medium">Ask FinLens</h4>
+              <p className="text-xs text-indigo-300">Summarize this month</p>
+            </div>
+          </div>
+          <ChevronRight size={20} className="text-indigo-400 group-hover:translate-x-1 transition-transform" />
+        </button>
+
+      </div>
+    </AppLayout>
+  );
+}

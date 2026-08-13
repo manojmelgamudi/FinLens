@@ -1,0 +1,318 @@
+import { NotificationPopupHandler } from "@/src/features/notifications/components/NotificationPopupHandler";
+import { PageTransition } from "@/src/features/core/components/PageTransition";
+import { NavigationProvider, useNavigationState } from "@/src/features/core/context/NavigationContext";
+/** * @license * SPDX-License-Identifier: Apache-2.0 */ import React, { lazy, Suspense } from "react";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Outlet,
+  useLocation,
+  Navigate
+} from "react-router-dom";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { NotificationSettingsProvider } from "@/src/features/notifications/store/NotificationSettingsStore";
+import { ThemeProvider } from "@/src/features/core/context/ThemeContext";
+import { AuthProvider } from "@/src/features/auth/context/AuthContext";
+import { AppLockProvider } from "@/src/features/auth/context/AppLockContext";
+import { LockScreen } from "@/src/features/auth/components/LockScreen";
+import { GlobalErrorBoundary } from "@/src/features/core/components/GlobalErrorBoundary";
+import { NotificationProvider } from "./features/notifications/store/NotificationStore";
+import { NotificationCenter } from "./features/notifications/components/NotificationCenter";
+import { NotificationRouter } from "./features/notifications/components/NotificationRouter";
+import { NotificationGenerator } from "./features/notifications/services/NotificationGenerator";
+import { ReminderEngine } from "./features/reminders/services/ReminderEngine";
+import { PaymentReminderSync } from "@/src/features/notifications/services/PaymentReminderSync";
+import { PaymentNotificationDeepLinkHandler } from "@/src/features/notifications/components/PaymentNotificationDeepLinkHandler";
+import { useEffect, useRef, useState } from "react";
+import { db } from "@/src/features/core/db/db";
+import { loadDefaultCategories } from "@/src/features/core/utils/defaults";
+
+try { NotificationGenerator.init(); } catch (e) { console.error(e); }
+try { ReminderEngine.init(); } catch (e) { console.error(e); }
+try { PaymentReminderSync.init(); } catch (e) { console.error(e); }
+import { SheetProvider } from "@/src/features/timeline/context/SheetContext";
+import { ToastProvider } from "@/src/features/core/context/ToastContext";
+import { Toaster } from "react-hot-toast";
+import { BottomNav } from "@/src/features/core/components/BottomNav";
+import { Home } from "@/src/features/home/pages/Home";
+import { TransactionsList } from "@/src/features/timeline/pages/TransactionsList";
+import { AddTransaction } from "@/src/features/timeline/pages/AddTransaction";
+import { Settings } from "@/src/features/settings/pages/Settings";
+import { NotificationSettings } from "@/src/features/settings/pages/NotificationSettings";
+import { BackupSettings } from "@/src/features/settings/pages/BackupSettings";
+import { Profile } from "@/src/features/settings/pages/Profile";
+import { People } from "@/src/features/people/pages/People";
+import { PersonLedger } from "@/src/features/people/pages/PersonLedger";
+import { GroupDetails } from "@/src/features/people/pages/GroupDetails";
+import { LoansList } from "@/src/features/loans/pages/Loans";
+import { RecurringList } from "@/src/features/recurring/pages/Recurring";
+import { AccountsList } from "@/src/features/accounts/pages/Accounts";
+import { BudgetsList } from "@/src/features/budgets/pages/Budgets";
+import { Categories } from "@/src/features/categories/pages/Categories";
+import { GlobalSearch } from "@/src/features/search/pages/GlobalSearch";
+import { Onboarding } from "@/src/features/onboarding/pages/Onboarding";
+import { PWAInstallPrompt } from "@/src/features/core/components/PWAInstallPrompt";
+import { SplashScreen } from "@/src/features/core/components/SplashScreen";
+
+const AiImport = lazy(() =>
+  import("@/src/features/import/pages/AiImport").then((module) => ({ default: module.AiImport })),
+);
+const Analytics = lazy(() =>
+  import("@/src/features/analytics/pages/Analytics").then((module) => ({ default: module.Analytics })),
+);
+const AskFinLensPage = lazy(() =>
+  import("@/src/features/analytics/pages/AskFinLensPage").then((module) => ({ default: module.AskFinLensPage })),
+);
+const FinancialReview = lazy(() =>
+  import("@/src/features/analytics/pages/FinancialReview").then((module) => ({ default: module.FinancialReview })),
+);
+const Investments = lazy(() =>
+  import("@/src/features/investments/pages/Investments").then((module) => ({ default: module.Investments })),
+);
+const SavingsGoals = lazy(() =>
+  import("@/src/features/savings/pages/SavingsGoals").then((module) => ({ default: module.SavingsGoals })),
+);
+const CategoryAnalytics = lazy(() =>
+  import("@/src/features/analytics/pages/CategoryAnalytics").then((module) => ({ default: module.CategoryAnalytics })),
+);
+const MerchantAnalytics = lazy(() =>
+  import("@/src/features/analytics/pages/MerchantAnalytics").then((module) => ({ default: module.MerchantAnalytics })),
+);
+const NetWorthDetails = lazy(() =>
+  import("@/src/features/analytics/pages/NetWorthDetails").then((module) => ({ default: module.NetWorthDetails })),
+);
+const FinancialOutlook = lazy(() =>
+  import("@/src/features/analytics/pages/FinancialOutlook").then((module) => ({ default: module.FinancialOutlook })),
+);
+const WhatIfSimulator = lazy(() =>
+  import("@/src/features/analytics/pages/WhatIfSimulator").then((module) => ({ default: module.WhatIfSimulator })),
+);
+const FinancialCalendar = lazy(() =>
+  import("@/src/features/calendar/pages/FinancialCalendar").then((module) => ({ default: module.FinancialCalendar })),
+);
+
+const withTransition = (Component, disableSwipeBack = false) => (
+  <PageTransition disableSwipeBack={disableSwipeBack}>
+    <Suspense fallback={<RouteFallback />}>
+      <Component />
+    </Suspense>
+  </PageTransition>
+);
+
+function RouteFallback() {
+  return (
+    <div className="flex-1 w-full max-w-md mx-auto h-full bg-background px-5 pt-12 animate-pulse">
+      <div className="h-8 w-40 rounded-xl bg-surface" />
+      <div className="mt-8 space-y-4">
+        <div className="h-32 rounded-[28px] bg-surface" />
+        <div className="h-24 rounded-[28px] bg-surface" />
+        <div className="h-24 rounded-[28px] bg-surface" />
+      </div>
+    </div>
+  );
+}
+function AnimatedRoutes() {
+  const location = useLocation();
+  const { direction } = useNavigationState();
+  const showBottomNav = ["/", "/transactions", "/people", "/analytics", "/settings"].includes(location.pathname);
+  
+  return (
+    <div className="relative flex-1 w-full h-full flex flex-col">
+      {/* Routes must keep a stable identity. Keying this tree by location.key
+          remounted every page on back/forward and caused the visible flash. */}
+      <div className="relative flex-1 min-h-0 w-full overflow-hidden">
+        <AnimatePresence initial={false} custom={direction}>
+          <Routes location={location}>
+          <Route path="/backup" element={withTransition(BackupSettings)} />
+          <Route path="/profile" element={withTransition(Profile)} />
+          <Route path="/" element={<Layout />}>
+            <Route index element={withTransition(Home, true)} />
+            <Route path="transactions" element={withTransition(TransactionsList, true)} />
+            <Route path="people" element={withTransition(People, true)} />
+            <Route path="settings" element={withTransition(Settings, true)} />
+          </Route>
+          <Route path="/settings/notifications" element={withTransition(NotificationSettings)} />
+          <Route path="/loans" element={withTransition(LoansList)} />
+          <Route path="/recurring" element={withTransition(RecurringList)} />
+          <Route path="/accounts" element={withTransition(AccountsList)} />
+          <Route path="/categories" element={withTransition(Categories)} />
+          <Route path="/budgets" element={withTransition(BudgetsList)} />
+          <Route path="/analytics" element={withTransition(Analytics)} />
+          <Route path="/analytics/ask" element={<Navigate to="/search" replace />} />
+          <Route path="/analytics/category/:categoryId" element={withTransition(CategoryAnalytics)} />
+          <Route path="/analytics/merchant/:merchantId" element={withTransition(MerchantAnalytics)} />
+          <Route path="/analytics/net-worth" element={withTransition(NetWorthDetails)} />
+          <Route path="/analytics/review" element={withTransition(FinancialReview)} />
+          <Route path="/analytics/outlook" element={withTransition(FinancialOutlook)} />
+          <Route path="/analytics/what-if" element={withTransition(WhatIfSimulator)} />
+          <Route path="/investments" element={withTransition(Investments)} />
+          <Route path="/savings" element={withTransition(SavingsGoals)} />
+          <Route path="/search" element={withTransition(GlobalSearch)} />
+          <Route path="/settings" element={withTransition(Settings, true)} />
+          <Route path="/settings/backup" element={withTransition(BackupSettings)} />
+          <Route path="/calendar" element={withTransition(FinancialCalendar)} />
+          <Route path="/import" element={withTransition(AiImport)} />
+          <Route path="/add" element={withTransition(AddTransaction)} />
+          <Route path="/edit/:id" element={withTransition(AddTransaction)} />
+          <Route path="/person/:id" element={withTransition(PersonLedger)} />
+          <Route path="/group/:id" element={withTransition(GroupDetails)} />
+
+          <Route path="/transactions/:id" element={<NotificationRouter type="transaction" />} />
+          <Route path="/recurring/:id" element={<NotificationRouter type="bill" />} />
+          <Route path="/budgets/:id" element={<NotificationRouter type="budget" />} />
+          <Route path="/people/:id" element={<NotificationRouter type="person" />} />
+          <Route path="/savings-goals/:id" element={<NotificationRouter type="saving" />} />
+        </Routes>
+        </AnimatePresence>
+      </div>
+      <AnimatePresence>
+        {showBottomNav && <BottomNav />}
+      </AnimatePresence>
+    </div>
+  );
+}
+function Layout() {
+  return (
+    <Outlet />
+  );
+}
+export default function App() {
+  const initialized = useRef(false);
+  const [showSplash, setShowSplash] = useState(true);
+  const [showOnboarding, setShowOnboarding] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    // Splash timer removed here, will hide after init
+  }, []);
+
+  useEffect(() => {
+    if (initialized.current) return;
+    initialized.current = true;
+    const init = async () => {
+      await loadDefaultCategories();
+      try {
+        const defaultAccount = await db.accounts.get("default_cash");
+        if (!defaultAccount) {
+          await db.accounts.add({
+            id: "default_cash",
+            name: "Cash",
+            type: "cash",
+            color: "#4ade80",
+            balance: 0,
+            allowNegativeBalance: true,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+          });
+        }
+      } catch (e) {
+        console.error("Failed to init default data", e);
+      }
+      
+      try {
+        const allTx = await db.transactions.toArray();
+        const pendingMap = new Map<string, any[]>();
+        const toDelete: string[] = [];
+        const seen = new Set<string>();
+
+        for (const tx of allTx) {
+          if (tx.isDeleted) continue;
+          
+          if (tx.isPending && tx.recurringItemId) {
+            // Group pending transactions by recurringItemId AND occurrence date
+            const key = `${tx.recurringItemId}-${tx.date}`;
+            if (!pendingMap.has(key)) pendingMap.set(key, []);
+            pendingMap.get(key)!.push(tx);
+          } else {
+            // Deduplicate regular identical bugs
+            const key = `${tx.amount}-${tx.category}-${tx.type}-${tx.date}-${tx.note || ""}`;
+            if (seen.has(key)) {
+              toDelete.push(tx.id!);
+            } else {
+              seen.add(key);
+            }
+          }
+        }
+        
+        // Process pending duplicates
+        for (const [key, txs] of pendingMap.entries()) {
+          if (txs.length > 1) {
+            // Sort by createdAt ascending to keep the oldest
+            txs.sort((a, b) => a.createdAt - b.createdAt);
+            // Delete all except the first one
+            for (let i = 1; i < txs.length; i++) {
+              toDelete.push(txs[i].id);
+            }
+          }
+        }
+
+        if (toDelete.length > 0) {
+          await Promise.all(toDelete.map(id => db.transactions.update(id, { isDeleted: true })));
+          console.log("Cleaned up duplicate transactions:", toDelete.length);
+        }
+
+        const hasCompleted = localStorage.getItem("finlens_onboarding_completed") === "true";
+        if (!hasCompleted) {
+          const txCount = await db.transactions.count();
+          if (txCount > 0) {
+            localStorage.setItem("finlens_onboarding_completed", "true");
+            setShowOnboarding(false);
+          } else {
+            setShowOnboarding(true);
+          }
+        } else {
+          setShowOnboarding(false);
+        }
+
+        // Hide splash after init completes
+        setTimeout(() => setShowSplash(false), 300);
+
+      } catch (e) {
+        console.error("Duplicate cleanup failed", e);
+      }
+    };
+    init();
+  }, []);
+  return (
+    <MotionConfig reducedMotion="user" transition={{ type: "spring", stiffness: 360, damping: 32, mass: 0.7 }}>
+    <ThemeProvider defaultTheme="system">
+      <ToastProvider>
+      <Toaster position="top-center" containerStyle={{ top: 20, zIndex: 999999 }} />
+      <AuthProvider>
+        <NotificationSettingsProvider>
+        <NotificationProvider>
+        <AppLockProvider>
+        <BrowserRouter>
+          <NavigationProvider>
+          <SheetProvider>
+            <div className="app-viewport bg-background sm:bg-zinc-900 items-center selection:bg-primary/20">
+              <GlobalErrorBoundary>
+                <NotificationPopupHandler />
+                <PaymentNotificationDeepLinkHandler />
+                {showOnboarding === false && <AnimatedRoutes />}
+                <AnimatePresence>
+                  {showOnboarding === true && (
+                    <Onboarding onComplete={() => {
+                      localStorage.setItem("finlens_onboarding_completed", "true");
+                      setShowOnboarding(false);
+                    }} />
+                  )}
+                </AnimatePresence>
+              </GlobalErrorBoundary>
+              <NotificationCenter />
+              <PWAInstallPrompt />
+              <LockScreen />
+              <AnimatePresence>{showSplash && <SplashScreen />}</AnimatePresence>
+            </div>
+          </SheetProvider>
+        </NavigationProvider>
+        </BrowserRouter>
+        </AppLockProvider>
+        </NotificationProvider>
+        </NotificationSettingsProvider>
+      </AuthProvider>
+      </ToastProvider>
+    </ThemeProvider>
+    </MotionConfig>
+  );
+}

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32" />
+    <link rel="icon" type="image/png" href="/favicon-16x16.png" sizes="16x16" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0, viewport-fit=cover" />
+    
+    <title>FinLens - Finance, Clearly.</title>
+    
+    <meta name="description" content="A clear and simple personal finance manager." />
+    
+    <!-- PWA primary color -->
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
+    
+    <!-- iOS support -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="FinLens" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <script>
+      (function() {
+        try {
+          var theme = localStorage.getItem('finlens-ui-theme');
+          var root = document.documentElement;
+          if (!theme) theme = 'light';
+          if (theme === 'system') {
+            theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          root.classList.add(theme);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root">
+      <svg width="0" height="0" style="position:absolute; width:0; height:0;">
+        <defs>
+          <linearGradient id="brandGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#00a8ff" />
+            <stop offset="50%" stop-color="#00ffcc" />
+            <stop offset="100%" stop-color="#39ff14" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <style>
+        #splash {
+          position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999;
+          background-color: #ffffff;
+          animation: splash-fade-in 360ms ease-out both;
+        }
+        #splash img { animation: splash-mark-in 480ms cubic-bezier(.2,.8,.2,1) both; }
+        #splash h1 { color: #09090b; font-family: sans-serif; font-size: 28px; font-weight: bold; margin: 0; letter-spacing: -0.02em; }
+        #splash p { color: #52525b; font-family: sans-serif; font-size: 14px; font-weight: 600; letter-spacing: .08em; margin: 6px 0 0; text-transform: uppercase; }
+        @keyframes splash-fade-in { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes splash-mark-in { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+        html.dark #splash { background-color: #09090b; }
+        html.dark #splash h1 { color: #ffffff; }
+        html.dark #splash p { color: #a1a1aa; }
+      </style>
+      <div id="splash">
+        <img src="/app-icon-master.png" alt="FinLens Logo" style="width:120px;height:120px;object-fit:contain;margin-bottom:16px; border-radius: 22.5%;" />
+        <h1>FinLens</h1>
+        <p>Finance, Clearly.</p>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,101 @@
+import React, { useMemo } from "react";
+import { useLiveQuery } from "dexie-react-hooks";
+import { db } from "@/src/features/core/db/db";
+import { Users, ChevronRight } from "lucide-react";
+import { calculateGroupBalances } from "../utils/groupBalances";
+import { formatCurrency } from "@/src/features/core/utils/utils";
+
+interface GroupListProps {
+  searchTerm: string;
+  onGroupClick: (groupId: string) => void;
+}
+
+export function GroupList({ searchTerm, onGroupClick }: GroupListProps) {
+  const groups = useLiveQuery(() => db.groups.filter(g => !g.isDeleted).toArray()) || [];
+  const transactions = useLiveQuery(() => db.transactions.filter(t => !t.isDeleted).toArray()) || [];
+
+  const groupsWithStats = useMemo(() => {
+    return groups.map(group => {
+      const groupTx = transactions.filter(t => t.groupId === group.id);
+      const balances = calculateGroupBalances(group.memberIds, groupTx);
+      const userBalance = balances["you"] || 0; // Negative means user owes, Positive means user is owed
+      
+      // Calculate how many people are in the group
+      // "you" is included in memberIds usually, so member count is memberIds.length
+      const memberCount = group.memberIds.length;
+      
+      return {
+        ...group,
+        userBalance,
+        memberCount
+      };
+    }).filter(g => {
+      if (!searchTerm) return true;
+      return g.name.toLowerCase().includes(searchTerm.toLowerCase());
+    }).sort((a, b) => a.name.localeCompare(b.name));
+  }, [groups, transactions, searchTerm]);
+
+  if (groupsWithStats.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center px-4">
+        <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4 text-gray-400">
+          <Users size={32} strokeWidth={1.5} />
+        </div>
+        <h3 className="text-[17px] font-bold text-gray-900 mb-1">
+          No groups found
+        </h3>
+        <p className="text-[15px] text-gray-500 max-w-[200px] leading-relaxed">
+          {searchTerm ? "Try adjusting your search." : "Create a group to share expenses."}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col">
+      {groupsWithStats.map(group => {
+        return (
+          <div
+            key={group.id}
+            onClick={() => onGroupClick(group.id)}
+            className="flex items-center px-5 py-3 cursor-pointer active:bg-gray-50 transition-colors bg-white mb-2 mx-4 rounded-2xl shadow-sm border border-black/[0.03]"
+          >
+            <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-gray-900 font-bold text-lg mr-4 shrink-0 overflow-hidden">
+              <Users size={24} className="text-gray-400" />
+            </div>
+            
+            <div className="flex-1 min-w-0 pr-2 pb-1 pt-1">
+              <div className="flex items-center justify-between mb-0.5">
+                <h3 className="text-[17px] font-semibold text-gray-900 truncate">
+                  {group.name}
+                </h3>
+              </div>
+              <div className="flex items-center justify-between">
+                <p className="text-[15px] text-gray-500 truncate pr-2">
+                  {group.memberCount} members
+                </p>
+                <div
+                  className={`flex flex-col items-end text-[15px] font-medium shrink-0 ${
+                    group.userBalance === 0 ? "text-gray-500" : 
+                    group.userBalance > 0 ? "text-emerald-500" : "text-rose-500"
+                  }`}
+                >
+                  {group.userBalance === 0
+                    ? "Settled"
+                    : group.userBalance > 0
+                    ? `Owed ${formatCurrency(group.userBalance)}`
+                    : `Owes ${formatCurrency(Math.abs(group.userBalance))}`
+                  }
+                </div>
+              </div>
+            </div>
+            
+            <div className="h-full self-stretch flex items-center pb-1 pt-1 pl-1">
+              <ChevronRight size={18} className="text-gray-300 shrink-0" />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

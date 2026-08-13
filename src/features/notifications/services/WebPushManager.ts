@@ -1,0 +1,239 @@
+import { v4 as uuidv4 } from "uuid";
+
+export type PushPermissionStatus =
+  | "unsupported"
+  | "ios-pwa-required"
+  | "permission-required"
+  | "permission-denied"
+  | "enabled"
+  | "disabled";
+
+const INSTALLATION_ID_KEY = "finlens_installation_id";
+const INSTALLATION_TOKEN_KEY = "finlens_installation_token";
+
+function urlBase64ToUint8Array(base64String: string) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
+export class WebPushManager {
+  static getInstallationId(): string {
+    let id = localStorage.getItem(INSTALLATION_ID_KEY);
+    if (!id) {
+      id = `inst_${uuidv4()}`;
+      localStorage.setItem(INSTALLATION_ID_KEY, id);
+    }
+    return id;
+  }
+
+  static getInstallationToken(): string | null {
+    return localStorage.getItem(INSTALLATION_TOKEN_KEY);
+  }
+
+  static setInstallationToken(token: string) {
+    localStorage.setItem(INSTALLATION_TOKEN_KEY, token);
+  }
+
+  static isIOS(): boolean {
+    if (typeof window === "undefined" || typeof navigator === "undefined") return false;
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream;
+  }
+
+  static isStandalonePWA(): boolean {
+    if (typeof window === "undefined") return false;
+    const isMediaStandalone = window.matchMedia("(display-mode: standalone)").matches;
+    const isNavStandalone = (navigator as any).standalone === true;
+    return isMediaStandalone || isNavStandalone;
+  }
+
+  static isSupported(): boolean {
+    if (typeof window === "undefined" || typeof navigator === "undefined") return false;
+    const hasSW = "serviceWorker" in navigator;
+    const hasPush = "PushManager" in window;
+    const hasNotif = "Notification" in window;
+    return hasSW && hasPush && hasNotif;
+  }
+
+  static async getPermissionStatus(): Promise<PushPermissionStatus> {
+    if (this.isIOS() && !this.isStandalonePWA()) {
+      return "ios-pwa-required";
+    }
+
+    if (!this.isSupported()) {
+      return "unsupported";
+    }
+
+    const permission = Notification.permission;
+    if (permission === "denied") {
+      return "permission-denied";
+    }
+
+    if (permission === "default") {
+      return "permission-required";
+    }
+
+    // Check if active push subscription exists
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      return sub ? "enabled" : "disabled";
+    } catch (e) {
+      return "disabled";
+    }
+  }
+
+  static async enablePushNotifications(accountId?: string | null): Promise<{ success: boolean; message?: string }> {
+    if (this.isIOS() && !this.isStandalonePWA()) {
+      return {
+        success: false,
+        message: "On iOS, Web Push requires adding FinLens to your Home Screen first. Tap Share -> Add to Home Screen.",
+      };
+    }
+
+    if (!this.isSupported()) {
+      return {
+        success: false,
+        message: "Push Notifications are not supported in this browser environment.",
+      };
+    }
+
+    try {
+      // 1. Request Notification Permission
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") {
+        return {
+          success: false,
+          message: "Notification permission was denied. Please allow notifications in browser settings.",
+        };
+      }
+
+      // 2. Fetch Public VAPID Key from Server
+      const vapidRes = await fetch("/api/push/vapid-key");
+      if (!vapidRes.ok) {
+        throw new Error("Failed to fetch VAPID key from server.");
+      }
+      const { publicKey } = await vapidRes.json();
+      if (!publicKey) {
+        throw new Error("Server did not return a valid public VAPID key.");
+      }
+
+      // 3. Ensure Service Worker is Ready
+      let reg: ServiceWorkerRegistration;
+      if ("serviceWorker" in navigator) {
+        reg = await navigator.serviceWorker.ready;
+      } else {
+        throw new Error("Service Worker is not active.");
+      }
+
+      // 4. Get or Create PushSubscription
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(publicKey),
+        });
+      }
+
+      // 5. Register with FinLens Backend
+      const installationId = this.getInstallationId();
+      const installationToken = this.getInstallationToken();
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+
+      const regRes = await fetch("/api/push/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          installationId,
+          installationToken,
+          subscription: sub,
+          timezone,
+          appVersion: "1.0.0",
+          permissionState: "granted",
+          accountId: accountId || null,
+        }),
+      });
+
+      if (!regRes.ok) {
+        const errJson = await regRes.json();
+        throw new Error(errJson.message || "Failed registering subscription on server.");
+      }
+
+      const regData = await regRes.json();
+      if (regData.installationToken) {
+        this.setInstallationToken(regData.installationToken);
+      }
+
+      return { success: true };
+    } catch (err: any) {
+      console.error("[WebPushManager] Failed to enable push notifications:", err);
+      return {
+        success: false,
+        message: err.message || "Failed enabling push notifications.",
+      };
+    }
+  }
+
+  static async disablePushNotifications(): Promise<boolean> {
+    try {
+      if (this.isSupported()) {
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription();
+        if (sub) {
+          await sub.unsubscribe();
+        }
+      }
+      return true;
+    } catch (e) {
+      console.error("[WebPushManager] Error disabling push notifications:", e);
+      return false;
+    }
+  }
+
+  static async linkAccount(accountId: string): Promise<boolean> {
+    try {
+      const installationId = this.getInstallationId();
+      const installationToken = this.getInstallationToken();
+
+      const res = await fetch("/api/push/link-account", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          installationId,
+          installationToken,
+          accountId,
+        }),
+      });
+
+      return res.ok;
+    } catch (e) {
+      console.error("[WebPushManager] Failed linking account:", e);
+      return false;
+    }
+  }
+
+  static async sendTestPush(): Promise<{ success: boolean; message: string }> {
+    try {
+      const installationId = this.getInstallationId();
+      const res = await fetch("/api/push/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ installationId }),
+      });
+
+      const data = await res.json();
+      if (res.ok && data.success) {
+        return { success: true, message: "Test notification sent! Check your device lock screen/notification bar." };
+      } else {
+        return { success: false, message: data.message || "Failed to send test notification." };
+      }
+    } catch (e: any) {
+      return { success: false, message: e.message || "Network error sending test push." };
+    }
+  }
+}

@@ -1,0 +1,266 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-background: var(--color-bg);
+  --color-surface: var(--color-surface-bg);
+  --color-primary: var(--color-primary-bg);
+  --color-primary-foreground: var(--color-primary-fg);
+  --color-text-primary: var(--color-text-main);
+  --color-text-secondary: var(--color-text-muted);
+  --color-border: var(--color-border-line);
+  --color-glass: var(--color-glass-bg);
+  --color-glass-border: var(--color-glass-border-line);
+  --color-success: var(--color-success-main);
+  --color-success-bg: var(--color-success-surface);
+  --color-danger: var(--color-danger-main);
+  --color-danger-bg: var(--color-danger-surface);
+
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+}
+
+@layer base {
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior-y: none;
+    margin: 0;
+    padding: 0;
+    background-color: var(--color-bg);
+  }
+
+  #root {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--color-bg);
+    display: flex;
+    flex-direction: column;
+  }
+
+  :root {
+    /* The app shell owns one stable CSS viewport. JS records viewport data for
+       diagnostics only; it must not overwrite this height after hydration. */
+    --finlens-viewport-height: 100%;
+    --finlens-visual-viewport-height: 100%;
+
+    --color-bg: #f2f2f7;
+    --color-surface-bg: #ffffff;
+    --color-primary-bg: #000000;
+    --color-primary-fg: #ffffff;
+    --color-text-main: #000000;
+    --color-text-muted: #3c3c4399;
+    --color-border-line: #3c3c432e;
+    --color-glass-bg: rgba(255, 255, 255, 0.75);
+    --color-glass-border-line: rgba(0, 0, 0, 0.05);
+    --color-success-main: #34c759;
+    --color-success-surface: #e5fbe9;
+    --color-danger-main: #ff3b30;
+    --color-danger-surface: #ffeceb;
+
+    /*
+     * Centralized layout variables for floating bottom navigation & page clearance.
+     */
+    /* Updated from the actual navigation rect, not a device or pill-height
+       assumption. The extra 12px is visual breathing room above the control. */
+
+    /* Clearance for subpages/detail pages without bottom navigation */
+  }
+
+  .dark {
+    --color-bg: #f2f2f7;
+    --color-surface-bg: #ffffff;
+    --color-primary-bg: #000000;
+    --color-primary-fg: #ffffff;
+    --color-text-main: #000000;
+    --color-text-muted: #3c3c4399;
+    --color-border-line: #3c3c432e;
+    --color-glass-bg: rgba(255, 255, 255, 0.75);
+    --color-glass-border-line: rgba(0, 0, 0, 0.05);
+    --color-success-main: #34c759;
+    --color-success-surface: #e5fbe9;
+    --color-danger-main: #ff3b30;
+    --color-danger-surface: #ffeceb;
+  }
+
+  /* Removed duplicate html, body, root definition since it's above */
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text-main);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .app-viewport {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    position: relative;
+    background-color: var(--color-bg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .app-viewport :is(button, a, input, select, textarea) {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .app-viewport :is(button, a) {
+    transition: transform 180ms cubic-bezier(.2, .8, .2, 1),
+      box-shadow 180ms cubic-bezier(.2, .8, .2, 1),
+      background-color 180ms cubic-bezier(.2, .8, .2, 1),
+      opacity 180ms ease;
+  }
+
+  .app-viewport button:not(:disabled):active,
+  .app-viewport a:active {
+    transform: scale(.97);
+  }
+
+  .app-viewport [data-scroll-container],
+  .app-viewport .overflow-y-auto {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    scroll-behavior: smooth;
+  }
+
+  /* Global form control responsive constraints */
+  input, select, textarea, button {
+    max-width: 100%;
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+  
+  /* Fix aggressive intrinsic sizing of iOS date pickers */
+  input[type="datetime-local"], 
+  input[type="date"], 
+  input[type="time"],
+  input[type="month"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+}
+
+@layer utilities {
+  .glass {
+    background-color: var(--color-glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+  .glass-nav {
+    background-color: var(--color-glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--color-glass-border-line);
+  }
+  .glass-header {
+    background-color: var(--color-glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--color-glass-border-line);
+    
+  }
+  .glass-card {
+    background-color: var(--color-glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--color-glass-border-line);
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  }
+
+  /*
+   * This shell, rather than the page or document root, owns the iOS bottom
+   * inset. It is fixed at the physical viewport edge so its background extends
+   * through the home-indicator region. The control card remains safely above it.
+   */
+
+
+
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .sheet-scroll-lock {
+    overflow: hidden !important;
+    touch-action: none;
+  }
+  
+  /* FinLens Brand Gradient Utilities */
+  .bg-brand-gradient {
+    background: linear-gradient(to right, #00a8ff, #00ffcc, #39ff14);
+  }
+  
+  .text-brand-gradient {
+    background: linear-gradient(to right, #00a8ff, #00ffcc, #39ff14);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+  }
+  
+  .border-brand-gradient {
+    border-color: transparent !important;
+    background-image: linear-gradient(var(--color-surface-bg), var(--color-surface-bg)), linear-gradient(to right, #00a8ff, #00ffcc, #39ff14) !important;
+    background-origin: border-box !important;
+    background-clip: padding-box, border-box !important;
+  }
+  
+  .fill-brand-gradient {
+    fill: url(#brandGradient);
+  }
+  
+  .stroke-brand-gradient {
+    stroke: url(#brandGradient);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-only, .print-only * {
+    visibility: visible !important;
+  }
+  .print-only {
+    display: block !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 20px;
+  }
+}

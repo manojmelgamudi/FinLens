@@ -1,0 +1,353 @@
+import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
+import { motion } from "motion/react";
+import { X, ArrowRightLeft, Folder } from "lucide-react";
+import { DateUtils } from "@/src/features/core/utils/dateUtils";
+import { Button } from "@/src/features/core/components/Button";
+import { Person, Group, TransactionType, Transaction } from "@/src/features/core/types/types";
+import { db } from "@/src/features/core/db/db";
+import { useLiveQuery } from "dexie-react-hooks";
+
+interface GroupSettlementSheetProps {
+  isOpen: boolean;
+  onClose: () => void;
+  group: Group;
+  people: Person[];
+  balances: Record<string, number>;
+  initialPayerId?: string;
+  initialPayeeId?: string;
+  initialAmount?: number;
+  transactionToEdit?: Transaction | null;
+}
+
+export function GroupSettlementSheet({
+  isOpen,
+  onClose,
+  group,
+  people,
+  balances,
+  initialPayerId,
+  initialPayeeId,
+  initialAmount,
+  transactionToEdit,
+}: GroupSettlementSheetProps) {
+  const accounts = useLiveQuery(() => db.accounts.toArray()) || [];
+  const categories = useLiveQuery(() => db.categories.toArray()) || [];
+  const sortedCategories = React.useMemo(
+    () => [...categories].sort((a, b) => a.name.localeCompare(b.name)),
+    [categories]
+  );
+
+  const allMembers = React.useMemo(() => {
+    const list = [{ id: "you", name: "You" }];
+    group.memberIds.forEach((id) => {
+      if (id !== "you") {
+        const p = people.find((person) => person.id === id);
+        list.push({ id, name: p?.name || "Unknown" });
+      }
+    });
+    return list;
+  }, [group.memberIds, people]);
+
+  const [payerId, setPayerId] = useState<string>("you");
+  const [payeeId, setPayeeId] = useState<string>("");
+  const [amount, setAmount] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      if (transactionToEdit) {
+        const pId =
+          transactionToEdit.splitDetails?.payerId ||
+          (transactionToEdit.type === "group_settlement_paid" ? "you" : transactionToEdit.personId || "you");
+        const rId =
+          transactionToEdit.splitDetails?.payeeId ||
+          (transactionToEdit.type === "group_settlement_paid" ? transactionToEdit.personId || "you" : "you");
+        setPayerId(pId);
+        setPayeeId(rId);
+        const amt = transactionToEdit.splitDetails?.totalAmount || transactionToEdit.amount;
+        setAmount(amt ? amt.toString() : "");
+        setSelectedCategory(transactionToEdit.category || "");
+        setSelectedAccountId(transactionToEdit.accountId || null);
+      } else if (initialPayerId && initialPayeeId) {
+        setPayerId(initialPayerId);
+        setPayeeId(initialPayeeId);
+        if (initialAmount && initialAmount > 0) {
+          setAmount(initialAmount.toString());
+        }
+      } else {
+        const memberEntries = Object.entries(balances || {});
+        const debtor = memberEntries.filter(([id, b]) => b < 0).sort((a, b) => a[1] - b[1])[0];
+        const creditor = memberEntries.filter(([id, b]) => b > 0).sort((a, b) => b[1] - a[1])[0];
+
+        let defaultPayer = debtor ? debtor[0] : allMembers[0]?.id || "you";
+        let defaultPayee = creditor ? creditor[0] : (allMembers.find((m) => m.id !== defaultPayer)?.id || "you");
+
+        if (defaultPayer === defaultPayee) {
+          const other = allMembers.find((m) => m.id !== defaultPayer);
+          if (other) defaultPayee = other.id;
+        }
+
+        setPayerId(defaultPayer);
+        setPayeeId(defaultPayee);
+
+        if (debtor && creditor && !amount) {
+          const autoAmt = Math.min(Math.abs(debtor[1]), creditor[1]);
+          if (autoAmt > 0) {
+            setAmount(autoAmt.toFixed(2));
+          }
+        }
+      }
+    }
+  }, [isOpen, transactionToEdit, initialPayerId, initialPayeeId, initialAmount, group, people]);
+
+  const handleSave = async () => {
+    const numAmount = parseFloat(amount);
+    if (!payerId || !payeeId || payerId === payeeId || isNaN(numAmount) || numAmount <= 0) return;
+
+    const { TransactionEngine } = await import("@/src/features/timeline/utils/transactions");
+
+    let txType: TransactionType = "group_settlement_paid";
+    if (payerId === "you") {
+      txType = "group_settlement_paid";
+    } else if (payeeId === "you") {
+      txType = "group_settlement_received";
+    } else {
+      txType = "group_settlement_paid";
+    }
+
+    const accountToUse =
+      payerId === "you" || payeeId === "you"
+        ? selectedAccountId === "none"
+          ? undefined
+          : selectedAccountId || undefined
+        : undefined;
+
+    const matchedCategoryObj = categories.find((c) => c.name === selectedCategory);
+    const payerName = allMembers.find((m) => m.id === payerId)?.name || "Member";
+    const payeeName = allMembers.find((m) => m.id === payeeId)?.name || "Member";
+    const personId = payerId !== "you" ? payerId : payeeId;
+
+    const txData = {
+      type: txType,
+      amount: numAmount,
+      category: selectedCategory || "Person Ledger",
+      categoryId: matchedCategoryObj?.id,
+      note: `Settlement: ${payerName} paid ${payeeName}`,
+      accountId: accountToUse,
+      groupId: group.id,
+      personId: personId,
+      splitDetails: {
+        totalAmount: numAmount,
+        payerId: payerId,
+        payeeId: payeeId,
+        splitMethod: "exact" as const,
+        participants: [{ personId: payeeId, allocatedShare: numAmount }],
+      },
+    };
+
+    if (transactionToEdit?.id) {
+      await TransactionEngine.update(transactionToEdit.id, txData);
+    } else {
+      await TransactionEngine.add({
+        ...txData,
+        date: DateUtils.todayCalendarDate(),
+      });
+    }
+
+    onClose();
+    setAmount("");
+    setSelectedCategory("");
+  };
+
+  if (!isOpen) return null;
+
+  const isInvalid = !payerId || !payeeId || payerId === payeeId || !amount || parseFloat(amount) <= 0;
+
+  return createPortal(
+    <div className="fixed inset-0 z-[150] flex items-end sm:items-center justify-center">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        onClick={onClose}
+        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+      />
+
+      <motion.div
+        initial={{ y: "100%" }}
+        animate={{ y: 0 }}
+        exit={{ y: "100%" }}
+        transition={{ type: "spring", damping: 25, stiffness: 200 }}
+        className="w-full sm:w-[500px] h-full sm:h-[80vh] sm:rounded-[32px] bg-background shadow-2xl relative z-10 flex flex-col overflow-hidden"
+      >
+        <div className="flex-none pt-[max(env(safe-area-inset-top,0px),16px)] pb-5 px-5 border-b border-border/40 flex items-center justify-between bg-surface/50 backdrop-blur-md">
+          <h2 className="text-xl font-bold text-text-primary">
+            {transactionToEdit ? "Edit Settlement" : "Record Settlement"}
+          </h2>
+          <button
+            onClick={onClose}
+            className="w-8 h-8 rounded-full bg-surface border border-border flex items-center justify-center text-text-secondary active:scale-95 transition-transform"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-5 space-y-6">
+          <div className="bg-surface rounded-2xl p-4 border border-border space-y-3">
+            <div className="flex items-center justify-between space-x-2">
+              <div className="flex-1">
+                <label className="block text-[11px] font-bold text-text-secondary uppercase tracking-wider mb-1.5">
+                  Payer (Who Paid)
+                </label>
+                <select
+                  value={payerId}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setPayerId(val);
+                    if (val === payeeId) {
+                      const other = allMembers.find((m) => m.id !== val);
+                      if (other) setPayeeId(other.id);
+                    }
+                  }}
+                  className="w-full py-2.5 px-3 bg-background border border-border/60 rounded-xl text-[14px] font-semibold text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                >
+                  {allMembers.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const prevPayer = payerId;
+                  setPayerId(payeeId);
+                  setPayeeId(prevPayer);
+                }}
+                className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 hover:bg-primary/20 active:scale-95 transition-all mt-5"
+                title="Swap Payer and Payee"
+              >
+                <ArrowRightLeft size={18} />
+              </button>
+
+              <div className="flex-1">
+                <label className="block text-[11px] font-bold text-text-secondary uppercase tracking-wider mb-1.5">
+                  Payee (Who Received)
+                </label>
+                <select
+                  value={payeeId}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setPayeeId(val);
+                    if (val === payerId) {
+                      const other = allMembers.find((m) => m.id !== val);
+                      if (other) setPayerId(other.id);
+                    }
+                  }}
+                  className="w-full py-2.5 px-3 bg-background border border-border/60 rounded-xl text-[14px] font-semibold text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                >
+                  {allMembers.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="text-center pt-1 text-[13px] text-text-secondary font-medium">
+              <span className="text-primary font-bold">
+                {allMembers.find((m) => m.id === payerId)?.name || "Payer"}
+              </span>{" "}
+              paid{" "}
+              <span className="text-primary font-bold">
+                {allMembers.find((m) => m.id === payeeId)?.name || "Payee"}
+              </span>
+            </div>
+          </div>
+
+          <div className="text-center mb-6">
+            <input
+              type="number"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              placeholder="0.00"
+              className="w-full text-center text-5xl font-bold bg-transparent border-none focus:outline-none text-text-primary mb-2"
+            />
+            <p className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest">
+              Amount
+            </p>
+          </div>
+
+          {(payerId === "you" || payeeId === "you") && accounts.length > 0 && (
+            <div>
+              <label className="block text-[13px] font-semibold text-text-secondary uppercase tracking-wider mb-2">
+                Account (Cash {payerId === "you" ? "Out / Paid From" : "In / Received To"})
+              </label>
+              <div className="flex space-x-2 overflow-x-auto no-scrollbar pb-1">
+                <button
+                  onClick={() => setSelectedAccountId("none")}
+                  className={`px-4 py-2 rounded-xl text-[14px] transition-colors shrink-0 ${
+                    selectedAccountId === "none" || !selectedAccountId
+                      ? "bg-brand-gradient text-black font-bold shadow-sm"
+                      : "bg-surface text-text-primary font-medium hover:bg-surface/80"
+                  }`}
+                >
+                  None
+                </button>
+                {accounts.map((acc) => (
+                  <button
+                    key={acc.id}
+                    onClick={() => setSelectedAccountId(acc.id)}
+                    className={`px-4 py-2 rounded-xl text-[14px] transition-colors shrink-0 ${
+                      selectedAccountId === acc.id
+                        ? "bg-brand-gradient text-black font-bold shadow-sm"
+                        : "bg-surface text-text-primary font-medium hover:bg-surface/80"
+                    }`}
+                  >
+                    {acc.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div>
+            <label className="block text-[13px] font-semibold text-text-secondary uppercase tracking-wider mb-2">
+              Category (Optional)
+            </label>
+            <div className="relative">
+              <Folder
+                size={18}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none z-10"
+              />
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="w-full pl-10 pr-8 py-3 bg-surface border-none rounded-xl text-[15px] focus:outline-none text-text-primary appearance-none cursor-pointer"
+              >
+                <option value="">Select Category (Optional)</option>
+                {sortedCategories.map((c) => (
+                  <option key={c.id} value={c.name}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-5 border-t border-border/40 bg-surface/30 pb-[calc(1.25rem+0px)]">
+          <Button onClick={handleSave} disabled={isInvalid} className="w-full h-14 text-[17px]">
+            {transactionToEdit ? "Update Settlement" : "Save Settlement"}
+          </Button>
+        </div>
+      </motion.div>
+    </div>,
+    document.body
+  );
+}

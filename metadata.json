@@ -1,0 +1,8 @@
+{
+  "name": "FinLens",
+  "description": "Progressive Web App for tracking finances offline-first. Tagline: Finance, Clearly.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
