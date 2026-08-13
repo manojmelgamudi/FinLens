@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
-import { ChevronLeft, MoreVertical, Plus, Trash2, X, IndianRupee, ReceiptIndianRupee } from "lucide-react";
+import { ChevronLeft, MoreVertical, Plus, Trash2, X, IndianRupee, FileText, ReceiptIndianRupee } from "lucide-react";
 import { db } from "@/src/features/core/db/db";
 import { calculateGroupBalances, simplifyDebts, Debt } from "../utils/groupBalances";
 import { formatCurrency } from "@/src/features/core/utils/utils";
@@ -83,10 +83,6 @@ export function GroupDetails() {
 
   const header = (
     <div className="bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[40px] shadow-sm relative overflow-hidden flex flex-col w-full text-white">
-      {/* Decorative elements */}
-      <div className="absolute top-[-10%] right-[-20%] w-[350px] h-[350px] rounded-full bg-white/10 blur-3xl mix-blend-overlay pointer-events-none"></div>
-      <div className="absolute bottom-[-10%] left-[-10%] w-[250px] h-[250px] rounded-full bg-white/10 blur-2xl mix-blend-overlay pointer-events-none"></div>
-      
       <header className="px-5 pt-[max(env(safe-area-inset-top,0px),16px)] pb-4 flex items-center justify-between relative z-50 w-full">
         <div className="flex items-center">
           <button
@@ -136,7 +132,7 @@ export function GroupDetails() {
                     }}
                     className="w-full flex items-center px-4 py-3 text-sm hover:bg-background transition-colors"
                   >
-                    <ReceiptIndianRupee size={16} className="mr-3 text-text-secondary" /> Group Statement
+                    <FileText size={16} className="mr-3 text-text-secondary" /> Group Statement
                   </button>
                   <div className="border-t border-border/50 my-1"></div>
                   <button

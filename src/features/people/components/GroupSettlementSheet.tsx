@@ -199,7 +199,7 @@ export function GroupSettlementSheet({
             <div className="flex items-center justify-between space-x-2">
               <div className="flex-1">
                 <label className="block text-[11px] font-bold text-text-secondary uppercase tracking-wider mb-1.5">
-                  Payer (Who Paid)
+                  From
                 </label>
                 <select
                   value={payerId}
@@ -229,14 +229,14 @@ export function GroupSettlementSheet({
                   setPayeeId(prevPayer);
                 }}
                 className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 hover:bg-primary/20 active:scale-95 transition-all mt-5"
-                title="Swap Payer and Payee"
+                title="Swap From and To"
               >
                 <ArrowRightLeft size={18} />
               </button>
 
               <div className="flex-1">
                 <label className="block text-[11px] font-bold text-text-secondary uppercase tracking-wider mb-1.5">
-                  Payee (Who Received)
+                  To
                 </label>
                 <select
                   value={payeeId}

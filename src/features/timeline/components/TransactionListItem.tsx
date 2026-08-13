@@ -7,14 +7,15 @@ import { TransactionDisplayIcon } from "@/src/features/timeline/components/Trans
 
 export interface TransactionListItemProps {
   id: string;
-  primaryLabel: string;
-  secondaryLabel: string;
+  primaryLabel: React.ReactNode;
+  secondaryLabel: React.ReactNode;
   amount: number;
   type: string;
   category?: string;
   subcategory?: string;
   hideDivider?: boolean;
   isOverdue?: boolean;
+  showOverdueBadge?: boolean;
   dueStatusLabel?: React.ReactNode;
   
   // Custom swipe actions
@@ -40,6 +41,7 @@ export const TransactionListItem = React.memo<TransactionListItemProps>(({
   subcategory,
   hideDivider = false,
   isOverdue = false,
+  showOverdueBadge = false,
   dueStatusLabel,
   onEdit,
   onDelete,
@@ -131,9 +133,16 @@ export const TransactionListItem = React.memo<TransactionListItemProps>(({
         
         {/* Middle Content */}
         <div className="flex-1 min-w-0 mr-3 flex flex-col justify-center py-1 gap-[2px]">
-          <p className="text-[16px] font-semibold text-gray-900 leading-tight truncate">
-            {primaryLabel}
-          </p>
+          <div className="flex items-center gap-2">
+            <p className="text-[16px] font-semibold text-gray-900 leading-tight truncate">
+              {primaryLabel}
+            </p>
+            {showOverdueBadge && (
+              <span className="bg-rose-100 text-rose-600 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-widest shrink-0">
+                Overdue
+              </span>
+            )}
+          </div>
           {dueStatusLabel && (
             <div className={`text-[14px] truncate ${isOverdue ? "text-rose-500 font-medium" : "text-gray-900 font-medium"}`}>
               {dueStatusLabel}

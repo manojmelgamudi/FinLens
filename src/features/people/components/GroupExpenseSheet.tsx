@@ -180,9 +180,6 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
         className="w-full sm:w-[500px] h-full sm:h-[85vh] sm:rounded-[32px] bg-background shadow-2xl relative z-10 flex flex-col overflow-hidden"
       >
         <div className="flex-none pt-[max(env(safe-area-inset-top,0px),16px)] pb-8 px-5 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 flex items-center justify-between text-white rounded-b-[40px] relative overflow-hidden shadow-sm">
-          {/* Decorative elements */}
-          <div className="absolute top-[-50%] right-[-10%] w-[200px] h-[200px] rounded-full bg-white/10 blur-2xl mix-blend-overlay pointer-events-none"></div>
-          
           <h2 className="text-xl font-bold relative z-10 text-white">{transactionToEdit ? "Edit" : "Add"} Group Expense</h2>
           <button
             onClick={onClose}

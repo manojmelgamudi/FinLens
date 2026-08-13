@@ -99,21 +99,21 @@ export function AccountsList() {
     <div className="flex flex-col h-full min-h-0 bg-[#F8F9FB] overflow-hidden relative">
       <div className="bg-[#F8F9FB]">
         <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
-          <div className="px-6 pt-28 pb-6 flex items-center justify-between">
-            <div className="flex items-center">
+          <div className="px-6 pt-28 pb-6 flex items-center justify-between w-full">
+            <div className="flex items-center min-w-0 flex-1">
               <button
                 onClick={() => navigate(-1)}
-                className="p-2 -ml-2 mr-2 text-white hover:bg-white/20 rounded-full transition-colors"
+                className="p-2 -ml-2 mr-2 text-white hover:bg-white/20 rounded-full transition-colors shrink-0"
               >
                 <ChevronLeft size={24} />
               </button>
-              <h1 className="text-[28px] font-bold text-white tracking-wide">
+              <h1 className="text-[22px] sm:text-[28px] font-bold text-white tracking-wide truncate pr-4">
                 Accounts & Balances
               </h1>
             </div>
             <button
               onClick={() => setIsAddOpen(true)}
-              className="w-10 h-10 rounded-full bg-white/20 text-white flex items-center justify-center hover:bg-white/30 transition-colors"
+              className="w-10 h-10 rounded-full bg-white/20 text-white flex items-center justify-center hover:bg-white/30 transition-colors shrink-0"
             >
               <Plus size={20} />
             </button>

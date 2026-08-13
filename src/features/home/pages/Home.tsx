@@ -81,11 +81,11 @@ export function Home() {
     const updateGreeting = () => {
       const date = new Date();
       const hour = date.getHours();
-      let prefix = "Good evening";
+      let prefix = "Good Evening";
       if (hour >= 5 && hour < 12) {
-        prefix = "Good morning";
+        prefix = "Good Morning";
       } else if (hour >= 12 && hour < 18) {
-        prefix = "Good afternoon";
+        prefix = "Good Afternoon";
       }
 
       const sanitizeName = (raw?: string | null): string | null => {
@@ -236,10 +236,6 @@ export function Home() {
     <AppLayout className="bg-[#F8F9FB] !px-0" hideBottomNav={false}>
       {/* Top Header Section with Dynamic Gradient Background */}
       <div className="relative w-full bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 rounded-b-[40px] z-0 overflow-hidden shadow-sm pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-8 mb-4">
-         {/* Decorative elements */}
-         <div className="absolute top-[-20%] right-[-20%] w-[400px] h-[400px] rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.2)_0%,transparent_70%)] pointer-events-none transform-gpu"></div>
-         <div className="absolute bottom-[-20%] left-[-10%] w-[300px] h-[300px] rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.2)_0%,transparent_70%)] pointer-events-none transform-gpu"></div>
-
          <div className="relative z-10 w-full">
           {/* Top Bar */}
           <div className="flex items-start justify-between px-6 mb-8 gap-4">

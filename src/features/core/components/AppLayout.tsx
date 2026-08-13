@@ -103,7 +103,7 @@ export const AppLayout = forwardRef<HTMLDivElement, AppLayoutProps>(
     }, [pagePathname, initialDirection, getScrollPosition]);
 
     return (
-      <div className="flex min-h-0 flex-col absolute inset-0 w-full max-w-md mx-auto bg-background overflow-hidden sm:border-x sm:border-border shadow-2xl">
+      <div className="flex min-h-0 flex-col absolute inset-0 w-full max-w-md mx-auto bg-background overflow-hidden sm:border-x sm:border-border">
         {header}
         
         {/* Main scrollable content area */}

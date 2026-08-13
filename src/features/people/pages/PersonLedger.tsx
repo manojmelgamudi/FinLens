@@ -159,25 +159,42 @@ export function PersonLedger() {
     let txs = filteredTransactions;
     if (timelineFilter === "all") return txs;
     
+    if (timelineFilter === "overdue") {
+      const overdues: Transaction[] = [];
+      txs.forEach((t) => {
+        if (t.type === "loan_given" || t.type === "loan_received") {
+          const payments = (personTransactions || []).filter(
+            (pt) => pt.loanId === t.id && !pt.isDeleted,
+          );
+          const { schedule } = generatePersonLoanSchedule(t, payments);
+          const overdueItems = schedule.filter((item) => item.status === "Overdue");
+          overdueItems.forEach((item) => {
+            overdues.push({
+              ...t,
+              id: `${t.id}-overdue-${item.monthIndex}`,
+              date: item.date.toISOString(),
+              amount: item.remainingAmount,
+              note: t.repaymentPlan?.type === "one-time" ? "Overdue Payment" : `Overdue Installment ${item.monthIndex}`,
+            });
+          });
+        }
+      });
+      return overdues.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    }
+
     return txs.filter((t) => {
       if (timelineFilter === "lent") return t.type === "loan_given";
       if (timelineFilter === "borrow") return t.type === "loan_received";
       if (timelineFilter === "repayments") return t.type === "loan_payment" || t.type === "refund" || t.type === "adjustment" || t.type === "income";
       
-      if (timelineFilter === "overdue" || timelineFilter === "settled") {
+      if (timelineFilter === "settled") {
         if (t.type === "loan_given" || t.type === "loan_received") {
           const payments = (personTransactions || []).filter(
             (pt) => pt.loanId === t.id && !pt.isDeleted,
           );
-          const { schedule, totalDue } = generatePersonLoanSchedule(t, payments);
+          const { totalDue } = generatePersonLoanSchedule(t, payments);
           const totalPaid = payments.reduce((sum, p) => sum + p.amount, 0);
-          
-          if (timelineFilter === "overdue") {
-            return schedule.some((item) => item.status === "Overdue");
-          }
-          if (timelineFilter === "settled") {
-            return totalPaid >= totalDue;
-          }
+          return totalPaid >= totalDue;
         }
         return false;
       }
@@ -558,7 +575,9 @@ export function PersonLedger() {
                         <AnimatePresence initial={false}>
                           {(groupTxs as Transaction[]).map((t, idx) => {
                             let isOverdue = false;
-                            if (t.type === "loan_given" || t.type === "loan_received") {
+                            if (t.id && t.id.includes("-overdue-")) {
+                              isOverdue = true;
+                            } else if (t.type === "loan_given" || t.type === "loan_received") {
                               const payments = (personTransactions || []).filter(
                                 (pt) => pt.loanId === t.id && !pt.isDeleted,
                               );
@@ -588,24 +607,31 @@ export function PersonLedger() {
                                   category={t.category}
                                   subcategory={t.note}
                                   isOverdue={isOverdue}
+                                  showOverdueBadge={isOverdue && timelineFilter !== "overdue"}
                                   hideDivider={isLast}
                                   onClick={() => {
+                                    let actualT = t;
+                                    if (t.id && t.id.includes("-overdue-")) {
+                                      const originalId = t.id.split("-overdue-")[0];
+                                      actualT = (personTransactions || []).find((pt) => pt.id === originalId) || t;
+                                    }
+
                                     const isEmiLoan = (tx: Transaction) => 
                                       (tx.type === "loan_given" || tx.type === "loan_received") && 
                                       tx.repaymentPlan && 
                                       tx.repaymentPlan.type !== "one-time";
 
-                                    if (isEmiLoan(t)) {
-                                      setSelectedEmiTx(t);
-                                    } else if (t.loanId) {
-                                      const parentLoan = (personTransactions || []).find((pt) => pt.id === t.loanId);
+                                    if (isEmiLoan(actualT)) {
+                                      setSelectedEmiTx(actualT);
+                                    } else if (actualT.loanId) {
+                                      const parentLoan = (personTransactions || []).find((pt) => pt.id === actualT.loanId);
                                       if (parentLoan && isEmiLoan(parentLoan)) {
                                         setSelectedEmiTx(parentLoan);
                                       } else {
-                                        setSelectedTx(t);
+                                        setSelectedTx(actualT);
                                       }
                                     } else {
-                                      setSelectedTx(t);
+                                      setSelectedTx(actualT);
                                     }
                                   }}
                                 />

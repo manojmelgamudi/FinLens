@@ -195,9 +195,6 @@ export function GlobalSearch() {
 
   const header = (
     <header className="relative w-full bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 rounded-b-[40px] z-20 overflow-hidden shadow-sm pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-6 px-5 flex flex-col space-y-4">
-      {/* Decorative elements */}
-      <div className="absolute top-[-20%] right-[-10%] w-[300px] h-[300px] rounded-full bg-white/10 blur-3xl mix-blend-overlay pointer-events-none"></div>
-      
       <div className="relative z-10 flex items-center space-x-3 text-white">
         <button
           onClick={() => navigate(-1)}

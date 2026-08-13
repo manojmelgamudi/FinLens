@@ -14,6 +14,7 @@ import {
   X,
   ChevronRight,
   Search,
+  Plus,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useNavigate } from "react-router-dom";
@@ -28,9 +29,31 @@ const FILTERS = ["All", "Owe You", "You Owe", "Settled", "Overdue"];
 
 import { usePageState } from "@/src/features/core/hooks/usePageState";
 
+const GroupAddIcon = ({ size = 20, strokeWidth = 2, className = "" }: any) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={strokeWidth}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <path d="M14 21v-2a4 4 0 0 0-4-4H4a4 4 0 0 0-4 4v2" />
+    <circle cx="7" cy="7" r="4" />
+    <path d="M20 21v-2a4 4 0 0 0-3-3.87" />
+    <path d="M14 3.13a4 4 0 0 1 0 7.75" />
+    <line x1="21" y1="2" x2="21" y2="8" />
+    <line x1="24" y1="5" x2="18" y2="5" />
+  </svg>
+);
+
 export function People() {
   const navigate = useNavigate();
-  const { openPeopleAddMenu } = useSheet();
+  const { openPersonTxSheet, openCreateGroupSheet } = useSheet();
   const people = useLiveQuery(() => db.people.filter(p => !p.isDeleted && !p.isGroupOnly).toArray()) || [];
   const transactions = useLiveQuery(() => db.transactions.filter(t => !t.isDeleted).toArray()) || [];
   
@@ -118,11 +141,21 @@ export function People() {
             People & Groups
           </h1>{" "}
           <button
-            onClick={openPeopleAddMenu}
+            onClick={() => {
+              if (viewMode === "people") {
+                openPersonTxSheet();
+              } else {
+                openCreateGroupSheet();
+              }
+            }}
             className="p-2 bg-white/20 text-white rounded-full hover:bg-white/30 transition-colors"
           >
             {" "}
-            <UserPlus size={20} strokeWidth={2.5} />{" "}
+            {viewMode === "people" ? (
+              <UserPlus size={20} strokeWidth={2.5} />
+            ) : (
+              <GroupAddIcon size={20} strokeWidth={2.5} />
+            )}
           </button>{" "}
         </div>
         

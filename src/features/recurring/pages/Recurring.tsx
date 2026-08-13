@@ -138,15 +138,20 @@ export function RecurringList() {
               </button>
             </div>
             
-            <SegmentedControl
-              options={[
+            <div className="flex bg-white/20 rounded-[20px] p-[4px] backdrop-blur-md mt-6">
+              {[
                 { id: "expense", label: "Expense" },
                 { id: "income", label: "Income" }
-              ]}
-              value={activeTab}
-              onChange={(id) => setActiveTab(id as any)}
-              className="w-full mt-6 opacity-90"
-            />
+              ].map((type) => (
+                <button
+                  key={type.id}
+                  onClick={() => setActiveTab(type.id as any)}
+                  className={`flex-1 py-1.5 text-[15px] font-semibold rounded-[16px] transition-colors ${activeTab === type.id ? "bg-white text-gray-900 shadow-sm" : "text-white/90 hover:text-white"}`}
+                >
+                  {type.label}
+                </button>
+              ))}
+            </div>
           </div>
         </header>
       </div>
