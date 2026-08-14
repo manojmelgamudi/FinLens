@@ -30,7 +30,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={{ toast }}>
       {children}
-      <div className="fixed top-4 left-0 right-0 z-[150] flex flex-col items-center p-4 space-y-2 pointer-events-none mt-[0px]">
+      <div className="fixed top-0 left-0 right-0 z-[150] flex flex-col items-center p-4 space-y-2 pointer-events-none" style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 1rem)' }}>
         <AnimatePresence>
           {toasts.map((t) => (
             <motion.div

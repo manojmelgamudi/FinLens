@@ -462,19 +462,10 @@ export function SavingsGoals() {
               {/* Add Contribution Button */}
               <button 
                 onClick={() => navigate(`/add?type=saving&savingsGoalId=${selectedGoal.id}&amount=${analytics.contribution || 0}&category=${encodeURIComponent(selectedGoal.name)}`)}
-                className="w-full py-4 bg-brand-gradient text-white rounded-[24px] font-bold text-[15px] flex items-center justify-center space-x-2 active:scale-95 transition-transform"
+                className="w-full py-4 bg-brand-gradient text-black rounded-[24px] font-bold text-[15px] flex items-center justify-center space-x-2 active:scale-95 transition-transform"
               >
-                <Wallet size={20} className="text-white" />
+                <Wallet size={20} className="text-black" />
                 <span>Add Contribution</span>
-              </button>
-
-              {/* What If Integration */}
-              <button 
-                onClick={() => navigate('/analytics/what-if')}
-                className="w-full py-4 bg-background border border-border rounded-[24px] text-text-primary font-bold text-[15px] flex items-center justify-center space-x-2 active:scale-95 transition-transform"
-              >
-                <TrendingUp size={20} className="text-primary" />
-                <span>What-If Simulator</span>
               </button>
 
             </div>

@@ -138,7 +138,7 @@ function AnimatedRoutes() {
           <Route path="/accounts" element={withTransition(AccountsList)} />
           <Route path="/categories" element={withTransition(Categories)} />
           <Route path="/budgets" element={withTransition(BudgetsList)} />
-          <Route path="/analytics" element={withTransition(Analytics)} />
+          <Route path="/analytics" element={withTransition(Analytics, true)} />
           <Route path="/analytics/ask" element={<Navigate to="/search" replace />} />
           <Route path="/analytics/category/:categoryId" element={withTransition(CategoryAnalytics)} />
           <Route path="/analytics/merchant/:merchantId" element={withTransition(MerchantAnalytics)} />
@@ -277,7 +277,7 @@ export default function App() {
     <MotionConfig reducedMotion="user" transition={{ type: "spring", stiffness: 360, damping: 32, mass: 0.7 }}>
     <ThemeProvider defaultTheme="system">
       <ToastProvider>
-      <Toaster position="top-center" containerStyle={{ top: 20, zIndex: 999999 }} />
+      <Toaster position="top-center" containerStyle={{ top: 'calc(env(safe-area-inset-top, 0px) + 20px)', zIndex: 999999 }} />
       <AuthProvider>
         <NotificationSettingsProvider>
         <NotificationProvider>

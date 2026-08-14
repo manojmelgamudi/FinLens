@@ -14,6 +14,7 @@ import { TransactionListItem } from "@/src/features/timeline/components/Transact
 import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
 import { resolveTransactionDisplay } from "@/src/features/timeline/utils/transactionDisplay";
 import { AnimatePresence } from "motion/react";
+import { ReceiptViewer } from "@/src/features/core/components/ReceiptViewer";
 interface Props {
   transaction: Transaction;
   onClose: () => void;
@@ -200,6 +201,11 @@ export function TransactionDetailSheet({
               <span className="text-[15px] font-semibold text-gray-900">
                 {toAccountName || transaction.toAccountId}
               </span>{" "}
+            </div>
+          )}{" "}
+          {transaction.receiptUrl && (
+            <div className="pt-1 flex justify-center">
+              <ReceiptViewer receiptUrl={transaction.receiptUrl} />
             </div>
           )}{" "}
           {transaction.note && transaction.note.trim().toLowerCase() !== primaryLabel.trim().toLowerCase() && (

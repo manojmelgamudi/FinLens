@@ -27,11 +27,12 @@ import {
   ChevronRight,
   ChevronDown,
   ChevronUp,
-} from "lucide-react";
+  Camera, } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { resolveFinancialEmoji } from "@/src/features/timeline/utils/financialEmoji";
 import { TransactionDisplayIcon } from "@/src/features/timeline/components/TransactionDisplayIcon";
 import { AppLayout } from "@/src/features/core/components/AppLayout";
+import { ReceiptViewer } from "@/src/features/core/components/ReceiptViewer";
 import { SafeSheetLayout } from "@/src/features/core/components/SafeSheetLayout";
 import { SegmentedControl } from "@/src/features/core/components/SegmentedControl";
 import { db } from "@/src/features/core/db/db";
@@ -62,6 +63,7 @@ export function RecurringList() {
   const items = useLiveQuery(() => db.recurringItems.orderBy("createdAt").reverse().toArray()) || [];
   const occurrences = useLiveQuery(() => db.recurringOccurrences.toArray()) || [];
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [returnUrl, setReturnUrl] = useState<string | null>(null);
   const [selectedItem, setSelectedItem] = useState<RecurringItem | null>(null);
   const [selectedOccurrenceId, setSelectedOccurrenceId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"expense" | "income">("expense");
@@ -91,9 +93,18 @@ export function RecurringList() {
     
     if (location.state?.openAddMenu) {
       setIsAddOpen(true);
-      navigate(location.pathname, { replace: true, state: { ...location.state, openAddMenu: undefined } });
+      if (location.state?.returnUrl) setReturnUrl(location.state.returnUrl);
+      navigate(location.pathname, { replace: true, state: { ...location.state, openAddMenu: undefined, returnUrl: undefined } });
     }
   }, [location.state, items, occurrences, navigate]);
+
+  const handleCloseAddSheet = (saved?: boolean) => {
+    setIsAddOpen(false);
+    if (returnUrl) {
+      setReturnUrl(null);
+      navigate(returnUrl);
+    }
+  };
 
   const filteredItems = items.filter((item) => {
     if (item.isDeleted) return false;
@@ -326,7 +337,7 @@ export function RecurringList() {
       </main>
       <AnimatePresence>
         {isAddOpen && (
-          <AddRecurringSheet onClose={() => setIsAddOpen(false)} initialTab={activeTab} />
+          <AddRecurringSheet onClose={handleCloseAddSheet} initialTab={activeTab} />
         )}
       </AnimatePresence>
       <AnimatePresence>
@@ -356,7 +367,7 @@ function AddRecurringSheet({
   initialItem,
   initialTab = "expense",
 }: {
-  onClose: () => void;
+  onClose: (saved?: boolean) => void;
   initialItem?: RecurringItem;
   initialTab?: "expense" | "income";
 }) {
@@ -389,6 +400,7 @@ function AddRecurringSheet({
     initialItem?.remindersEnabled ?? true,
   );
   const [notes, setNotes] = useState(initialItem?.notes || "");
+  const [receiptUrl, setReceiptUrl] = useState(initialItem?.receiptUrl || "");
   const categories = useLiveQuery(() => db.categories.toArray()) || [];
 
   const handleCategoryChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -452,6 +464,7 @@ function AddRecurringSheet({
         nextDueDate: new Date(nextDueDate).toISOString(),
         remindersEnabled,
         notes,
+        receiptUrl,
         updatedAt: Date.now(),
       });
       const updatedItem = await db.recurringItems.get(initialItem.id);
@@ -471,14 +484,15 @@ function AddRecurringSheet({
         status: "active",
         remindersEnabled,
         notes,
+        receiptUrl,
         createdAt: Date.now(),
         updatedAt: Date.now(),
       };
       await db.recurringItems.add(newItem as any);
       EventBus.emit("bill_created", newItem);
     }
-    
-    onClose();
+    toast("Payment created", "success");
+    onClose(true);
   };
   return (
     <motion.div
@@ -491,17 +505,17 @@ function AddRecurringSheet({
       {/* Fixed Blue Background */}
       <div className="absolute top-0 left-0 right-0 h-[45vh] bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 z-0" />
 
-      <header className="flex items-center justify-between px-4 pt-[calc(0px+16px)] pb-4 z-20 absolute top-0 bg-transparent text-white w-full">
+      <header className="flex items-center justify-between px-4 pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-4 z-20 absolute top-0 bg-transparent text-white w-full">
         <motion.button
           whileTap={{ scale: 0.9 }}
-          onClick={onClose}
+          onClick={() => onClose(false)}
           className="p-2 -ml-2 rounded-full hover:bg-white/10 transition-colors"
         >
           <ChevronLeft size={28} strokeWidth={2.5} />
         </motion.button>
       </header>
 
-      <main className="flex-1 overflow-y-auto overflow-x-hidden z-10 flex flex-col relative pt-[calc(0px+64px)]">
+      <main className="flex-1 overflow-y-auto overflow-x-hidden z-10 flex flex-col relative pt-[calc(env(safe-area-inset-top,0px)+64px)]">
         <form id="add-recurring-form" onSubmit={handleSave} className="flex flex-col flex-1">
           {/* Big Amount Area */}
           <div className="pb-8 px-6 flex flex-col items-center text-white">
@@ -572,6 +586,34 @@ function AddRecurringSheet({
                 onChange={(e) => setName(e.target.value)}
                 className="w-full min-w-0 px-5 py-4 bg-background border border-border rounded-2xl text-[17px] focus:outline-none focus:ring-2 focus:ring-primary/20"
               />{" "}
+              <div className="min-w-0">
+                <label className="block text-[14px] font-semibold text-text-secondary mb-2 ml-1">
+                  Attachment
+                </label>
+                <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        const reader = new FileReader();
+                        reader.onloadend = () => setReceiptUrl(reader.result as string);
+                        reader.readAsDataURL(file);
+                      }
+                    }}
+                  />
+                  {receiptUrl ? (
+                    <img src={receiptUrl} alt="Receipt" className="max-h-full object-contain" />
+                  ) : (
+                    <>
+                      <Camera size={24} className="mb-2 text-text-secondary" />
+                      <span className="text-[14px] font-semibold text-text-secondary">Attach Receipt</span>
+                    </>
+                  )}
+                </label>
+              </div>{" "}
               {/* Amount is now in the header */}
               <div>
                 {" "}
@@ -630,6 +672,8 @@ function AddRecurringSheet({
                   className="w-full min-w-0 px-5 py-4 bg-background border border-border rounded-2xl text-[17px] focus:outline-none focus:ring-2 focus:ring-primary/20"
                 />
               </div>{" "}
+
+
               <div className="flex items-center justify-between p-4 bg-background border border-border rounded-2xl">
                 {" "}
                 <div className="flex items-center space-x-3 text-text-primary">
@@ -880,6 +924,11 @@ function RecurringDetailSheet({
               </span>{" "}
             </div>{" "}
           </div>{" "}
+          {item.receiptUrl && (
+            <div className="flex justify-center">
+              <ReceiptViewer receiptUrl={item.receiptUrl} />
+            </div>
+          )}{" "}
           {item.notes && (
             <div className="bg-background rounded-[20px] p-4 border border-border">
               {" "}

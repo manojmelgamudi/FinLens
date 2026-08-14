@@ -148,7 +148,7 @@ export const RecurringOccurrenceService = {
       amount: number;
       accountId: string;
       date: string;
-      note?: string;
+      note?: string; receiptUrl?: string;
       category?: string;
     }
   ): Promise<void> {
@@ -190,6 +190,7 @@ export const RecurringOccurrenceService = {
       date: transactionDetails.date,
       accountId: transactionDetails.accountId,
       note: transactionDetails.note || item.notes || "",
+      receiptUrl: transactionDetails.receiptUrl,
       recurringItemId: item.id,
       occurrenceId: occurrence.id,
       isPending: false, // It's an actual confirmed transaction now

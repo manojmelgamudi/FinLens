@@ -1,3 +1,6 @@
+import Papa from 'papaparse';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import { db } from "@/src/features/core/db/db";
 import { recalculateBalances } from "@/src/features/accounts/utils/balances";
 
@@ -176,6 +179,95 @@ export async function createFinLensBackup(): Promise<FinLensBackupPayload> {
 /**
  * Downloads the complete FinLens backup JSON file locally.
  */
+
+export async function downloadFinLensBackupCSV(): Promise<void> {
+  const payload = await createFinLensBackup();
+  let csvContent = "";
+  
+  // Add a nice header
+  csvContent += "FinLens Data Export\n";
+  csvContent += `Exported At: ${payload.exportedAt}\n\n`;
+  
+  // Iterate through all tables and convert to CSV
+  for (const [tableName, records] of Object.entries(payload.data.tables)) {
+    if (Array.isArray(records) && records.length > 0) {
+      csvContent += `--- Table: ${tableName} ---\n`;
+      const csv = Papa.unparse(records);
+      csvContent += csv + "\n\n";
+    }
+  }
+
+  // Embed the raw JSON in a base64 comment so we could theoretically restore it
+  const base64Payload = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  csvContent += `\n# FINLENS_BACKUP:${base64Payload}\n`;
+
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const dateStr = new Date().toISOString().split("T")[0];
+  const filename = `finlens_backup_${dateStr}.csv`;
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+export async function downloadFinLensBackupPDF(): Promise<void> {
+  const payload = await createFinLensBackup();
+  const doc = new jsPDF();
+  
+  doc.setFontSize(18);
+  doc.text("FinLens Data Export", 14, 22);
+  doc.setFontSize(11);
+  doc.setTextColor(100);
+  doc.text(`Exported At: ${payload.exportedAt}`, 14, 30);
+  
+  let currentY = 40;
+
+  for (const [tableName, records] of Object.entries(payload.data.tables)) {
+    if (Array.isArray(records) && records.length > 0) {
+      doc.setFontSize(14);
+      doc.setTextColor(40);
+      doc.text(`Table: ${tableName}`, 14, currentY);
+      
+      const head = Object.keys(records[0]);
+      const body = records.map(record => head.map(key => {
+        let val = record[key];
+        if (typeof val === 'object') return JSON.stringify(val);
+        return String(val);
+      }));
+
+      autoTable(doc, {
+        startY: currentY + 5,
+        head: [head],
+        body: body,
+        theme: 'grid',
+        styles: { fontSize: 8, cellPadding: 2, overflow: 'linebreak' },
+        headStyles: { fillColor: [41, 128, 185] },
+        margin: { top: 10, right: 14, bottom: 10, left: 14 }
+      });
+      
+      currentY = (doc as any).lastAutoTable.finalY + 15;
+      
+      if (currentY > 250) {
+        doc.addPage();
+        currentY = 20;
+      }
+    }
+  }
+
+  // Add the metadata
+  const base64Payload = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  doc.setProperties({
+    title: 'FinLens Backup',
+    subject: 'FINLENS_BACKUP:' + base64Payload
+  });
+
+  const dateStr = new Date().toISOString().split("T")[0];
+  doc.save(`finlens_backup_${dateStr}.pdf`);
+}
 export async function downloadFinLensBackup(): Promise<FinLensBackupPayload> {
   const payload = await createFinLensBackup();
   const jsonStr = JSON.stringify(payload, null, 2);
@@ -258,8 +350,26 @@ export function normalizeAndValidateBackup(rawObj: any): {
  * Restores a complete FinLens JSON backup atomically into IndexedDB & localStorage.
  * Rebuilds derived balances and triggers application events.
  */
-export async function restoreFinLensBackup(jsonString: string): Promise<ImportSummary> {
+
+export async function restoreFinLensBackup(fileContent: string): Promise<ImportSummary> {
+  let jsonString = fileContent;
+  
+  // Try to detect hidden FinLens backup payload in CSV or PDF
+  const marker = "FINLENS_BACKUP:";
+  const markerIndex = fileContent.indexOf(marker);
+  
+  if (markerIndex !== -1) {
+    const base64Str = fileContent.slice(markerIndex + marker.length).trim().split(/\r|\n/)[0];
+    try {
+      jsonString = decodeURIComponent(escape(atob(base64Str)));
+    } catch(e) {
+      console.error("Failed to decode hidden backup payload", e);
+      // Fallback to original
+    }
+  }
+
   let parsedRaw: any;
+
   try {
     parsedRaw = JSON.parse(jsonString);
   } catch (err: any) {

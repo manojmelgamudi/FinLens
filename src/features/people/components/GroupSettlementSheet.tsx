@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "motion/react";
-import { X, ArrowRightLeft, Folder } from "lucide-react";
+import { X, ArrowRightLeft, Folder, Camera, } from "lucide-react";
 import { DateUtils } from "@/src/features/core/utils/dateUtils";
 import { Button } from "@/src/features/core/components/Button";
 import { Person, Group, TransactionType, Transaction } from "@/src/features/core/types/types";
@@ -53,6 +53,7 @@ export function GroupSettlementSheet({
   const [payeeId, setPayeeId] = useState<string>("");
   const [amount, setAmount] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const [receiptUrl, setReceiptUrl] = useState("");
   const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -69,6 +70,7 @@ export function GroupSettlementSheet({
         const amt = transactionToEdit.splitDetails?.totalAmount || transactionToEdit.amount;
         setAmount(amt ? amt.toString() : "");
         setSelectedCategory(transactionToEdit.category || "");
+        setReceiptUrl(transactionToEdit.receiptUrl || "");
         setSelectedAccountId(transactionToEdit.accountId || null);
       } else if (initialPayerId && initialPayeeId) {
         setPayerId(initialPayerId);
@@ -135,6 +137,7 @@ export function GroupSettlementSheet({
       category: selectedCategory || "Person Ledger",
       categoryId: matchedCategoryObj?.id,
       note: `Settlement: ${payerName} paid ${payeeName}`,
+      receiptUrl: receiptUrl || undefined,
       accountId: accountToUse,
       groupId: group.id,
       personId: personId,
@@ -159,6 +162,7 @@ export function GroupSettlementSheet({
     onClose();
     setAmount("");
     setSelectedCategory("");
+    setReceiptUrl("");
   };
 
   if (!isOpen) return null;
@@ -338,6 +342,35 @@ export function GroupSettlementSheet({
                 ))}
               </select>
             </div>
+          </div>
+
+          <div>
+            <label className="text-[12px] font-semibold text-text-secondary uppercase tracking-widest mb-2 block">
+              Attachment
+            </label>
+            <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative">
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    const reader = new FileReader();
+                    reader.onloadend = () => setReceiptUrl(reader.result as string);
+                    reader.readAsDataURL(file);
+                  }
+                }}
+              />
+              {receiptUrl ? (
+                <img src={receiptUrl} alt="Receipt" className="max-h-full object-contain" />
+              ) : (
+                <>
+                  <Camera size={24} className="mb-2 text-text-secondary" />
+                  <span className="text-[14px] font-semibold text-text-secondary">Attach Receipt</span>
+                </>
+              )}
+            </label>
           </div>
         </div>
 

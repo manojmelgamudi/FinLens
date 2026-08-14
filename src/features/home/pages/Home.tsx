@@ -286,7 +286,7 @@ export function Home() {
                   </div>
                   <span className="text-[11px] font-bold text-gray-800">Income</span>
                 </button>
-                <button onClick={() => navigate('/recurring', { state: { openAddMenu: true } })} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
+                <button onClick={() => navigate('/recurring', { state: { openAddMenu: true, returnUrl: '/' } })} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
                   <div className="w-11 h-11 rounded-full bg-purple-50 flex items-center justify-center text-purple-500 transition-colors">
                     <Repeat size={18} />
                   </div>

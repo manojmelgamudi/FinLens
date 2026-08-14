@@ -3,6 +3,7 @@ import { useToast } from "@/src/features/core/context/ToastContext";
 import React, { useState, useMemo, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
+import { Camera } from "lucide-react";
 import {
   ChevronLeft,
   Calendar,
@@ -21,6 +22,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import { ReceiptViewer } from "@/src/features/core/components/ReceiptViewer";
 import { SafeSheetLayout } from "@/src/features/core/components/SafeSheetLayout";
 import { AppLayout } from "@/src/features/core/components/AppLayout";
 import { db } from "@/src/features/core/db/db";
@@ -262,6 +264,7 @@ export function AddLoanSheet({
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(() => DateUtils.getLocalDatetimeInput(new Date().toISOString()));
   const [note, setNote] = useState("");
+  const [receiptUrl, setReceiptUrl] = useState("");
   const [repaymentType, setRepaymentType] = useState<"one-time" | "installments" | "standard-emi">("one-time");
   const [dueDate, setDueDate] = useState("");
   const [splitMethod, setSplitMethod] = useState<"months" | "amount">("months");
@@ -339,6 +342,7 @@ export function AddLoanSheet({
           ? DateUtils.serializeLocalTimestamp(emiStartDate)
           : undefined,
         notes: note,
+        receiptUrl,
       });
       onClose();
     } catch (err: any) {
@@ -609,6 +613,34 @@ export function AddLoanSheet({
                 </div>
               </div>
             )}
+            <div className="space-y-1 pt-2">
+              <label className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest block ml-1 mb-2">
+                Attachment
+              </label>
+              <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative">
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      const reader = new FileReader();
+                      reader.onloadend = () => setReceiptUrl(reader.result as string);
+                      reader.readAsDataURL(file);
+                    }
+                  }}
+                />
+                {receiptUrl ? (
+                  <img src={receiptUrl} alt="Receipt" className="max-h-full object-contain" />
+                ) : (
+                  <>
+                    <Camera size={24} className="mb-2 text-text-secondary" />
+                    <span className="text-[14px] font-semibold text-text-secondary">Attach Receipt</span>
+                  </>
+                )}
+              </label>
+            </div>
           </div>
         </form>
       </SafeSheetLayout>
@@ -927,6 +959,11 @@ export function LoanDetailSheet({
                     <span className="text-[15px] font-semibold text-text-primary">
                       {formatCurrency(loan.emiAmount)}
                     </span>{" "}
+                  </div>
+                )}{" "}
+                {loan.receiptUrl && (
+                  <div className="pt-2">
+                    <ReceiptViewer receiptUrl={loan.receiptUrl} />
                   </div>
                 )}{" "}
                 {loan.notes && (

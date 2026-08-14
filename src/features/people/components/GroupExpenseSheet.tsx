@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
-import { X, Calendar, User, ReceiptIndianRupee, SplitSquareHorizontal, Check, Folder } from "lucide-react";
+import { X, Calendar, User, ReceiptIndianRupee, SplitSquareHorizontal, Check, Folder, Camera, } from "lucide-react";
 import { Button } from "@/src/features/core/components/Button";
 import { Person, Group, Account, Transaction } from "@/src/features/core/types/types";
 import { db } from "@/src/features/core/db/db";
@@ -21,6 +21,7 @@ type SplitMethod = "equal" | "exact" | "percentage" | "shares";
 
 export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionToEdit }: GroupExpenseSheetProps) {
   const [description, setDescription] = useState("");
+  const [receiptUrl, setReceiptUrl] = useState("");
   const [amount, setAmount] = useState("");
   const [payerId, setPayerId] = useState("you");
   const [splitMethod, setSplitMethod] = useState<SplitMethod>("equal");
@@ -36,6 +37,7 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
   React.useEffect(() => {
     if (isOpen && transactionToEdit) {
       setDescription(transactionToEdit.note || "");
+      setReceiptUrl(transactionToEdit.receiptUrl || "");
       setSelectedCategory(transactionToEdit.category || "");
       setAmount(transactionToEdit.splitDetails?.totalAmount.toString() || transactionToEdit.amount.toString());
       setPayerId(transactionToEdit.splitDetails?.payerId || "you");
@@ -55,6 +57,7 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
     } else if (isOpen) {
       // Reset form for new expense
       setDescription("");
+    setReceiptUrl("");
       setSelectedCategory("");
       setAmount("");
       setPayerId("you");
@@ -137,6 +140,7 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
       category: selectedCategory || "General",
       date: transactionToEdit?.date || new Date().toISOString(),
       note: description,
+      receiptUrl: receiptUrl || undefined,
       accountId: accountToUse,
       groupId: group.id,
       personalShare: personalShare, // Affects monthly analytics
@@ -238,6 +242,35 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
                 ))}
               </select>
             </div>
+          </div>
+
+          <div>
+            <label className="text-[12px] font-semibold text-text-secondary uppercase tracking-widest mb-2 block">
+              Attachment
+            </label>
+            <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative">
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    const reader = new FileReader();
+                    reader.onloadend = () => setReceiptUrl(reader.result as string);
+                    reader.readAsDataURL(file);
+                  }
+                }}
+              />
+              {receiptUrl ? (
+                <img src={receiptUrl} alt="Receipt" className="max-h-full object-contain" />
+              ) : (
+                <>
+                  <Camera size={24} className="mb-2 text-text-secondary" />
+                  <span className="text-[14px] font-semibold text-text-secondary">Attach Receipt</span>
+                </>
+              )}
+            </label>
           </div>
 
           <div className="grid grid-cols-2 gap-3">

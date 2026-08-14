@@ -7,12 +7,11 @@ import { formatCurrency } from "@/src/features/core/utils/utils";
 import { RecurringOccurrenceService } from "../services/RecurringOccurrenceService";
 import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
 import { useToast } from "@/src/features/core/context/ToastContext";
-import { CheckCircle2, FastForward, Clock, FileText, Loader2, Edit3, X, Archive, ArchiveRestore } from "lucide-react";
+import { CheckCircle2, FastForward, Clock, FileText, Loader2, Edit3, X, Archive, ArchiveRestore, Camera, } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { EventBus } from "@/src/features/core/services/EventBus";
 import { DateUtils } from "@/src/features/core/utils/dateUtils";
-import {
-  archiveNotificationId,
+import { archiveNotificationId,
   unarchiveNotificationId,
   isNotificationArchived,
 } from "@/src/features/notifications/utils/archiveUtils";
@@ -56,6 +55,8 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
     }
     return "";
   });
+
+  const [receiptUrl, setReceiptUrl] = useState("");
   const [confirmAccountId, setConfirmAccountId] = useState<string>("");
 
   useEffect(() => {
@@ -152,6 +153,7 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
           accountId: confirmAccountId,
           category: item!.category,
           note: item!.name,
+          receiptUrl: receiptUrl || undefined,
         });
       } else if (transactionId) {
         if (transaction!.type === "loan_given" || transaction!.type === "loan_received") {
@@ -164,6 +166,7 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
             personId: transaction!.personId,
             category: "Person Ledger",
             note: defaultTitle || `Repayment for ${entityName}`,
+            receiptUrl: receiptUrl || undefined,
           });
         } else {
           await TransactionEngine.update(transactionId, {
@@ -172,6 +175,7 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
             accountId: hideAccountSelection ? undefined : confirmAccountId,
             dueDate: undefined,
             isPending: false,
+            receiptUrl: receiptUrl || undefined,
           });
         }
       }
@@ -353,6 +357,35 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
           onChange={(e) => setConfirmDate(e.target.value)}
           className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-[17px] font-semibold text-gray-900 focus:outline-none focus:border-primary"
         />
+      </div>
+
+      <div>
+        <label className="block text-[13px] font-bold text-gray-500 uppercase tracking-wider mb-2 ml-1">
+          Attachment
+        </label>
+        <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-200 bg-gray-50 rounded-xl cursor-pointer hover:bg-gray-100 transition-colors overflow-hidden relative">
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) {
+                const reader = new FileReader();
+                reader.onloadend = () => setReceiptUrl(reader.result as string);
+                reader.readAsDataURL(file);
+              }
+            }}
+          />
+          {receiptUrl ? (
+            <img src={receiptUrl} alt="Receipt" className="max-h-full object-contain" />
+          ) : (
+            <>
+              <Camera size={24} className="mb-2 text-gray-400" />
+              <span className="text-[14px] font-semibold text-gray-500">Attach Receipt</span>
+            </>
+          )}
+        </label>
       </div>
 
       {!hideAccountSelection && (

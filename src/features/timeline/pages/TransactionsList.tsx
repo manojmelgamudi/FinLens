@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
   ArrowDown,
@@ -356,34 +357,33 @@ export function TransactionsList() {
           </div>
         )}{" "}
       </main>{" "}
-      {/* Undo Toast */}{" "}
-      <AnimatePresence>
-        {" "}
-        {lastDeletedId && (
-          <motion.div
-            initial={{ opacity: 0, y: 50, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            className="fixed bottom-24 left-4 right-4 z-50 flex items-center justify-between bg-surface border border-border shadow-2xl p-4 rounded-2xl"
-          >
-            {" "}
-            <div className="flex items-center text-text-primary">
-              {" "}
-              <Trash2 size={20} className="mr-3 text-text-secondary" />{" "}
-              <span className="text-[15px] font-medium">
-                Transaction deleted
-              </span>{" "}
-            </div>{" "}
-            <button
-              onClick={handleUndo}
-              className="flex items-center font-bold px-4 py-2 rounded-full bg-primary text-primary-foreground shadow-sm active:scale-95 transition-all"
+      {/* Undo Toast */}
+      {createPortal(
+        <AnimatePresence>
+          {lastDeletedId && (
+            <motion.div
+              initial={{ opacity: 0, y: 50, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 20, scale: 0.9 }}
+              className="fixed bottom-6 left-4 right-4 z-[100] flex items-center justify-between bg-surface border border-border shadow-2xl p-4 rounded-2xl"
             >
-              {" "}
-              <Undo2 size={16} className="mr-1.5" /> Undo{" "}
-            </button>{" "}
-          </motion.div>
-        )}{" "}
-      </AnimatePresence>{" "}
+              <div className="flex items-center text-text-primary">
+                <Trash2 size={20} className="mr-3 text-text-secondary" />
+                <span className="text-[15px] font-medium">
+                  Transaction deleted
+                </span>
+              </div>
+              <button
+                onClick={handleUndo}
+                className="flex items-center font-bold px-4 py-2 rounded-full bg-primary text-primary-foreground shadow-sm active:scale-95 transition-all"
+              >
+                <Undo2 size={16} className="mr-1.5" /> Undo
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}{" "}
       <AnimatePresence>
         {selectedTx && (
           <TransactionDetailSheet

@@ -2,6 +2,7 @@ import { v4 as uuidv4 } from "uuid";
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
+import { Camera } from "lucide-react";
 import {
   ChevronLeft,
   Plus,
@@ -15,6 +16,7 @@ import {
   PieChart,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import { ReceiptViewer } from "@/src/features/core/components/ReceiptViewer";
 import { SafeSheetLayout } from "@/src/features/core/components/SafeSheetLayout";
 import { SegmentedControl } from "@/src/features/core/components/SegmentedControl";
 import { AppLayout } from "@/src/features/core/components/AppLayout";
@@ -253,6 +255,7 @@ function AddBudgetSheet({
   const [alertsEnabled, setAlertsEnabled] = useState(
     initialBudget?.alertsEnabled ?? true,
   );
+  const [receiptUrl, setReceiptUrl] = useState(initialBudget?.receiptUrl || "");
   const periods: { id: BudgetPeriod; label: string }[] = [
     { id: "daily", label: "Daily" },
     { id: "weekly", label: "Weekly" },
@@ -499,6 +502,11 @@ function BudgetDetailSheet({
               </span>{" "}
             </div>{" "}
           </div>{" "}
+          {budget.receiptUrl && (
+            <div className="flex justify-center mb-4">
+              <ReceiptViewer receiptUrl={budget.receiptUrl} />
+            </div>
+          )}
           <div className="flex space-x-3">
             {" "}
             <button

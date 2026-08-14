@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Camera } from "lucide-react";
 import { SafeSheetLayout } from "@/src/features/core/components/SafeSheetLayout";
 import { ChevronLeft } from "lucide-react";
 import { Investment } from "@/src/features/core/types/types";
@@ -20,6 +21,7 @@ export function RealEstateForm({ onClose, onBack, editingInvestment }: RealEstat
   const [currentValue, setCurrentValue] = useState(editingInvestment?.currentValue?.toString() || "");
   const [ownershipPercentage, setOwnershipPercentage] = useState(editingInvestment?.typeSpecificData?.ownershipPercentage?.toString() || "100");
   const [notes, setNotes] = useState(editingInvestment?.notes || "");
+  const [receiptUrl, setReceiptUrl] = useState(editingInvestment?.receiptUrl || "");
 
   const handleSave = async () => {
     if (!name || !investedAmount) return;
@@ -33,6 +35,7 @@ export function RealEstateForm({ onClose, onBack, editingInvestment }: RealEstat
       investedAmount: numInvested,
       currentValue: currentValue ? Number(currentValue) : numInvested,
       notes: notes.trim() || undefined,
+      receiptUrl: receiptUrl || undefined,
       valuationType: "MANUAL" as const,
       status: "active" as const,
       typeSpecificData: {
@@ -160,6 +163,35 @@ export function RealEstateForm({ onClose, onBack, editingInvestment }: RealEstat
           <p className="text-[12px] text-text-secondary mt-2 px-1">
             If you own this with a spouse/partner, enter your share (e.g. 50%). Your portfolio value will only count your share of the Total Est. Value.
           </p>
+        </div>
+
+        <div>
+          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">
+            Attachment
+          </label>
+          <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative">
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) {
+                  const reader = new FileReader();
+                  reader.onloadend = () => setReceiptUrl(reader.result as string);
+                  reader.readAsDataURL(file);
+                }
+              }}
+            />
+            {receiptUrl ? (
+              <img src={receiptUrl} alt="Receipt" className="max-h-full object-contain" />
+            ) : (
+              <>
+                <Camera size={24} className="mb-2 text-text-secondary" />
+                <span className="text-[14px] font-semibold text-text-secondary">Attach Receipt</span>
+              </>
+            )}
+          </label>
         </div>
 
         <div>

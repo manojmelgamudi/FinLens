@@ -128,6 +128,7 @@ export interface Budget extends BaseModel {
   period: BudgetPeriod;
   category: string;
   alertsEnabled: boolean;
+  receiptUrl?: string;
 }
 
 export interface RecurringItem extends BaseModel {
@@ -141,6 +142,7 @@ export interface RecurringItem extends BaseModel {
   status: RecurringStatus;
   remindersEnabled: boolean;
   notes?: string;
+  receiptUrl?: string; // For recurring item
 }
 
 export type OccurrenceStatus = "upcoming" | "due" | "overdue" | "paid" | "skipped";
@@ -171,6 +173,7 @@ export interface Loan extends BaseModel {
   emiAmount?: number;
   durationMonths?: number;
   notes?: string;
+  receiptUrl?: string;
   emiStartDate?: string;
   status: LoanStatus;
 }
@@ -188,6 +191,7 @@ export interface SavingsGoal extends BaseModel {
   accountId?: string;
   priority?: "high" | "medium" | "low";
   notes?: string;
+  receiptUrl?: string;
 }
 
 export type InvestmentType =
@@ -235,6 +239,7 @@ export interface Investment extends BaseModel {
   status: InvestmentStatus;
   accountId?: string;
   notes?: string;
+  receiptUrl?: string;
   
   // New metadata
   investmentDate?: string;
@@ -255,6 +260,7 @@ export interface Person extends BaseModel {
   upiId?: string;
   avatarUrl?: string;
   notes?: string;
+  receiptUrl?: string;
   relationship?: string;
   isGroupOnly?: boolean;
 }

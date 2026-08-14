@@ -5,18 +5,16 @@ import React, { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { SafeSheetLayout } from "@/src/features/core/components/SafeSheetLayout";
-import {
-  X,
+import { X,
   Search,
   UserPlus,
   Check,
   ArrowUpRight,
   ArrowDownRight,
-} from "lucide-react";
+  Camera, } from "lucide-react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/src/features/core/db/db";
-import {
-  Person,
+import { Person,
   Transaction,
   RepaymentPlan,
 } from "@/src/features/core/types/types";
@@ -78,6 +76,7 @@ export function PeopleTransactionSheet({
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(() => DateUtils.getLocalDatetimeInput(new Date().toISOString()));
   const [note, setNote] = useState("");
+  const [receiptUrl, setReceiptUrl] = useState("");
   /* Repayment State */ const [repaymentType, setRepaymentType] = useState<
     "one-time" | "installments" | "standard-emi"
   >("one-time");
@@ -117,6 +116,7 @@ export function PeopleTransactionSheet({
           setAmount(editingTx.amount.toString());
           setDate(toLocalDatetime(editingTx.date));
           setNote(editingTx.note || "");
+      setReceiptUrl(editingTx.receiptUrl || "");
           if (editingTx.repaymentPlan) {
             const rp = editingTx.repaymentPlan;
             setRepaymentType(rp.type);
@@ -137,6 +137,7 @@ export function PeopleTransactionSheet({
         } else {
           /* Reset defaults */ setAmount("");
           setNote("");
+      setReceiptUrl("");
           setRepaymentType("one-time");
           setDueDate("");
           setTenureMonths("");
@@ -286,6 +287,7 @@ export function PeopleTransactionSheet({
         category: "Person Ledger",
         date: DateUtils.serializeLocalTimestamp(date) as string,
         note: note.trim(),
+        receiptUrl: receiptUrl || undefined,
         repaymentPlan: txType === "repayment" ? undefined : rp,
       };
       if (editingTx) {
@@ -634,6 +636,34 @@ export function PeopleTransactionSheet({
                   />{" "}
                 </div>{" "}
               </div>{" "}
+              <div>
+                <label className="text-[12px] font-semibold text-text-secondary uppercase tracking-widest mb-2 block">
+                  Attachment
+                </label>
+                <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        const reader = new FileReader();
+                        reader.onloadend = () => setReceiptUrl(reader.result as string);
+                        reader.readAsDataURL(file);
+                      }
+                    }}
+                  />
+                  {receiptUrl ? (
+                    <img src={receiptUrl} alt="Receipt" className="max-h-full object-contain" />
+                  ) : (
+                    <>
+                      <Camera size={24} className="mb-2 text-text-secondary" />
+                      <span className="text-[14px] font-semibold text-text-secondary">Attach Receipt</span>
+                    </>
+                  )}
+                </label>
+              </div>
               {txType !== "repayment" && (
                 <div className="space-y-4">
                   {" "}

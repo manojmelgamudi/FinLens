@@ -1,20 +1,18 @@
 import React, { useState, useEffect, useRef } from "react";
-import { ChevronLeft, Cloud, CloudOff, RefreshCw, CheckCircle2, AlertCircle, Shield, Download, Upload, Save } from "lucide-react";
+import { ChevronLeft, Cloud, CloudOff, RefreshCw, CheckCircle2, AlertCircle, Shield,  } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/src/features/auth/context/AuthContext";
 import { syncEngine } from "@/src/features/sync/services/SyncEngine";
 import { useToast } from "@/src/features/core/context/ToastContext";
-import {
-  downloadFinLensBackup,
-  restoreFinLensBackup,
-} from "@/src/features/core/services/backupService";
+import { motion, AnimatePresence } from "motion/react";
 
 export function BackupSettings() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [syncStatus, setSyncStatus] = useState<string>("idle");
+
+
   const { toast } = useToast();
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     // Listen to sync engine status
@@ -41,36 +39,6 @@ export function BackupSettings() {
     console.log("Sync Now clicked (Forcing Push)");
     await syncEngine.triggerSync(true, true);
   };
-
-  const handleLocalExport = async () => {
-    try {
-      const payload = await downloadFinLensBackup();
-      toast(`Backup exported successfully (${payload.manifest.totalRecords} records).`, "success");
-    } catch (err: any) {
-      console.error(err);
-      toast("Failed to export JSON backup.", "error");
-    }
-  };
-
-  const handleLocalImport = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = async (event) => {
-      try {
-        const text = event.target?.result as string;
-        const summary = await restoreFinLensBackup(text);
-        toast(`Restored ${summary.totalImportedRecords} records successfully!`, "success");
-      } catch (err: any) {
-        console.error(err);
-        toast(err?.message || "Failed to restore backup.", "error");
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = "";
-  };
-
   const getLastSyncTime = () => {
     if (!user) return null;
     const timeStr = localStorage.getItem(`last_sync_${user.uid}`);
@@ -102,49 +70,6 @@ export function BackupSettings() {
 
       <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-4 space-y-8 bg-[#F8F9FB]">
         <section className="space-y-6">
-          {/* Offline / Local JSON Backup Card */}
-          <div className="bg-white rounded-[24px] border border-gray-200 p-5 shadow-sm space-y-4">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center">
-                <Save size={20} />
-              </div>
-              <div>
-                <h3 className="text-[17px] font-bold text-gray-900">
-                  Local JSON Backup
-                </h3>
-                <p className="text-[13px] text-gray-500">
-                  Offline-first complete system backup & restore
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 pt-2">
-              <button
-                onClick={handleLocalExport}
-                className="py-3 px-4 bg-gray-900 text-white rounded-[16px] font-semibold text-sm flex items-center justify-center space-x-2 hover:bg-gray-800 transition-colors"
-              >
-                <Download size={18} />
-                <span>Export JSON</span>
-              </button>
-
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                className="py-3 px-4 bg-gray-100 text-gray-900 border border-gray-200 rounded-[16px] font-semibold text-sm flex items-center justify-center space-x-2 hover:bg-gray-200 transition-colors"
-              >
-                <Upload size={18} />
-                <span>Import JSON</span>
-              </button>
-
-              <input
-                type="file"
-                accept=".json"
-                ref={fileInputRef}
-                onChange={handleLocalImport}
-                className="hidden"
-              />
-            </div>
-          </div>
-
           <div className="space-y-6">
             {/* Cloud Sync Status Button */}
             <button

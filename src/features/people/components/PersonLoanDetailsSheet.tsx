@@ -16,7 +16,7 @@ import {
   ArrowUpRight,
   ArrowDownRight,
   FileText,
-} from "lucide-react";
+  Camera, } from "lucide-react";
 import { Transaction, Person } from "@/src/features/core/types/types";
 import { formatCurrency } from "@/src/features/core/utils/utils";
 import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
@@ -48,6 +48,7 @@ export function PersonLoanDetailsSheet({
     null,
   );
   const [paymentNote, setPaymentNote] = useState("");
+  const [receiptUrl, setReceiptUrl] = useState("");
   const [paymentDate, setPaymentDate] = useState(DateUtils.todayCalendarDate());
   const [editingPayment, setEditingPayment] = useState<Transaction | null>(
     null,
@@ -142,6 +143,7 @@ export function PersonLoanDetailsSheet({
       loanId: transaction.id,
       date: DateUtils.serializeDateOnly(paymentDate) as string,
       note: paymentNote,
+      receiptUrl: receiptUrl || undefined,
       monthIndex: paymentMonthIndex ?? undefined,
     };
     if (editingPayment) {
@@ -551,6 +553,34 @@ export function PersonLoanDetailsSheet({
                     className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px] focus:outline-none focus:ring-2 focus:ring-primary/20 text-text-primary"
                   />{" "}
                 </div>{" "}
+                <div>
+                  <label className="text-[12px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block">
+                    Attachment
+                  </label>
+                  <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          const reader = new FileReader();
+                          reader.onloadend = () => setReceiptUrl(reader.result as string);
+                          reader.readAsDataURL(file);
+                        }
+                      }}
+                    />
+                    {receiptUrl ? (
+                      <img src={receiptUrl} alt="Receipt" className="max-h-full object-contain" />
+                    ) : (
+                      <>
+                        <Camera size={24} className="mb-2 text-text-secondary" />
+                        <span className="text-[14px] font-semibold text-text-secondary">Attach Receipt</span>
+                      </>
+                    )}
+                  </label>
+                </div>
             </form>
           </SafeSheetLayout>
           </>

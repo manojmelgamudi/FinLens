@@ -29,6 +29,7 @@ import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
 import { TransactionDisplayIcon } from "@/src/features/timeline/components/TransactionDisplayIcon";
 import { InvestmentEngine } from "@/src/features/investments/utils/investments";
 import { SegmentedControl } from "@/src/features/core/components/SegmentedControl";
+import { ReceiptViewer } from "@/src/features/core/components/ReceiptViewer";
 import { SafeSheetLayout } from "@/src/features/core/components/SafeSheetLayout";
 import { AddInvestmentFlow } from "@/src/features/investments/components/forms/AddInvestmentFlow";
 import { TransactionDetailSheet } from "@/src/features/timeline/components/TransactionDetailSheet";
@@ -599,6 +600,25 @@ export function Investments() {
                         </div>
                       )}{" "}
                     </div>{" "}
+                    
+                    {(activeSelectedInvestment.notes || activeSelectedInvestment.receiptUrl) && (
+                      <div className="bg-surface rounded-[24px] border border-border p-5 text-left">
+                        {activeSelectedInvestment.notes && (
+                          <div className="mb-3">
+                            <span className="text-[13px] font-bold text-text-secondary uppercase tracking-widest block mb-1">
+                              Notes
+                            </span>
+                            <p className="text-[15px] text-text-primary">{activeSelectedInvestment.notes}</p>
+                          </div>
+                        )}
+                        {activeSelectedInvestment.receiptUrl && (
+                          <div className={activeSelectedInvestment.notes ? "mt-4 pt-4 border-t border-border/50" : ""}>
+                            <ReceiptViewer receiptUrl={activeSelectedInvestment.receiptUrl} />
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    
                     {isAddingTx ? (
                       <div className="bg-surface rounded-[24px] border border-border p-5 animate-in fade-in zoom-in-95">
                         <SegmentedControl

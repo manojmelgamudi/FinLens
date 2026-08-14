@@ -193,6 +193,7 @@ export function AddTransaction() {
               status: "active",
               remindersEnabled: true,
               notes: note,
+              receiptUrl: receiptUrl || undefined,
               createdAt: Date.now(),
               updatedAt: Date.now(),
            });
@@ -226,7 +227,7 @@ export function AddTransaction() {
       {" "}
       <header 
         className="flex items-center justify-between px-4 pb-4 z-10 w-full"
-        style={{ paddingTop: 'calc(0px + 0.75rem)' }}
+        style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 0.75rem)' }}
       >
         {" "}
         <motion.button
@@ -276,7 +277,7 @@ export function AddTransaction() {
               />{" "}
             </div>{" "}
           </div>{" "}
-          <div className="flex-1 px-4 pt-6 pb-[calc(0px+1.5rem)] space-y-5 bg-surface rounded-t-[32px] border-t border-border shadow-[0_-8px_30px_rgba(0,0,0,0.05)]">
+          <div className="flex-1 px-4 pt-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] space-y-5 bg-surface rounded-t-[32px] border-t border-border shadow-[0_-8px_30px_rgba(0,0,0,0.05)]">
             {" "}
             {/* Main Details */}{" "}
             <div className="bg-background p-2 rounded-[32px] border border-border shadow-sm flex flex-col divide-y divide-border/50">
@@ -432,19 +433,21 @@ export function AddTransaction() {
                   className="flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium text-text-primary placeholder:text-text-secondary/50"
                 />{" "}
               </div>{" "}
-              <div className="flex items-center px-4 py-3 border-t border-border/50">
-                {" "}
-                <span className="text-[13px] font-semibold text-text-secondary mr-4 uppercase tracking-widest">
-                  Due (Opt)
-                </span>{" "}
-                <input
-                  type="datetime-local"
-                  value={dueDate}
-                  onChange={(e) => setDueDate(e.target.value)}
-                  onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}
-                  className="flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium text-text-primary"
-                />{" "}
-              </div>{" "}
+              {!isRecurring && (
+                <div className="flex items-center px-4 py-3 border-t border-border/50">
+                  {" "}
+                  <span className="text-[13px] font-semibold text-text-secondary mr-4 uppercase tracking-widest">
+                    Due (Opt)
+                  </span>{" "}
+                  <input
+                    type="datetime-local"
+                    value={dueDate}
+                    onChange={(e) => setDueDate(e.target.value)}
+                    onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}
+                    className="flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium text-text-primary"
+                  />{" "}
+                </div>
+              )}{" "}
             </div>{" "}
             {/* Receipt Attachment */}{" "}
             <div className="bg-background p-4 rounded-[32px] border border-border shadow-sm">
