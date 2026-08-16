@@ -25,9 +25,9 @@ export default defineConfig(() => {
           name: 'FinLens',
           short_name: 'FinLens',
           description: 'Finance, Clearly.',
-          theme_color: '#ffffff',
-          background_color: '#ffffff',
-          display: 'standalone',
+          theme_color: '#2563eb',
+          background_color: '#2563eb',
+          display: 'fullscreen',
           orientation: 'portrait',
           start_url: '/',
           scope: '/',
@@ -71,6 +71,9 @@ export default defineConfig(() => {
       port: 3000,
       allowedHosts: true,
       hmr: process.env.DISABLE_HMR !== 'true',
+      watch: {
+        ignored: ['**/.data/**'],
+      },
     },
   };
 });

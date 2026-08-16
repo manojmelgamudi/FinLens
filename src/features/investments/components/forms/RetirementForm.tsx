@@ -16,14 +16,25 @@ interface RetirementFormProps {
 
 export function RetirementForm({ onClose, onBack, editingInvestment }: RetirementFormProps) {
   const [name, setName] = useState(editingInvestment?.name || "");
+  const [investmentDate, setInvestmentDate] = useState(() => DateUtils.todayCalendarDate());
+  const [note, setNote] = useState("");
   const [subtype, setSubtype] = useState(editingInvestment?.subtype || "EPF");
   const [investedAmount, setInvestedAmount] = useState(editingInvestment?.investedAmount?.toString() || "");
   const [currentValue, setCurrentValue] = useState(editingInvestment?.currentValue?.toString() || "");
   const [notes, setNotes] = useState(editingInvestment?.notes || "");
   const [receiptUrl, setReceiptUrl] = useState(editingInvestment?.receiptUrl || "");
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const { useLiveQuery } = require("dexie-react-hooks");
+  const categories: any[] = useLiveQuery(() => db.categories.toArray()) || [];
+  const sortedCategories = React.useMemo(
+    () => [...categories]
+      .filter(c => !c.isArchived && (c.type === 'both' || c.type === 'expense'))
+      .sort((a, b) => a.name.localeCompare(b.name)),
+    [categories]
+  );
 
   const handleSave = async () => {
-    if (!name || !investedAmount) return;
+    if (!name || !investedAmount || (!editingInvestment && !selectedCategory)) return;
     
     const numInvested = Number(investedAmount);
     const data = {
@@ -66,9 +77,11 @@ export function RetirementForm({ onClose, onBack, editingInvestment }: Retiremen
       await TransactionEngine.add({
         amount: numInvested,
         type: "investment_buy",
-        category: "Investment Buy",
+        category: selectedCategory,
+        categoryId: categories.find(c => c.name === selectedCategory)?.id,
         investmentId: newId,
-        date: DateUtils.todayCalendarDate(),
+        date: investmentDate,
+          note: note,
         note: `Initial investment in ${name}`,
       });
     }
@@ -91,8 +104,8 @@ export function RetirementForm({ onClose, onBack, editingInvestment }: Retiremen
       footer={
         <button
           onClick={handleSave}
-          disabled={!name || !investedAmount}
-          className="w-full py-4 bg-brand-gradient text-black font-bold border-0 text-[17px] rounded-2xl shadow-sm hover:opacity-90 active:scale-95 transition-all disabled:opacity-50"
+          disabled={!name || !investedAmount || (!editingInvestment && !selectedCategory) || !investmentDate || !note}
+          className="w-full py-4 bg-brand-gradient text-text-primary font-bold border-0 text-[17px] rounded-2xl shadow-sm hover:opacity-90 active:scale-95 transition-all disabled:opacity-50"
         >
           Save Asset
         </button>
@@ -180,7 +193,7 @@ export function RetirementForm({ onClose, onBack, editingInvestment }: Retiremen
         </div>
 
         <div>
-          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Notes / Remarks (Optional)</label>
+          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Transaction Label / Notes (Optional)</label>
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
@@ -189,6 +202,25 @@ export function RetirementForm({ onClose, onBack, editingInvestment }: Retiremen
             className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[15px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-none"
           />
         </div>
+
+        {!editingInvestment && (
+          <div className="mb-4">
+            <label className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1">
+              Category <span className="text-red-500">*</span>
+            </label>
+            <select
+              required
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px]"
+            >
+              <option value="" disabled>Select Category</option>
+              {sortedCategories.map((c) => (
+                <option key={c.id} value={c.name}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
     </SafeSheetLayout>
   );

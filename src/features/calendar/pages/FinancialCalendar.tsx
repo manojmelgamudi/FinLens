@@ -113,7 +113,7 @@ export function FinancialCalendar() {
   };
 
   const header = (
-    <header className="px-5 pt-4 pb-4 glass-header sticky top-0 z-20 space-y-4">
+ <header className="px-5 pb-4 pt-safe-top-16 glass-header sticky top-0 z-20 space-y-4">
       <div className="flex justify-between items-center w-full">
         <div className="flex items-center space-x-3">
           <button

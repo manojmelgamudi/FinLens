@@ -20,9 +20,10 @@ export function BottomNav() {
       <Link
         key={item.to}
         to={item.to}
+        replace={true}
         className={cn(
           "relative flex items-center justify-center transition-all duration-200 active:scale-95 h-[48px]",
-          isActive ? "bg-black/5 rounded-full px-4" : "w-[48px] rounded-full"
+          isActive ? "bg-black/5 dark:bg-white/10 rounded-full px-4" : "w-[48px] rounded-full"
         )}
       >
         <div className="flex items-center justify-center">
@@ -30,7 +31,7 @@ export function BottomNav() {
             size={22}
             strokeWidth={isActive ? 2 : 1.5}
             fill="none"
-            className={isActive ? "text-black" : "text-black/40"}
+            className={isActive ? "text-text-primary" : "text-text-primary/40"}
           />
           <div 
              className={cn(
@@ -38,7 +39,7 @@ export function BottomNav() {
                 isActive ? "max-w-[100px] opacity-100 ml-2" : "max-w-0 opacity-0 ml-0"
              )}
           >
-             <span className="text-black text-[14px] font-medium whitespace-nowrap">
+             <span className="text-text-primary text-[14px] font-medium whitespace-nowrap">
                {item.label}
              </span>
           </div>
@@ -50,11 +51,11 @@ export function BottomNav() {
   return (
     <nav 
       data-finlens-bottom-nav
-      className="relative z-50 flex-none w-full max-w-md mx-auto pointer-events-auto bg-white border-t border-gray-200/90 shadow-[0_-4px_16px_rgba(0,0,0,0.04)] pb-[env(safe-area-inset-bottom,0px)]"
+      className="relative z-50 flex-none w-full max-w-md mx-auto pointer-events-auto bg-surface border-t border-border/90 shadow-[0_-4px_16px_rgba(0,0,0,0.04)] pb-[env(safe-area-inset-bottom,20px)]"
     >
       <div 
         data-finlens-bottom-nav-control 
-        className="flex w-full items-center justify-between px-3 bg-white h-[68px]"
+        className="flex w-full items-center justify-between px-3 bg-surface h-[68px]"
       >
         {navItems.map(renderItem)}
       </div>

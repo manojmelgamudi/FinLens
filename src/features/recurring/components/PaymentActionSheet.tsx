@@ -234,12 +234,12 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
   const renderOptions = () => (
     <div className="space-y-6">
       <div className="text-center space-y-2 mb-4">
-        <h3 className="text-[22px] font-bold text-gray-900">{entityName}</h3>
-        {entitySubtitle && <p className="text-[14px] font-medium text-gray-500">{entitySubtitle}</p>}
-        <p className={`text-[28px] font-black ${isIncome ? "text-emerald-500" : "text-gray-900"}`}>
+        <h3 className="text-[22px] font-bold text-text-primary">{entityName}</h3>
+        {entitySubtitle && <p className="text-[14px] font-medium text-text-secondary">{entitySubtitle}</p>}
+        <p className={`text-[28px] font-black ${isIncome ? "text-emerald-500" : "text-text-primary"}`}>
           {formatCurrency(entityAmount)}
         </p>
-        <p className="text-[14px] font-semibold text-gray-500 uppercase tracking-widest">
+        <p className="text-[14px] font-semibold text-text-secondary uppercase tracking-widest">
           {getStatusString()}
         </p>
       </div>
@@ -278,21 +278,21 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
         <button
           onClick={handleArchiveToggle}
           disabled={isLoading}
-          className="w-full flex items-center space-x-3 p-4 bg-white hover:bg-black/5 dark:hover:bg-white/5 border border-gray-200 rounded-2xl text-gray-900 font-semibold transition-colors"
+          className="w-full flex items-center space-x-3 p-4 bg-surface hover:bg-black/5 dark:hover:bg-white/5 border border-border rounded-2xl text-text-primary font-semibold transition-colors"
         >
           {isArchived ? (
-            <ArchiveRestore size={20} className="text-gray-500" />
+            <ArchiveRestore size={20} className="text-text-secondary" />
           ) : (
-            <Archive size={20} className="text-gray-500" />
+            <Archive size={20} className="text-text-secondary" />
           )}
           <span>{isArchived ? "Unarchive notification" : "Archive notification"}</span>
         </button>
 
         <button
           onClick={() => setViewState("remind")}
-          className="w-full flex items-center space-x-3 p-4 bg-white hover:bg-black/5 dark:hover:bg-white/5 border border-gray-200 rounded-2xl text-gray-900 font-semibold transition-colors"
+          className="w-full flex items-center space-x-3 p-4 bg-surface hover:bg-black/5 dark:hover:bg-white/5 border border-border rounded-2xl text-text-primary font-semibold transition-colors"
         >
-          <Clock size={20} className="text-gray-500" />
+          <Clock size={20} className="text-text-secondary" />
           <span>Remind me later</span>
         </button>
 
@@ -302,9 +302,9 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
               onClose();
               onViewDetails(item!.id!);
             }}
-            className="w-full flex items-center space-x-3 p-4 bg-white hover:bg-black/5 dark:hover:bg-white/5 border border-gray-200 rounded-2xl text-gray-900 font-semibold transition-colors"
+            className="w-full flex items-center space-x-3 p-4 bg-surface hover:bg-black/5 dark:hover:bg-white/5 border border-border rounded-2xl text-text-primary font-semibold transition-colors"
           >
-            <FileText size={20} className="text-gray-500" />
+            <FileText size={20} className="text-text-secondary" />
             <span>View recurring details</span>
           </button>
         )}
@@ -315,9 +315,9 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
               onClose();
               onEditTransaction(transactionId);
             }}
-            className="w-full flex items-center space-x-3 p-4 bg-white hover:bg-black/5 dark:hover:bg-white/5 border border-gray-200 rounded-2xl text-gray-900 font-semibold transition-colors"
+            className="w-full flex items-center space-x-3 p-4 bg-surface hover:bg-black/5 dark:hover:bg-white/5 border border-border rounded-2xl text-text-primary font-semibold transition-colors"
           >
-            <Edit3 size={20} className="text-gray-500" />
+            <Edit3 size={20} className="text-text-secondary" />
             <span>Edit payment details</span>
           </button>
         )}
@@ -328,14 +328,14 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
   const renderConfirm = () => (
     <div className="space-y-5">
       <div className="flex items-center space-x-3 mb-2">
-        <button onClick={() => setViewState("options")} className="p-2 -ml-2 rounded-full text-gray-500">
+        <button onClick={() => setViewState("options")} className="p-2 -ml-2 rounded-full text-text-secondary">
           <X size={20} />
         </button>
-        <h3 className="text-[18px] font-bold text-gray-900">Confirm Details</h3>
+        <h3 className="text-[18px] font-bold text-text-primary">Confirm Details</h3>
       </div>
 
       <div>
-        <label className="block text-[13px] font-bold text-gray-500 uppercase tracking-wider mb-2 ml-1">
+        <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">
           Actual Amount
         </label>
         <input
@@ -343,27 +343,27 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
           step="0.01"
           value={confirmAmount}
           onChange={(e) => setConfirmAmount(e.target.value)}
-          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-[17px] font-bold text-gray-900 focus:outline-none focus:border-primary"
+          className="w-full bg-background border border-border rounded-xl px-4 py-3 text-[17px] font-bold text-text-primary focus:outline-none focus:border-primary"
         />
       </div>
 
       <div>
-        <label className="block text-[13px] font-bold text-gray-500 uppercase tracking-wider mb-2 ml-1">
+        <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">
           Payment Date
         </label>
         <input
           type="date"
           value={confirmDate}
           onChange={(e) => setConfirmDate(e.target.value)}
-          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-[17px] font-semibold text-gray-900 focus:outline-none focus:border-primary"
+          className="w-full bg-background border border-border rounded-xl px-4 py-3 text-[17px] font-semibold text-text-primary focus:outline-none focus:border-primary"
         />
       </div>
 
       <div>
-        <label className="block text-[13px] font-bold text-gray-500 uppercase tracking-wider mb-2 ml-1">
+        <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">
           Attachment
         </label>
-        <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-200 bg-gray-50 rounded-xl cursor-pointer hover:bg-gray-100 transition-colors overflow-hidden relative">
+        <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border bg-background rounded-xl cursor-pointer hover:bg-border transition-colors overflow-hidden relative">
           <input
             type="file"
             accept="image/*"
@@ -381,8 +381,8 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
             <img src={receiptUrl} alt="Receipt" className="max-h-full object-contain" />
           ) : (
             <>
-              <Camera size={24} className="mb-2 text-gray-400" />
-              <span className="text-[14px] font-semibold text-gray-500">Attach Receipt</span>
+              <Camera size={24} className="mb-2 text-text-secondary" />
+              <span className="text-[14px] font-semibold text-text-secondary">Attach Receipt</span>
             </>
           )}
         </label>
@@ -390,13 +390,13 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
 
       {!hideAccountSelection && (
         <div>
-          <label className="block text-[13px] font-bold text-gray-500 uppercase tracking-wider mb-2 ml-1">
+          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">
             {isIncome ? "Received In" : "Paid From"}
           </label>
           <select
             value={confirmAccountId}
             onChange={(e) => setConfirmAccountId(e.target.value)}
-            className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-[17px] font-semibold text-gray-900 focus:outline-none focus:border-primary"
+            className="w-full bg-background border border-border rounded-xl px-4 py-3 text-[17px] font-semibold text-text-primary focus:outline-none focus:border-primary"
           >
             {accounts.map(acc => (
               <option key={acc.id} value={acc.id}>{acc.name} ({formatCurrency(acc.balance)})</option>
@@ -409,6 +409,7 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
         <Button
           onClick={handleMarkPaid}
           isLoading={isLoading}
+          disabled={!confirmAmount || !confirmDate || (!hideAccountSelection && !confirmAccountId)}
           fullWidth
           leftIcon={<CheckCircle2 size={20} />}
         >
@@ -421,10 +422,10 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
   const renderRemind = () => (
     <div className="space-y-4">
       <div className="flex items-center space-x-3 mb-4">
-        <button onClick={() => setViewState("options")} className="p-2 -ml-2 rounded-full text-gray-500">
+        <button onClick={() => setViewState("options")} className="p-2 -ml-2 rounded-full text-text-secondary">
           <X size={20} />
         </button>
-        <h3 className="text-[18px] font-bold text-gray-900">Remind me...</h3>
+        <h3 className="text-[18px] font-bold text-text-primary">Remind me...</h3>
       </div>
 
       {[
@@ -436,7 +437,7 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
           key={opt.label}
           onClick={() => handleRemindLater(opt.days)}
           disabled={isLoading}
-          className="w-full p-4 bg-white border border-gray-200 rounded-xl text-[16px] font-bold text-gray-900 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+          className="w-full p-4 bg-surface border border-border rounded-xl text-[16px] font-bold text-text-primary hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
         >
           {opt.label}
         </button>

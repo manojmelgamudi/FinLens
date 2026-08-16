@@ -125,8 +125,8 @@ export function RecurringList() {
     .sort((a, b) => new Date(a.occurrenceDate).getTime() - new Date(b.occurrenceDate).getTime());
   // Removed unused typeIcons dictionary
   return (
-    <div className="flex flex-col h-full min-h-0 bg-[#F8F9FB] overflow-hidden relative">
-      <div className="bg-[#F8F9FB]">
+    <div className="flex flex-col absolute inset-0 w-full min-h-0 bg-background overflow-hidden">
+      <div className="bg-background">
         <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
           <div className="px-6 pt-28 pb-6 flex flex-col w-full">
             <div className="flex items-center justify-between w-full">
@@ -157,7 +157,7 @@ export function RecurringList() {
                 <button
                   key={type.id}
                   onClick={() => setActiveTab(type.id as any)}
-                  className={`flex-1 py-1.5 text-[15px] font-semibold rounded-[16px] transition-colors ${activeTab === type.id ? "bg-white text-gray-900 shadow-sm" : "text-white/90 hover:text-white"}`}
+                  className={`flex-1 py-1.5 text-[15px] font-semibold rounded-[16px] transition-colors ${activeTab === type.id ? "bg-surface text-text-primary shadow-sm" : "text-white/90 hover:text-white"}`}
                 >
                   {type.label}
                 </button>
@@ -167,8 +167,8 @@ export function RecurringList() {
         </header>
       </div>
 
-      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-4 space-y-8 bg-[#F8F9FB]">
-        <div className="bg-white border border-gray-200 rounded-[24px] p-5 shadow-sm relative overflow-hidden flex flex-col items-center justify-center">
+      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] space-y-8 bg-background">
+        <div className="bg-surface border border-border rounded-[24px] p-5 shadow-sm relative overflow-hidden flex flex-col items-center justify-center">
             <h3 className="text-text-secondary text-sm font-medium mb-1">
               Total Recurring {activeTab === "income" ? "Income" : "Expenses"}
             </h3>
@@ -256,7 +256,7 @@ export function RecurringList() {
               <motion.button
                 whileTap={{ scale: 0.95 }}
                 onClick={() => setIsAddOpen(true)}
-                className="px-6 py-3.5 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[15px] font-bold shadow-sm transition-all flex items-center"
+                className="px-6 py-3.5 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl text-[15px] font-bold shadow-sm transition-all flex items-center"
               >
                 {" "}
                 <Plus size={20} className="mr-2" /> Add Recurring Item{" "}
@@ -362,7 +362,7 @@ export function RecurringList() {
     </div>
   );
 }
-function AddRecurringSheet({
+export function AddRecurringSheet({
   onClose,
   initialItem,
   initialTab = "expense",
@@ -500,12 +500,12 @@ function AddRecurringSheet({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: "100%" }}
       transition={{ type: "spring", damping: 25, stiffness: 200 }}
-      className="fixed inset-0 z-[100] flex flex-col h-full bg-gray-50 pb-[0px]"
+      className="fixed inset-0 z-[100] flex flex-col h-full bg-background pb-[0px]"
     >
       {/* Fixed Blue Background */}
       <div className="absolute top-0 left-0 right-0 h-[45vh] bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 z-0" />
 
-      <header className="flex items-center justify-between px-4 pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-4 z-20 absolute top-0 bg-transparent text-white w-full">
+      <header className="flex items-center justify-between px-4 pt-safe-top-16 pb-4 z-20 absolute top-0 bg-transparent text-white w-full">
         <motion.button
           whileTap={{ scale: 0.9 }}
           onClick={() => onClose(false)}
@@ -538,9 +538,9 @@ function AddRecurringSheet({
             </div>
           </div>
 
-          <div className="flex-1 px-4 pt-6 pb-[calc(2rem+0px)] space-y-5 bg-gray-50 rounded-t-[40px] shadow-[0_-8px_30px_rgba(0,0,0,0.08)] relative z-20">
+          <div className="flex-1 px-4 pt-6 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] space-y-5 bg-background rounded-t-[40px] shadow-[0_-8px_30px_rgba(0,0,0,0.08)] relative z-20">
             {/* Main Details */}
-            <div className="bg-white p-2 rounded-[32px] border border-gray-100 shadow-sm flex flex-col divide-y divide-gray-100">
+            <div className="bg-surface p-2 rounded-[32px] border border-border shadow-sm flex flex-col divide-y divide-border">
               {" "}
               <label className="block text-[14px] font-bold text-text-secondary uppercase tracking-widest mb-3 ml-1">
                 Type
@@ -632,7 +632,7 @@ function AddRecurringSheet({
                           relative flex flex-col items-center justify-center p-3 h-[48px] rounded-xl text-[13px] font-bold transition-all focus:outline-none border
                           ${
                             isActive
-                              ? "bg-brand-gradient text-black border-0 shadow-sm"
+                              ? "bg-brand-gradient text-text-primary border-0 shadow-sm"
                               : "bg-surface text-text-secondary border-border hover:text-text-primary"
                           }
                         `}
@@ -695,14 +695,14 @@ function AddRecurringSheet({
                   {" "}
                   <motion.div
                     layout
-                    className={`w-5 h-5 rounded-full shadow-sm ${remindersEnabled ? "bg-white" : "bg-text-secondary"}`}
+                    className={`w-5 h-5 rounded-full shadow-sm ${remindersEnabled ? "bg-surface" : "bg-text-secondary"}`}
                     animate={{ x: remindersEnabled ? 20 : 0 }}
                     transition={{ type: "spring", stiffness: 500, damping: 30 }}
                   />{" "}
                 </button>{" "}
               </div>{" "}
               <textarea
-                placeholder="Notes (Optional)"
+                placeholder="Transaction Label / Notes (Optional)"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 className="w-full min-w-0 px-5 py-4 bg-background border border-border rounded-2xl text-[17px] focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[100px]"
@@ -711,7 +711,7 @@ function AddRecurringSheet({
               <motion.button
                 whileTap={{ scale: 0.98 }}
                 type="submit"
-                className="w-full py-4 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[17px] shadow-sm mt-4"
+                className="w-full py-4 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl text-[17px] shadow-sm mt-4"
               >
                 Save Item
               </motion.button>
@@ -941,7 +941,7 @@ function RecurringDetailSheet({
           <div className="grid grid-cols-4 gap-2 pt-2">
             <button
               onClick={toggleStatus}
-              className={`flex flex-col items-center justify-center p-3 rounded-[16px] font-bold transition-transform active:scale-95 border min-w-0 ${item.status === "active" ? "bg-surface border-border text-text-primary" : "bg-brand-gradient text-black font-bold border-0 border-transparent"}`}
+              className={`flex flex-col items-center justify-center p-3 rounded-[16px] font-bold transition-transform active:scale-95 border min-w-0 ${item.status === "active" ? "bg-surface border-border text-text-primary" : "bg-brand-gradient text-text-primary font-bold border-0 border-transparent"}`}
             >
               {item.status === "active" ? (
                 <Pause size={20} className="mb-1 shrink-0" />

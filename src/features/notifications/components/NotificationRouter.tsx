@@ -82,7 +82,7 @@ export function NotificationRouter({ type }: { type: string }) {
   if (!entity || entity.isDeleted) {
     return (
       <div className="flex-1 w-full max-w-md mx-auto h-full bg-background relative flex flex-col">
-        <header className="px-5 pb-4 glass-header sticky top-0 z-10 flex items-center">
+ <header className="px-5 pb-4 pt-safe-top-16 glass-header sticky top-0 z-10 flex items-center">
           <button
             onClick={() => navigate(parentRoute, { replace: true })}
             className="p-2 -ml-2 mr-2 text-text-primary hover:bg-surface rounded-full transition-colors"
@@ -178,7 +178,7 @@ export function NotificationRouter({ type }: { type: string }) {
                 <div className="pt-4 mt-4 border-t border-border/50">
                   <div className="flex items-start gap-3 text-text-secondary mb-2">
                     <FileText size={20} />
-                    <span className="font-medium">Note</span>
+                    <span className="font-medium">Transaction Label / Notes</span>
                   </div>
                   <p className="text-text-primary bg-background rounded-2xl p-4">{entity.note}</p>
                 </div>
@@ -255,7 +255,7 @@ export function NotificationRouter({ type }: { type: string }) {
 
   return (
     <div className="flex-1 w-full max-w-md mx-auto h-full bg-background relative overflow-y-auto overflow-x-hidden">
-      <header className="px-5 pb-4 glass-header sticky top-0 z-10 flex items-center">
+ <header className="px-5 pb-4 pt-safe-top-16 glass-header sticky top-0 z-10 flex items-center">
         <button
           onClick={() => navigate(parentRoute, { replace: true })}
           className="p-2 -ml-2 mr-2 text-text-primary hover:bg-surface rounded-full transition-colors"

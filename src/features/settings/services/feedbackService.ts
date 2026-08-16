@@ -79,21 +79,42 @@ class FeedbackService {
         console.log("[Feedback] SUBMISSION_STARTED");
       }
       
-      const response = await fetch(GOOGLE_FORM_ACTION_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded"
-        },
-        body: formData.toString()
-      });
-
-      if (import.meta.env.DEV) {
-        console.log("[Feedback] SUBMISSION_SENT", response);
+      // We use a native HTML form targeting an invisible iframe to submit.
+      // This is the most bulletproof way to submit Google Forms cross-browser 
+      // without encountering opaque fetch/CORS issues or dropped fields.
+      const iframeName = 'hidden_iframe_' + Date.now();
+      const iframe = document.createElement('iframe');
+      iframe.name = iframeName;
+      iframe.style.display = 'none';
+      document.body.appendChild(iframe);
+      
+      const form = document.createElement('form');
+      form.action = GOOGLE_FORM_ACTION_URL;
+      form.method = 'POST';
+      form.target = iframeName;
+      form.style.display = 'none';
+      
+      for (const [key, value] of formData.entries()) {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = key;
+        input.value = value;
+        form.appendChild(input);
       }
       
-      // With 'no-cors', response.ok is always false and status is 0. 
-      // If we reach this line without a network exception, we assume the payload was sent successfully.
+      document.body.appendChild(form);
+      form.submit();
+      
+      if (import.meta.env.DEV) {
+        console.log("[Feedback] SUBMISSION_SENT");
+      }
+      
+      // Cleanup DOM
+      setTimeout(() => {
+        if (document.body.contains(form)) document.body.removeChild(form);
+        if (document.body.contains(iframe)) document.body.removeChild(iframe);
+      }, 3000);
+      
     } catch (error) {
       if (import.meta.env.DEV) {
         console.error("[Feedback] SUBMISSION_FAILED", error);

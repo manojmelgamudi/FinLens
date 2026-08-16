@@ -48,8 +48,8 @@ export function NotificationSettings() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#F8F9FB] overflow-hidden relative">
-      <div className="bg-[#F8F9FB]">
+    <div className="flex flex-col absolute inset-0 w-full bg-background overflow-hidden">
+      <div className="bg-background">
         <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
           <div className="px-6 pt-28 pb-6 flex items-center">
             <Link
@@ -65,15 +65,15 @@ export function NotificationSettings() {
         </header>
       </div>
 
-      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar pb-4 bg-[#F8F9FB]">
+      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] bg-background">
         <div className="px-5 py-6 space-y-8">
           <LockScreenPushSection />
 
           <section>
-            <h2 className="text-[14px] font-bold text-gray-500 uppercase tracking-widest mb-4 ml-1 flex items-center gap-2">
+            <h2 className="text-[14px] font-bold text-text-secondary uppercase tracking-widest mb-4 ml-1 flex items-center gap-2">
               <Bell size={16} /> General
             </h2>
-            <div className="bg-white rounded-[24px] border border-gray-200 shadow-sm divide-y divide-gray-100 overflow-hidden">
+            <div className="bg-surface rounded-[24px] border border-border shadow-sm divide-y divide-border overflow-hidden">
               <ToggleRow
                 label="Enable Notifications"
                 checked={settings.enableNotifications}
@@ -89,10 +89,10 @@ export function NotificationSettings() {
           </section>
 
           <section>
-            <h2 className="text-[14px] font-bold text-gray-500 uppercase tracking-widest mb-4 ml-1 flex items-center gap-2">
+            <h2 className="text-[14px] font-bold text-text-secondary uppercase tracking-widest mb-4 ml-1 flex items-center gap-2">
               <ReceiptIndianRupee size={16} /> Bills
             </h2>
-            <div className="bg-white rounded-[24px] border border-gray-200 shadow-sm divide-y divide-gray-100 overflow-hidden">
+            <div className="bg-surface rounded-[24px] border border-border shadow-sm divide-y divide-border overflow-hidden">
               <ToggleRow
                 label="Payment Reminders"
                 checked={settings.paymentReminders}
@@ -106,7 +106,7 @@ export function NotificationSettings() {
                     : ""
                 }`}
               >
-                <span className="text-[17px] font-bold text-gray-900">
+                <span className="text-[17px] font-bold text-text-primary">
                   Reminder Timing
                 </span>
                 <select
@@ -114,7 +114,7 @@ export function NotificationSettings() {
                   onChange={(e) =>
                     updateSettings({ reminderTiming: Number(e.target.value) })
                   }
-                  className="bg-gray-100 border border-gray-200 text-gray-900 rounded-xl px-4 py-2 font-bold appearance-none outline-none focus:border-primary"
+                  className="bg-border border border-border text-text-primary rounded-xl px-4 py-2 font-bold appearance-none outline-none focus:border-primary"
                 >
                   <option value={1}>1 day before</option>
                   <option value={3}>3 days before</option>
@@ -125,10 +125,10 @@ export function NotificationSettings() {
           </section>
 
           <section>
-            <h2 className="text-[14px] font-bold text-gray-500 uppercase tracking-widest mb-4 ml-1 flex items-center gap-2">
+            <h2 className="text-[14px] font-bold text-text-secondary uppercase tracking-widest mb-4 ml-1 flex items-center gap-2">
               <Users size={16} /> People
             </h2>
-            <div className="bg-white rounded-[24px] border border-gray-200 shadow-sm overflow-hidden">
+            <div className="bg-surface rounded-[24px] border border-border shadow-sm overflow-hidden">
               <ToggleRow
                 label="Repayment Reminders"
                 checked={settings.repaymentReminders}
@@ -139,10 +139,10 @@ export function NotificationSettings() {
           </section>
 
           <section>
-            <h2 className="text-[14px] font-bold text-gray-500 uppercase tracking-widest mb-4 ml-1 flex items-center gap-2">
+            <h2 className="text-[14px] font-bold text-text-secondary uppercase tracking-widest mb-4 ml-1 flex items-center gap-2">
               <PieChart size={16} /> Budgets
             </h2>
-            <div className="bg-white rounded-[24px] border border-gray-200 shadow-sm overflow-hidden">
+            <div className="bg-surface rounded-[24px] border border-border shadow-sm overflow-hidden">
               <ToggleRow
                 label="Budget Alerts"
                 checked={settings.budgetAlerts}
@@ -153,10 +153,10 @@ export function NotificationSettings() {
           </section>
 
           <section>
-            <h2 className="text-[14px] font-bold text-gray-500 uppercase tracking-widest mb-4 ml-1 flex items-center gap-2">
+            <h2 className="text-[14px] font-bold text-text-secondary uppercase tracking-widest mb-4 ml-1 flex items-center gap-2">
               <Sparkles size={16} /> AI & Cloud
             </h2>
-            <div className="bg-white rounded-[24px] border border-gray-200 shadow-sm divide-y divide-gray-100 overflow-hidden">
+            <div className="bg-surface rounded-[24px] border border-border shadow-sm divide-y divide-border overflow-hidden">
               <ToggleRow
                 label="Import Notifications"
                 checked={settings.importNotifications}
@@ -173,10 +173,10 @@ export function NotificationSettings() {
           </section>
 
           <section>
-            <h2 className="text-[14px] font-bold text-gray-500 uppercase tracking-widest mb-4 ml-1 flex items-center gap-2">
+            <h2 className="text-[14px] font-bold text-text-secondary uppercase tracking-widest mb-4 ml-1 flex items-center gap-2">
               <Clock size={16} /> Quiet Hours
             </h2>
-            <div className="bg-white rounded-[24px] border border-gray-200 shadow-sm divide-y divide-gray-100 overflow-hidden">
+            <div className="bg-surface rounded-[24px] border border-border shadow-sm divide-y divide-border overflow-hidden">
               <ToggleRow
                 label="Enable Quiet Hours"
                 checked={settings.quietHoursEnabled}
@@ -193,7 +193,7 @@ export function NotificationSettings() {
                 >
                   <div className="flex gap-4 items-center">
                     <div className="flex flex-col gap-1">
-                      <span className="text-[13px] text-gray-500 font-medium">
+                      <span className="text-[13px] text-text-secondary font-medium">
                         Start
                       </span>
                       <input
@@ -202,12 +202,12 @@ export function NotificationSettings() {
                         onChange={(e) =>
                           updateSettings({ quietHoursStart: e.target.value })
                         }
-                        className="bg-gray-100 border border-gray-200 text-gray-900 rounded-xl px-3 py-2 font-bold focus:border-primary outline-none"
+                        className="bg-border border border-border text-text-primary rounded-xl px-3 py-2 font-bold focus:border-primary outline-none"
                       />
                     </div>
-                    <span className="text-gray-500 mt-5">to</span>
+                    <span className="text-text-secondary mt-5">to</span>
                     <div className="flex flex-col gap-1">
-                      <span className="text-[13px] text-gray-500 font-medium">
+                      <span className="text-[13px] text-text-secondary font-medium">
                         End
                       </span>
                       <input
@@ -216,7 +216,7 @@ export function NotificationSettings() {
                         onChange={(e) =>
                           updateSettings({ quietHoursEnd: e.target.value })
                         }
-                        className="bg-gray-100 border border-gray-200 text-gray-900 rounded-xl px-3 py-2 font-bold focus:border-primary outline-none"
+                        className="bg-border border border-border text-text-primary rounded-xl px-3 py-2 font-bold focus:border-primary outline-none"
                       />
                     </div>
                   </div>
@@ -225,37 +225,7 @@ export function NotificationSettings() {
             </div>
           </section>
 
-          <section>
-            <h2 className="text-[14px] font-bold text-gray-500 uppercase tracking-widest mb-4 ml-1">
-              Manage
-            </h2>
-            <div className="bg-white rounded-[24px] border border-gray-200 shadow-sm divide-y divide-gray-100 overflow-hidden">
-              <button
-                onClick={handleMarkAllRead}
-                className="w-full p-5 flex items-center justify-between hover:bg-gray-50 transition-colors"
-              >
-                <div className="flex items-center text-gray-900">
-                  <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-700 mr-4">
-                    <CheckCircle2 size={20} />
-                  </div>
-                  <span className="text-[17px] font-bold">Mark All Read</span>
-                </div>
-              </button>
-              <button
-                onClick={() => setShowConfirmClear(true)}
-                className="w-full p-5 flex items-center justify-between hover:bg-red-50 transition-colors"
-              >
-                <div className="flex items-center text-red-500">
-                  <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center text-red-500 mr-4">
-                    <Trash2 size={20} />
-                  </div>
-                  <span className="text-[17px] font-bold">
-                    Clear All Notifications
-                  </span>
-                </div>
-              </button>
-            </div>
-          </section>
+
         </div>
       </main>
 
@@ -273,22 +243,22 @@ export function NotificationSettings() {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-sm bg-white rounded-[28px] p-6 shadow-2xl z-[120] border border-gray-200"
+              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-sm bg-surface rounded-[28px] p-6 shadow-2xl z-[120] border border-border"
             >
               <div className="w-12 h-12 bg-red-100 text-red-500 rounded-full flex items-center justify-center mb-4">
                 <Trash2 size={24} />
               </div>
-              <h3 className="text-[20px] font-bold text-gray-900 mb-2">
+              <h3 className="text-[20px] font-bold text-text-primary mb-2">
                 Clear All Notifications?
               </h3>
-              <p className="text-[15px] text-gray-500 mb-6 leading-relaxed">
+              <p className="text-[15px] text-text-secondary mb-6 leading-relaxed">
                 This will permanently delete all your notifications. This action
                 cannot be undone.
               </p>
               <div className="grid grid-cols-2 gap-3">
                 <button
                   onClick={() => setShowConfirmClear(false)}
-                  className="py-3 px-4 bg-gray-100 border border-gray-200 text-gray-900 rounded-xl font-bold hover:bg-gray-100/80 transition-colors"
+                  className="py-3 px-4 bg-border border border-border text-text-primary rounded-xl font-bold hover:bg-border/80 transition-colors"
                 >
                   Cancel
                 </button>
@@ -361,15 +331,15 @@ function LockScreenPushSection() {
 
   return (
     <section>
-      <h2 className="text-[14px] font-bold text-gray-500 uppercase tracking-widest mb-4 ml-1 flex items-center gap-2">
+      <h2 className="text-[14px] font-bold text-text-secondary uppercase tracking-widest mb-4 ml-1 flex items-center gap-2">
         <Smartphone size={16} /> Push Notifications
       </h2>
 
-      <div className="bg-white rounded-[24px] border border-gray-200 shadow-sm p-5 space-y-4 overflow-hidden">
+      <div className="bg-surface rounded-[24px] border border-border shadow-sm p-5 space-y-4 overflow-hidden">
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[17px] font-bold text-gray-900">
+              <span className="text-[17px] font-bold text-text-primary">
                 Enable Push Notifications
               </span>
               <button
@@ -377,15 +347,15 @@ function LockScreenPushSection() {
                 onClick={() => setShowDetails((prev) => !prev)}
                 className={`p-1 transition-colors rounded-full ${
                   showDetails
-                    ? "text-blue-600 bg-blue-50"
-                    : "text-gray-400 hover:text-blue-600 hover:bg-gray-100"
+                    ? "text-blue-600 bg-blue-50 dark:bg-blue-500/15"
+                    : "text-text-secondary hover:text-blue-600 hover:bg-border"
                 }`}
                 title="Toggle notification status details"
               >
                 <Info size={18} />
               </button>
             </div>
-            <span className="text-[13px] text-gray-500 font-medium block mt-0.5">
+            <span className="text-[13px] text-text-secondary font-medium block mt-0.5">
               Receive payment reminders when device is locked
             </span>
           </div>
@@ -396,13 +366,13 @@ function LockScreenPushSection() {
             className={`w-12 h-7 rounded-full transition-colors relative flex items-center px-1 shrink-0 ${
               settings.pushNotifications
                 ? "bg-gradient-to-r from-blue-600 to-emerald-500 border-transparent"
-                : "bg-gray-100 border border-gray-200"
+                : "bg-border border border-border"
             } ${isBusy ? "opacity-50" : ""}`}
           >
             <motion.div
               layout
               className={`w-5 h-5 rounded-full shadow-sm ${
-                settings.pushNotifications ? "bg-white" : "bg-gray-400"
+                settings.pushNotifications ? "bg-surface" : "bg-gray-400"
               }`}
               animate={{ x: settings.pushNotifications ? 20 : 0 }}
               transition={{ type: "spring", stiffness: 500, damping: 30 }}
@@ -421,40 +391,40 @@ function LockScreenPushSection() {
               className="space-y-4 overflow-hidden pt-2"
             >
               {/* Status Badge */}
-              <div className="flex items-center justify-between pt-3 border-t border-gray-100 text-[13px]">
-                <span className="text-gray-500 font-medium flex items-center gap-1.5">
+              <div className="flex items-center justify-between pt-3 border-t border-border text-[13px]">
+                <span className="text-text-secondary font-medium flex items-center gap-1.5">
                   <ShieldCheck size={16} className="text-blue-600" /> Web Push Status
                 </span>
                 {status === "enabled" && settings.pushNotifications && (
-                  <span className="px-3 py-1 bg-emerald-50 text-emerald-700 font-bold rounded-full flex items-center gap-1">
+                  <span className="px-3 py-1 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 font-bold rounded-full flex items-center gap-1">
                     <CheckCircle2 size={13} /> Enabled & Active
                   </span>
                 )}
                 {status === "ios-pwa-required" && (
-                  <span className="px-3 py-1 bg-amber-50 text-amber-700 font-bold rounded-full flex items-center gap-1">
+                  <span className="px-3 py-1 bg-amber-50 dark:bg-amber-500/15 text-amber-700 font-bold rounded-full flex items-center gap-1">
                     <AlertTriangle size={13} /> Add to Home Screen
                   </span>
                 )}
                 {status === "permission-denied" && (
-                  <span className="px-3 py-1 bg-red-50 text-red-700 font-bold rounded-full flex items-center gap-1">
+                  <span className="px-3 py-1 bg-red-50 dark:bg-red-500/15 text-red-700 font-bold rounded-full flex items-center gap-1">
                     <AlertTriangle size={13} /> Blocked in Browser
                   </span>
                 )}
                 {status === "permission-required" && !settings.pushNotifications && (
-                  <span className="px-3 py-1 bg-blue-50 text-blue-700 font-bold rounded-full">
+                  <span className="px-3 py-1 bg-blue-50 dark:bg-blue-500/15 text-blue-700 font-bold rounded-full">
                     Ready to Enable
                   </span>
                 )}
                 {status === "disabled" && (
-                  <span className="px-3 py-1 bg-gray-100 text-gray-600 font-bold rounded-full">
+                  <span className="px-3 py-1 bg-border text-text-secondary font-bold rounded-full">
                     Disabled
                   </span>
                 )}
               </div>
 
               {/* Mode / Sign-in Status Info */}
-              <div className="bg-gray-50 rounded-2xl p-3.5 border border-gray-100 text-[13px] space-y-1">
-                <div className="flex items-center gap-2 font-bold text-gray-800">
+              <div className="bg-background rounded-2xl p-3.5 border border-border text-[13px] space-y-1">
+                <div className="flex items-center gap-2 font-bold text-text-primary">
                   <Zap size={15} className="text-amber-500" />
                   {user ? (
                     <span>Google Signed In ({user.displayName || user.email})</span>
@@ -462,7 +432,7 @@ function LockScreenPushSection() {
                     <span>Local-First Anonymous Mode</span>
                   )}
                 </div>
-                <p className="text-gray-500 leading-relaxed pl-5">
+                <p className="text-text-secondary leading-relaxed pl-5">
                   {user
                     ? "Your push notification subscription is linked to your Google account and synced across your authorized devices."
                     : "Notifications work completely offline/local-first without requiring Google sign-in. If you choose to sign in later, your device notifications will stay connected automatically."}
@@ -474,7 +444,7 @@ function LockScreenPushSection() {
                 <button
                   onClick={handleSendTestPush}
                   disabled={testing}
-                  className="w-full py-2.5 px-4 bg-indigo-50 hover:bg-indigo-100/80 text-indigo-700 rounded-xl font-bold text-[14px] transition-colors flex items-center justify-center gap-2"
+                  className="w-full py-2.5 px-4 bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100/80 text-indigo-700 rounded-xl font-bold text-[14px] transition-colors flex items-center justify-center gap-2"
                 >
                   <Send size={15} />
                   {testing ? "Sending Test Push..." : "Send Test Lock Screen Notification"}
@@ -505,19 +475,19 @@ function ToggleRow({
         disabled ? "opacity-50 pointer-events-none" : ""
       }`}
     >
-      <span className="text-[17px] font-bold text-gray-900">{label}</span>
+      <span className="text-[17px] font-bold text-text-primary">{label}</span>
       <button
         onClick={onChange}
         className={`w-12 h-7 rounded-full transition-colors relative flex items-center px-1 ${
           checked
             ? "bg-gradient-to-r from-blue-600 to-cyan-500 border-transparent"
-            : "bg-gray-100 border border-gray-200"
+            : "bg-border border border-border"
         }`}
       >
         <motion.div
           layout
           className={`w-5 h-5 rounded-full shadow-sm ${
-            checked ? "bg-white" : "bg-gray-400"
+            checked ? "bg-surface" : "bg-gray-400"
           }`}
           animate={{ x: checked ? 20 : 0 }}
           transition={{ type: "spring", stiffness: 500, damping: 30 }}

@@ -310,7 +310,7 @@ export function PersonLoanDetailsSheet({
           )}{" "}
         </div>{" "}
         {/* Schedule List */}{" "}
-        <div className="flex-none p-6 pt-6 space-y-6 pb-[calc(2rem+0px)] mt-4 bg-background border-t border-border rounded-t-[32px] min-h-[50%]">
+        <div className="flex-none p-6 pt-6 space-y-6 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] mt-4 bg-background border-t border-border rounded-t-[32px] min-h-[50%]">
           {" "}
           <div className="flex-none flex items-center justify-between p-4 border border-border/50 bg-surface z-10 sticky top-0 rounded-3xl mb-4 shadow-sm">
             {" "}
@@ -498,7 +498,8 @@ export function PersonLoanDetailsSheet({
                 <button
                   type="submit"
                   form="payment-modal-form"
-                  className="flex-[2] py-3 bg-brand-gradient text-black font-bold border-0 rounded-xl shadow-lg shadow-primary/20"
+                  disabled={!paymentAmount || !paymentDate || !paymentNote}
+                  className="flex-[2] py-3 bg-brand-gradient text-text-primary font-bold border-0 rounded-xl shadow-lg shadow-primary/20 disabled:opacity-50"
                 >
                   {editingPayment ? "Save" : "Confirm"}
                 </button>

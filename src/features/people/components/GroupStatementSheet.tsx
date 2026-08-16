@@ -216,11 +216,11 @@ export function GroupStatementSheet({
       <div 
         ref={statementRef} 
         id="print-statement-area"
-        className="print-only bg-white text-black p-8 w-[800px] hidden"
+        className="print-only bg-surface text-text-primary p-8 w-[800px] hidden"
       >
         <div className="flex justify-between items-start mb-8 border-b-2 border-[#e5e7eb] pb-6">
           <div>
-            <h1 className="text-3xl font-black text-black tracking-tight">FinLens</h1>
+            <h1 className="text-3xl font-black text-text-primary tracking-tight">FinLens</h1>
             <p className="text-[#6b7280] text-sm mt-1">Group Statement</p>
           </div>
           <div className="text-right">
@@ -242,7 +242,7 @@ export function GroupStatementSheet({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 mb-8 bg-[#f9fafb] p-4 rounded-xl border border-[#e5e7eb]">
+        <div className="grid grid-cols-2 gap-4 mb-8 bg-background p-4 rounded-xl border border-[#e5e7eb]">
           <div>
             <p className="text-xs font-bold text-[#6b7280] uppercase">Total Group Spend</p>
             <p className="text-lg font-bold text-[#111827]">{formatCurrency(totalGroupSpend)}</p>

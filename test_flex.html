@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html><body style="margin:0; padding:0;">
+<div style="display:flex; flex-direction:column; height: 1000px; background: red;">
+  <div style="height: 100px; background: blue;"></div>
+  <div id="main" style="flex:1; margin-top: -48px; background: green;"></div>
+</div>
+<script>
+  console.log("main height:", document.getElementById('main').getBoundingClientRect().height);
+  console.log("main bottom:", document.getElementById('main').getBoundingClientRect().bottom);
+</script>
+</body></html>

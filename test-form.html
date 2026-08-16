@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<body>
+<script>
+  async function test() {
+    const formData = new URLSearchParams();
+    formData.append("entry.1430483245", "Suggestion");
+    formData.append("entry.1334232999", "Test from fetch in browser");
+    
+    try {
+      await fetch("https://docs.google.com/forms/d/e/1FAIpQLScJwhxoxi0PYwwOyGrKuYeN2Lm0shMg4R9pX2MCeWM0sNinYw/formResponse", {
+        method: "POST",
+        mode: "no-cors",
+        body: formData
+      });
+      console.log("Fetch completed");
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  test();
+</script>
+</body>
+</html>

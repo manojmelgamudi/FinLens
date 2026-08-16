@@ -89,8 +89,8 @@ export function LoansList() {
     return Math.max(0, Math.min(100, Math.round(progress)));
   };
   return (
-    <div className="flex flex-col h-full min-h-0 bg-[#F8F9FB] overflow-hidden relative">
-      <div className="bg-[#F8F9FB]">
+    <div className="flex flex-col absolute inset-0 w-full min-h-0 bg-background overflow-hidden">
+      <div className="bg-background">
         <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
           <div className="px-6 pt-28 pb-6 flex items-center justify-between">
             <div className="flex items-center">
@@ -114,7 +114,7 @@ export function LoansList() {
         </header>
       </div>
 
-      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-4 space-y-8 bg-[#F8F9FB]">
+      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] space-y-8 bg-background">
         {loans.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 text-center">
             {" "}
@@ -131,7 +131,7 @@ export function LoansList() {
             <motion.button
               whileTap={{ scale: 0.95 }}
               onClick={() => setIsAddOpen(true)}
-              className="px-6 py-3.5 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[15px] font-bold shadow-sm transition-all flex items-center"
+              className="px-6 py-3.5 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl text-[15px] font-bold shadow-sm transition-all flex items-center"
             >
               <Plus size={20} className="mr-2" /> New Debt{" "}
             </motion.button>{" "}
@@ -273,6 +273,9 @@ export function AddLoanSheet({
   const [emiStartDate, setEmiStartDate] = useState("");
   const [interestRate, setInterestRate] = useState("");
   const [calculationType, setCalculationType] = useState<"reducing" | "flat">("reducing");
+  const categories = useLiveQuery(() => db.categories.toArray()) || [];
+  
+  const [selectedCategory, setSelectedCategory] = useState<string>("");
 
   useEffect(() => {
     if (repaymentType === "installments") {
@@ -308,7 +311,7 @@ export function AddLoanSheet({
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !amount || !date) return;
+    if (!name || !amount || !date || !selectedCategory) return;
     
     let template: LoanTemplate = "flexible";
     if (repaymentType === "installments") template = "installment";
@@ -343,7 +346,7 @@ export function AddLoanSheet({
           : undefined,
         notes: note,
         receiptUrl,
-      });
+      }, undefined, categories.find(c => c.name === selectedCategory)?.id, selectedCategory);
       onClose();
     } catch (err: any) {
       console.error(err);
@@ -362,7 +365,8 @@ export function AddLoanSheet({
             whileTap={{ scale: 0.98 }}
             type="submit"
             form="add-loan-form"
-            className="w-full py-4 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[17px] shadow-sm"
+            className="w-full py-4 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl text-[17px] shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={!name || !amount || !date || !note || !selectedCategory}
           >
             Create Debt
           </motion.button>
@@ -443,7 +447,7 @@ export function AddLoanSheet({
             </div>
             <div>
               <label className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1">
-                Note (Optional)
+                Transaction Label / Notes (Required) *
               </label>
               <input
                 type="text"
@@ -452,6 +456,24 @@ export function AddLoanSheet({
                 placeholder="What was this for?"
                 className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px]"
               />
+            </div>
+
+            <div className="mb-4">
+              <label className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1">
+                Category <span className="text-red-500">*</span>
+              </label>
+              <select
+                required
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px]"
+              >
+                {categories.filter(c => !c.isArchived).sort((a,b)=>a.name.localeCompare(b.name)).map((c) => (
+                  <option key={c.id} value={c.name}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
@@ -669,6 +691,7 @@ export function LoanDetailSheet({
   );
   const [isAddingPayment, setIsAddingPayment] = useState(false);
   const [paymentAmount, setPaymentAmount] = useState("");
+  const [paymentNote, setPaymentNote] = useState("");
   const [paymentDate, setPaymentDate] = useState(() => DateUtils.getLocalDatetimeInput(new Date().toISOString()));
   const [paymentType, setPaymentType] = useState<"loan_payment" | "interest">(
     "loan_payment",
@@ -677,7 +700,9 @@ export function LoanDetailSheet({
   const [date, setDate] = useState(() => DateUtils.getLocalDatetimeInput(new Date().toISOString()));
   const [note, setNote] = useState("");
   const [accountId, setAccountId] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
   const accounts = useLiveQuery(() => db.accounts.toArray()) || [];
+  const categories = useLiveQuery(() => db.categories.toArray()) || [];
   const [allocationStrategy, setAllocationStrategy] = useState<
     "interest_then_principal" | "interest_only" | "principal_only" | "custom"
   >("interest_then_principal");
@@ -737,9 +762,13 @@ export function LoanDetailSheet({
         }
         await LoanEngine.addPayment(loan, {
           amount: amt,
+          accountId: accountId || undefined,
           date: DateUtils.serializeLocalTimestamp(paymentDate),
           principalAmount: allocatedPrincipal,
           interestAmount: allocatedInterest,
+          note: paymentNote,
+          categoryId: categories.find((c) => c.name === selectedCategory)?.id,
+          categoryName: selectedCategory,
         });
       }
       setIsAddingPayment(false);
@@ -1100,7 +1129,8 @@ export function LoanDetailSheet({
                   whileTap={{ scale: 0.98 }}
                   type="submit"
                   form="add-payment-form"
-                  className="w-full py-4 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[17px] shadow-sm"
+                  disabled={!paymentAmount || !paymentDate || !paymentNote || (paymentType === 'loan_payment' && !selectedCategory)}
+                  className="w-full py-4 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl text-[17px] shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {paymentType === "loan_payment" ? "Record Payment" : "Add Charge"}
                 </motion.button>
@@ -1223,6 +1253,21 @@ export function LoanDetailSheet({
                       </div>{" "}
                     </div>
                   )}{" "}
+
+                <div className="space-y-1">
+                  <label className="text-[13px] font-semibold text-text-secondary ml-1">
+                    Transaction Label / Notes (Required) *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={paymentNote}
+                    onChange={(e) => setPaymentNote(e.target.value)}
+                    placeholder="Payment description"
+                    className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px]"
+                  />
+                </div>
+
                 <div className="space-y-1">
                   {" "}
                   <label className="text-[13px] font-semibold text-text-secondary ml-1">
@@ -1237,6 +1282,26 @@ export function LoanDetailSheet({
                     className="w-full min-w-0 appearance-none p-4 bg-background border border-border rounded-2xl text-[16px] font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 text-text-primary max-w-full"
                   />{" "}
                 </div>{" "}
+                {paymentType === "loan_payment" && (
+                  <div className="mb-4">
+                    <label className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1">
+                      Category <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      required
+                      value={selectedCategory}
+                      onChange={(e) => setSelectedCategory(e.target.value)}
+                      className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px]"
+                    >
+                      <option value="">Select a category</option>
+                      {categories.filter(c => !c.isArchived).sort((a,b)=>a.name.localeCompare(b.name)).map((c) => (
+                        <option key={c.id} value={c.name}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
               </form>
             </SafeSheetLayout>
           </>

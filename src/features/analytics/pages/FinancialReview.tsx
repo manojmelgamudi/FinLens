@@ -25,7 +25,7 @@ export function FinancialReview() {
   };
 
   const renderChangeAmount = (change: { value: number; formatted: string } | null, isExpense = false) => {
-    if (!change) return <span className="text-gray-400">0%</span>;
+    if (!change) return <span className="text-text-secondary">0%</span>;
     
     // For expenses, a negative percentage means spending decreased (which is good)
     let isPositive = change.value > 0;
@@ -45,14 +45,14 @@ export function FinancialReview() {
     <AppLayout title="Financial Review" showBackButton>
       
       {/* Sticky Period Header */}
-      <div className="sticky top-0 z-10 bg-[#0F0F13]/90 backdrop-blur-md border-b border-[#2A2A35] pb-3 pt-2 px-4 mb-4 flex items-center justify-between">
-        <button onClick={() => cyclePeriod('prev')} className="p-2 text-gray-400 hover:text-white transition-colors" disabled={period !== 'This Month'}>
+      <div className="sticky top-0 z-10 bg-[#0F0F13]/90 backdrop-blur-md border-b border-[#2A2A35] pb-3 pt-[calc(env(safe-area-inset-top,0px)+8px)] px-4 mb-4 flex items-center justify-between">
+        <button onClick={() => cyclePeriod('prev')} className="p-2 text-text-secondary hover:text-white transition-colors" disabled={period !== 'This Month'}>
           <ChevronLeft size={20} />
         </button>
         <div className="text-center">
           <h2 className="text-lg font-bold text-white uppercase tracking-wider">{report.periodLabel} {report.isPartial && <span className="text-xs text-yellow-500 ml-2 bg-yellow-500/10 px-2 py-0.5 rounded-full">MTD</span>}</h2>
         </div>
-        <button onClick={() => cyclePeriod('next')} className="p-2 text-gray-400 hover:text-white transition-colors" disabled={period !== 'Last Month'}>
+        <button onClick={() => cyclePeriod('next')} className="p-2 text-text-secondary hover:text-white transition-colors" disabled={period !== 'Last Month'}>
           <ChevronRight size={20} />
         </button>
       </div>
@@ -61,11 +61,11 @@ export function FinancialReview() {
         
         {/* Overview */}
         <section className="bg-[#1A1A24] p-5 rounded-3xl border border-[#2A2A35]">
-          <h3 className="text-sm font-semibold text-gray-400 mb-4 uppercase tracking-wider">Overview</h3>
+          <h3 className="text-sm font-semibold text-text-secondary mb-4 uppercase tracking-wider">Overview</h3>
           
           <div className="space-y-5">
             <div className="flex justify-between items-center">
-              <span className="text-gray-300 font-medium">Income</span>
+              <span className="text-text-secondary font-medium">Income</span>
               <div className="text-right">
                 <span className="text-white font-bold block">₹{report.overview.income.toLocaleString()}</span>
                 {renderChangeAmount(report.overview.incomeChange)}
@@ -73,7 +73,7 @@ export function FinancialReview() {
             </div>
             
             <div className="flex justify-between items-center">
-              <span className="text-gray-300 font-medium">Spending</span>
+              <span className="text-text-secondary font-medium">Spending</span>
               <div className="text-right">
                 <span className="text-white font-bold block">₹{report.overview.spending.toLocaleString()}</span>
                 {renderChangeAmount(report.overview.spendingChange, true)}
@@ -81,7 +81,7 @@ export function FinancialReview() {
             </div>
 
             <div className="flex justify-between items-center pt-4 border-t border-[#2A2A35]">
-              <span className="text-gray-300 font-medium">Savings</span>
+              <span className="text-text-secondary font-medium">Savings</span>
               <div className="text-right">
                 <span className="text-emerald-400 font-bold block">₹{report.overview.savings.toLocaleString()}</span>
                 {renderChangeAmount(report.overview.savingsChange)}
@@ -89,7 +89,7 @@ export function FinancialReview() {
             </div>
 
             <div className="flex justify-between items-center">
-              <span className="text-gray-400 font-medium text-sm">Savings Rate</span>
+              <span className="text-text-secondary font-medium text-sm">Savings Rate</span>
               <span className="text-white font-medium">{report.overview.savingsRate !== null ? report.overview.savingsRate.toFixed(1) : 0}%</span>
             </div>
           </div>
@@ -97,7 +97,7 @@ export function FinancialReview() {
 
         {/* 6-Month Trend */}
         <section className="bg-[#1A1A24] p-5 rounded-3xl border border-[#2A2A35]">
-          <h3 className="text-sm font-semibold text-gray-400 mb-4 uppercase tracking-wider">6-Month Spending Trend</h3>
+          <h3 className="text-sm font-semibold text-text-secondary mb-4 uppercase tracking-wider">6-Month Spending Trend</h3>
           <div className="flex items-end justify-between h-32 mt-4 space-x-2">
             {report.trend.months.map((point, index) => (
               <div key={index} className="flex flex-col items-center flex-1 group">
@@ -105,7 +105,7 @@ export function FinancialReview() {
                   className={`w-full max-w-[24px] rounded-t-md transition-all duration-300 ${index === report.trend.months.length - 1 ? 'bg-indigo-500' : 'bg-[#2A2A35] group-hover:bg-[#3A3A45]'}`}
                   style={{ height: `${(point.amount / maxTrend) * 100}%`, minHeight: '4px' }}
                 />
-                <span className="text-[10px] text-gray-500 mt-2">{point.label}</span>
+                <span className="text-[10px] text-text-secondary mt-2">{point.label}</span>
               </div>
             ))}
           </div>
@@ -113,7 +113,7 @@ export function FinancialReview() {
 
         {/* Top Spending */}
         <section className="bg-[#1A1A24] p-5 rounded-3xl border border-[#2A2A35]">
-          <h3 className="text-sm font-semibold text-gray-400 mb-4 uppercase tracking-wider">Where Your Money Went</h3>
+          <h3 className="text-sm font-semibold text-text-secondary mb-4 uppercase tracking-wider">Where Your Money Went</h3>
           <div className="space-y-4">
             {report.spendingBreakdown.categories.map((cat, i) => (
               <div key={i} className="flex items-center justify-between" onClick={() => navigate('/transactions')}>
@@ -123,7 +123,7 @@ export function FinancialReview() {
                   </div>
                   <div>
                     <h4 className="text-white font-medium">{cat.name}</h4>
-                    <p className="text-xs text-gray-400">{Math.round(cat.percentage)}%</p>
+                    <p className="text-xs text-text-secondary">{Math.round(cat.percentage)}%</p>
                   </div>
                 </div>
                 <div className="text-right">
@@ -140,7 +140,7 @@ export function FinancialReview() {
         {/* What Changed */}
         {report.biggestChanges.length > 0 && (
           <section className="bg-[#1A1A24] p-5 rounded-3xl border border-[#2A2A35]">
-            <h3 className="text-sm font-semibold text-gray-400 mb-4 uppercase tracking-wider">What Changed</h3>
+            <h3 className="text-sm font-semibold text-text-secondary mb-4 uppercase tracking-wider">What Changed</h3>
             <div className="space-y-4">
               {report.biggestChanges.map((change, i) => (
                 <div key={i} className="flex items-center justify-between">
@@ -149,7 +149,7 @@ export function FinancialReview() {
                     <span className={`font-medium block ${change.isIncrease ? 'text-red-400' : 'text-green-400'}`}>
                       {change.isIncrease ? '+' : '-'}₹{change.changeAmount.toLocaleString()}
                     </span>
-                    <span className="text-xs text-gray-400">{change.isIncrease ? '+' : '-'}{Math.round(change.changePercentage)}%</span>
+                    <span className="text-xs text-text-secondary">{change.isIncrease ? '+' : '-'}{Math.round(change.changePercentage)}%</span>
                   </div>
                 </div>
               ))}
@@ -160,22 +160,22 @@ export function FinancialReview() {
         {/* Budgets & Goals Grid */}
         <div className="grid grid-cols-2 gap-4">
           <section className="bg-[#1A1A24] p-5 rounded-3xl border border-[#2A2A35]" onClick={() => navigate('/budgets')}>
-            <h3 className="text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider">Budgets</h3>
+            <h3 className="text-xs font-semibold text-text-secondary mb-2 uppercase tracking-wider">Budgets</h3>
             {report.budgets.overBudgetItems.length > 0 ? (
               <div>
                 <span className="text-red-400 font-bold text-xl block">{report.budgets.overBudgetItems.length} Over</span>
-                <p className="text-xs text-gray-400 mt-1">Tap to review</p>
+                <p className="text-xs text-text-secondary mt-1">Tap to review</p>
               </div>
             ) : (
               <div>
                 <span className="text-green-400 font-bold text-xl block">All On Track</span>
-                <p className="text-xs text-gray-400 mt-1">{report.budgets.totalBudgets} budgets active</p>
+                <p className="text-xs text-text-secondary mt-1">{report.budgets.totalBudgets} budgets active</p>
               </div>
             )}
           </section>
 
           <section className="bg-[#1A1A24] p-5 rounded-3xl border border-[#2A2A35]" onClick={() => navigate('/analytics/net-worth')}>
-            <h3 className="text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider">Net Worth</h3>
+            <h3 className="text-xs font-semibold text-text-secondary mb-2 uppercase tracking-wider">Net Worth</h3>
             <span className="text-white font-bold text-xl block">₹{(report.wealth.netWorth / 100000).toFixed(1)}L</span>
             <span className={`text-xs mt-1 font-medium ${report.wealth.change >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
               {report.wealth.change >= 0 ? '+' : ''}₹{(report.wealth.change / 1000).toFixed(1)}K this month
@@ -186,7 +186,7 @@ export function FinancialReview() {
         {/* Goals */}
         {report.goals.length > 0 && (
           <section className="bg-[#1A1A24] p-5 rounded-3xl border border-[#2A2A35]">
-            <h3 className="text-sm font-semibold text-gray-400 mb-4 uppercase tracking-wider">Goals Progress</h3>
+            <h3 className="text-sm font-semibold text-text-secondary mb-4 uppercase tracking-wider">Goals Progress</h3>
             <div className="space-y-4">
               {report.goals.map((goal, i) => (
                 <div key={i}>
@@ -206,14 +206,14 @@ export function FinancialReview() {
         {/* Key Changes */}
         {report.keyChanges.length > 0 && (
           <section className="bg-[#1A1A24] p-5 rounded-3xl border border-[#2A2A35]">
-            <h3 className="text-sm font-semibold text-gray-400 mb-4 uppercase tracking-wider flex items-center">
+            <h3 className="text-sm font-semibold text-text-secondary mb-4 uppercase tracking-wider flex items-center">
               <Sparkles size={16} className="text-yellow-500 mr-2" /> Key Changes
             </h3>
             <ul className="space-y-3">
               {report.keyChanges.map((change, i) => (
                 <li key={i} className="flex items-start">
                   <div className="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-2 mr-3 flex-shrink-0" />
-                  <span className="text-gray-300 text-sm leading-relaxed">{change}</span>
+                  <span className="text-text-secondary text-sm leading-relaxed">{change}</span>
                 </li>
               ))}
             </ul>

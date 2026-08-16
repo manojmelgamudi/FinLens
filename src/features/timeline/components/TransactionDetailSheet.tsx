@@ -79,7 +79,7 @@ export function TransactionDetailSheet({
     [isLoan, transaction.id]
   ) || [];
 
-  let colorClass = "text-gray-900";
+  let colorClass = "text-text-primary";
   if (isIncome) colorClass = "text-emerald-500";
   if (isTransfer) colorClass = "text-blue-500";
   const handleEdit = () => {
@@ -100,28 +100,28 @@ export function TransactionDetailSheet({
         onClose={onClose}
         isDragEnabled={true}
         customHeader={
-          <div className="flex-none flex items-center justify-between px-4 pt-5 pb-4 border-b border-gray-100 bg-white z-10 sticky top-0 ">
+          <div className="flex-none flex items-center justify-between px-4 pt-5 pb-4 border-b border-border bg-surface z-10 sticky top-0 ">
             <div className="flex items-center space-x-2">
-              <span className="px-2 py-1 bg-gray-50 border border-gray-200 text-gray-900 rounded text-[10px] font-bold uppercase tracking-wider">
+              <span className="px-2 py-1 bg-background border border-border text-text-primary rounded text-[10px] font-bold uppercase tracking-wider">
                 {transaction.type.replace(/_/g, " ")}
               </span>
             </div>
             <div className="flex items-center space-x-2">
               <button
                 onClick={handleEdit}
-                className="p-2.5 bg-gray-50 rounded-full text-gray-500 active:scale-95 transition-transform"
+                className="p-2.5 bg-background rounded-full text-text-secondary active:scale-95 transition-transform"
               >
                 <Edit2 size={18} />
               </button>
               <button
                 onClick={handleDelete}
-                className="p-2.5 bg-gray-50 rounded-full text-red-500 active:scale-95 transition-transform"
+                className="p-2.5 bg-background rounded-full text-red-500 active:scale-95 transition-transform"
               >
                 <Trash2 size={18} />
               </button>
               <button
                 onClick={onClose}
-                className="p-2.5 bg-gray-50 rounded-full text-gray-500 active:scale-95 transition-transform ml-2"
+                className="p-2.5 bg-background rounded-full text-text-secondary active:scale-95 transition-transform ml-2"
               >
                 <X size={18} />
               </button>
@@ -137,11 +137,11 @@ export function TransactionDetailSheet({
             className="mb-4 w-16 h-16"
             size={32}
           />
-          <h2 className="text-[20px] font-medium text-gray-900 mb-1">
+          <h2 className="text-[20px] font-medium text-text-primary mb-1">
             {primaryLabel}
           </h2>
           {secondaryLabel && (
-            <p className="text-[14px] font-medium text-gray-500 mb-2">
+            <p className="text-[14px] font-medium text-text-secondary mb-2">
               {secondaryLabel}
             </p>
           )}
@@ -151,7 +151,7 @@ export function TransactionDetailSheet({
             {" "}
             {formatCurrency(transaction.splitDetails?.totalAmount || transaction.amount)}{" "}
           </h3>{" "}
-          <span className="text-gray-500 text-[13px] flex items-center justify-center mt-3">
+          <span className="text-text-secondary text-[13px] flex items-center justify-center mt-3">
             {" "}
             <Calendar size={14} className="mr-1.5" />{" "}
             {transaction.date.includes("T") ? DateUtils.formatLocalTimestamp(transaction.date, {
@@ -169,36 +169,36 @@ export function TransactionDetailSheet({
             })}{" "}
           </span>{" "}
         </div>{" "}
-        <div className="bg-gray-50 rounded-3xl p-5 border border-gray-100 shadow-sm space-y-4">
+        <div className="bg-background rounded-3xl p-5 border border-border shadow-sm space-y-4">
           {" "}
-          <div className="flex justify-between items-center border-b border-gray-100 pb-3">
+          <div className="flex justify-between items-center border-b border-border pb-3">
             {" "}
-            <span className="text-[14px] text-gray-500 font-medium">
+            <span className="text-[14px] text-text-secondary font-medium">
               Created At
             </span>{" "}
-            <span className="text-[15px] font-semibold text-gray-900 text-right">
+            <span className="text-[15px] font-semibold text-text-primary text-right">
               {new Date(transaction.createdAt).toLocaleString()}
             </span>{" "}
           </div>
           {" "}
           {transaction.accountId && (
-            <div className="flex justify-between items-center border-b border-gray-100 pb-3">
+            <div className="flex justify-between items-center border-b border-border pb-3">
               {" "}
-              <span className="text-[14px] text-gray-500 font-medium">
+              <span className="text-[14px] text-text-secondary font-medium">
                 Account
               </span>{" "}
-              <span className="text-[15px] font-semibold text-gray-900">
+              <span className="text-[15px] font-semibold text-text-primary">
                 {accountName || transaction.accountId}
               </span>{" "}
             </div>
           )}{" "}
           {transaction.toAccountId && (
-            <div className="flex justify-between items-center border-b border-gray-100 pb-3">
+            <div className="flex justify-between items-center border-b border-border pb-3">
               {" "}
-              <span className="text-[14px] text-gray-500 font-medium">
+              <span className="text-[14px] text-text-secondary font-medium">
                 To Account
               </span>{" "}
-              <span className="text-[15px] font-semibold text-gray-900">
+              <span className="text-[15px] font-semibold text-text-primary">
                 {toAccountName || transaction.toAccountId}
               </span>{" "}
             </div>
@@ -211,70 +211,70 @@ export function TransactionDetailSheet({
           {transaction.note && transaction.note.trim().toLowerCase() !== primaryLabel.trim().toLowerCase() && (
             <div className="pt-1">
               {" "}
-              <span className="text-[12px] text-gray-500 font-bold uppercase tracking-wider block mb-2">
+              <span className="text-[12px] text-text-secondary font-bold uppercase tracking-wider block mb-2">
                 Note
               </span>{" "}
-              <p className="text-[15px] text-gray-900 bg-white p-4 rounded-2xl border border-gray-200">
+              <p className="text-[15px] text-text-primary bg-surface p-4 rounded-2xl border border-border">
                 {transaction.note}
               </p>{" "}
             </div>
           )}{" "}
           
           {transaction.groupId && (
-            <div className="flex justify-between items-center border-t border-gray-100 pt-3">
+            <div className="flex justify-between items-center border-t border-border pt-3">
               {" "}
-              <span className="text-[14px] text-gray-500 font-medium">
+              <span className="text-[14px] text-text-secondary font-medium">
                 Group
               </span>{" "}
-              <span className="text-[15px] font-semibold text-gray-900">
+              <span className="text-[15px] font-semibold text-text-primary">
                 {groupName || "Unknown Group"}
               </span>{" "}
             </div>
           )}{" "}
           
           {transaction.splitDetails && (
-            <div className="flex justify-between items-center border-t border-gray-100 pt-3">
+            <div className="flex justify-between items-center border-t border-border pt-3">
               {" "}
-              <span className="text-[14px] text-gray-500 font-medium">
+              <span className="text-[14px] text-text-secondary font-medium">
                 Paid By
               </span>{" "}
-              <span className="text-[15px] font-semibold text-gray-900">
+              <span className="text-[15px] font-semibold text-text-primary">
                 {payerName || "Unknown Person"}
               </span>{" "}
             </div>
           )}{" "}
           
           {transaction.personalShare !== undefined && (
-            <div className="flex justify-between items-center border-t border-gray-100 pt-3">
+            <div className="flex justify-between items-center border-t border-border pt-3">
               {" "}
-              <span className="text-[14px] text-gray-500 font-medium">
+              <span className="text-[14px] text-text-secondary font-medium">
                 Your Share
               </span>{" "}
-              <span className="text-[15px] font-semibold text-gray-900">
+              <span className="text-[15px] font-semibold text-text-primary">
                 {formatCurrency(transaction.personalShare)}
               </span>{" "}
             </div>
           )}{" "}
           
           {transaction.investmentId && (
-            <div className="flex justify-between items-center border-t border-gray-100 pt-3">
+            <div className="flex justify-between items-center border-t border-border pt-3">
               {" "}
-              <span className="text-[14px] text-gray-500 font-medium">
+              <span className="text-[14px] text-text-secondary font-medium">
                 Investment
               </span>{" "}
-              <span className="text-[15px] font-semibold text-gray-900">
+              <span className="text-[15px] font-semibold text-text-primary">
                 {investmentName || "Unknown Investment"}
               </span>{" "}
             </div>
           )}{" "}
           
           {transaction.units !== undefined && (
-            <div className="flex justify-between items-center border-t border-gray-100 pt-3">
+            <div className="flex justify-between items-center border-t border-border pt-3">
               {" "}
-              <span className="text-[14px] text-gray-500 font-medium">
+              <span className="text-[14px] text-text-secondary font-medium">
                 Units / Qty
               </span>{" "}
-              <span className="text-[15px] font-semibold text-gray-900">
+              <span className="text-[15px] font-semibold text-text-primary">
                 {transaction.units}
               </span>{" "}
             </div>
@@ -285,7 +285,7 @@ export function TransactionDetailSheet({
             !transaction.toAccountId &&
             !transaction.investmentId &&
             transaction.units === undefined && (
-              <div className="text-center text-gray-500 text-[14px] py-2">
+              <div className="text-center text-text-secondary text-[14px] py-2">
                 No additional details
               </div>
             )}{" "}
@@ -294,7 +294,7 @@ export function TransactionDetailSheet({
         {isLoan && (
           <div className="mt-8">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-[16px] font-bold text-gray-900">Repayments</h3>
+              <h3 className="text-[16px] font-bold text-text-primary">Repayments</h3>
               <button
                 onClick={() => setIsPaymentSheetOpen(true)}
                 className="text-[13px] font-bold text-primary px-3 py-1.5 bg-primary/10 rounded-full active:scale-95 transition-transform"
@@ -304,7 +304,7 @@ export function TransactionDetailSheet({
             </div>
 
             {childTransactions.length > 0 ? (
-              <div className="bg-white rounded-3xl border border-gray-100 overflow-hidden">
+              <div className="bg-surface rounded-3xl border border-border overflow-hidden">
                 {childTransactions.map((child, idx) => (
                   <TransactionListItem
                     key={child.id}
@@ -329,7 +329,7 @@ export function TransactionDetailSheet({
                 ))}
               </div>
             ) : (
-              <div className="text-center text-gray-500 text-[14px] py-6 bg-gray-50 rounded-3xl border border-gray-100">
+              <div className="text-center text-text-secondary text-[14px] py-6 bg-background rounded-3xl border border-border">
                 No repayments logged yet
               </div>
             )}

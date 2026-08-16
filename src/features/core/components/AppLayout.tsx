@@ -7,10 +7,11 @@ interface AppLayoutProps extends React.HTMLAttributes<HTMLDivElement> {
   header?: React.ReactNode;
   children: React.ReactNode;
   hideBottomNav?: boolean;
+  disableScrollRestore?: boolean;
 }
 
 export const AppLayout = forwardRef<HTMLDivElement, AppLayoutProps>(
-  ({ header, children, hideBottomNav, className, ...props }, forwardedRef) => {
+  ({ header, children, hideBottomNav, disableScrollRestore, className, ...props }, forwardedRef) => {
     const { saveScrollPosition, getScrollPosition, direction } = useNavigationState();
     const location = useLocation();
     // Keep this in sync with App's BottomNav routes. Detail pages and sheets
@@ -36,7 +37,7 @@ export const AppLayout = forwardRef<HTMLDivElement, AppLayoutProps>(
     const handleScroll = (e: React.UIEvent<HTMLElement>) => {
       if (scrollTimeout.current) return;
       scrollTimeout.current = requestAnimationFrame(() => {
-        if (internalRef.current) {
+        if (internalRef.current && !disableScrollRestore) {
           saveScrollPosition(pagePathname, internalRef.current.scrollTop);
         }
         scrollTimeout.current = null;
@@ -47,14 +48,25 @@ export const AppLayout = forwardRef<HTMLDivElement, AppLayoutProps>(
     };
 
     const hasRestored = useRef(false);
+    
+    // Create a temporary spacer to ensure the container is immediately scrollable
+    // to the restored position, even before asynchronous data loads.
+    const [spacerHeight, setSpacerHeight] = useState(() => {
+      if (disableScrollRestore) return 0;
+      if (initialDirection === "POP" || initialDirection === "POP_SWIPE" || initialDirection === "TAB" || initialDirection === "REPLACE") {
+        const saved = getScrollPosition(pagePathname);
+        return saved > 0 ? saved + (typeof window !== "undefined" ? window.innerHeight : 800) : 0;
+      }
+      return 0;
+    });
 
     // Capture the actual inner scroll position even when navigation occurs
     // before the throttled scroll handler's next animation frame.
     useLayoutEffect(() => () => {
-      if (internalRef.current) {
+      if (internalRef.current && !disableScrollRestore) {
         saveScrollPosition(pagePathname, internalRef.current.scrollTop);
       }
-    }, [pagePathname, saveScrollPosition]);
+    }, [pagePathname, saveScrollPosition, disableScrollRestore]);
 
     useLayoutEffect(() => {
       if (hasRestored.current) return;
@@ -63,6 +75,11 @@ export const AppLayout = forwardRef<HTMLDivElement, AppLayoutProps>(
       const el = internalRef.current;
       if (!el) return;
       
+      if (disableScrollRestore) {
+        el.scrollTop = 0;
+        return;
+      }
+      
       if (initialDirection === "POP" || initialDirection === "POP_SWIPE" || initialDirection === "TAB" || initialDirection === "REPLACE") {
         const savedScroll = getScrollPosition(pagePathname);
         
@@ -70,7 +87,6 @@ export const AppLayout = forwardRef<HTMLDivElement, AppLayoutProps>(
           // Attempt immediate restore
           el.scrollTop = savedScroll;
           
-          // Continuous restore guard for async data rendering (Dexie query resolution)
           const attemptRestore = () => {
             if (el && el.scrollTop < savedScroll - 2) {
               el.scrollTop = savedScroll;
@@ -81,15 +97,15 @@ export const AppLayout = forwardRef<HTMLDivElement, AppLayoutProps>(
           
           const observer = new MutationObserver(() => {
             attemptRestore();
-            if (el.scrollTop >= savedScroll - 5) {
-              observer.disconnect();
-            }
           });
 
           observer.observe(el, { childList: true, subtree: true, characterData: true });
           
-          // Safety cleanup
-          const timer = setTimeout(() => observer.disconnect(), 1200);
+          // Safety cleanup and spacer removal
+          const timer = setTimeout(() => {
+            observer.disconnect();
+            setSpacerHeight(0); // Remove spacer after transition and load
+          }, 600);
           return () => {
             observer.disconnect();
             clearTimeout(timer);
@@ -113,11 +129,13 @@ export const AppLayout = forwardRef<HTMLDivElement, AppLayoutProps>(
           onScroll={handleScroll}
           className={cn(
             "flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar w-full relative z-0",
+            hasBottomNavigation ? "pb-6" : "pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]",
             className
           )}
           {...props}
         >
           {children}
+          {spacerHeight > 0 && <div style={{ height: spacerHeight, width: 1, pointerEvents: "none" }} aria-hidden="true" />}
         </main>
       </div>
     );

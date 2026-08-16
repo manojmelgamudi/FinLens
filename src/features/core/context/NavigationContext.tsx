@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useLayoutEffect, useState, useRef, useCallback } from "react";
 import { useLocation, useNavigationType, NavigationType } from "react-router-dom";
+import { isTopLevelRoute } from "../utils/routeUtils";
 
 export type NavDirection = "PUSH" | "POP" | "POP_SWIPE" | "REPLACE" | "TAB";
 
@@ -48,7 +49,7 @@ export const NavigationProvider = ({ children }: { children: React.ReactNode }) 
     }
 
     // Determine the logical direction based on history and navType
-    const isTabRoute = ["/", "/transactions", "/people", "/settings", "/analytics"].includes(location.pathname);
+    const isTabRoute = isTopLevelRoute(location.pathname);
     
     if (navType === NavigationType.Pop) {
       // An interactive PageTransition explicitly requests POP_SWIPE. Browser
@@ -62,7 +63,7 @@ export const NavigationProvider = ({ children }: { children: React.ReactNode }) 
     } else if (navType === NavigationType.Push) {
       // Check if it's a tab switch
       const prevPath = historyStack.current[historyStack.current.length - 1];
-      const prevIsTab = prevPath ? ["/", "/transactions", "/people", "/settings", "/analytics"].some(p => prevPath === p) : false;
+      const prevIsTab = prevPath ? isTopLevelRoute(prevPath) : false;
       
       if (isTabRoute && prevIsTab) {
         setDirectionState("TAB");

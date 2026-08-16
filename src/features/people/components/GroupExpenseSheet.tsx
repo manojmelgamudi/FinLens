@@ -30,7 +30,9 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
 
   const categories = useLiveQuery(() => db.categories.toArray()) || [];
   const sortedCategories = React.useMemo(
-    () => [...categories].sort((a, b) => a.name.localeCompare(b.name)),
+    () => [...categories]
+      .filter(c => !c.isArchived && (c.type === 'both' || c.type === 'expense'))
+      .sort((a, b) => a.name.localeCompare(b.name)),
     [categories]
   );
   
@@ -209,7 +211,7 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
 
           <div>
             <label className="block text-[13px] font-semibold text-text-secondary uppercase tracking-wider mb-2">
-              Description
+              Transaction Label / Notes
             </label>
             <div className="relative">
               <ReceiptIndianRupee size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
@@ -217,7 +219,7 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
                 type="text"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Dinner, Groceries, Cab..."
+                placeholder="Dinner, Groceries, Cab... (Required) *"
                 className="w-full pl-10 pr-4 py-3 bg-surface border-none rounded-xl text-[16px] focus:outline-none text-text-primary placeholder:text-text-secondary"
               />
             </div>
@@ -225,16 +227,17 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
 
           <div>
             <label className="block text-[13px] font-semibold text-text-secondary uppercase tracking-wider mb-2">
-              Category (Optional)
+              Category <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <Folder size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none z-10" />
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
+                required
                 className="w-full pl-10 pr-8 py-3 bg-surface border-none rounded-xl text-[15px] focus:outline-none text-text-primary appearance-none cursor-pointer"
               >
-                <option value="">Select Category (Optional)</option>
+                <option value="" disabled>Select Category</option>
                 {sortedCategories.map((c) => (
                   <option key={c.id} value={c.name}>
                     {c.name}
@@ -349,7 +352,7 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
                   onClick={() => setSelectedAccountId("none")}
                   className={`px-4 py-2 rounded-xl text-[14px] font-medium transition-colors shrink-0 ${
                     selectedAccountId === "none" || (!selectedAccountId && accounts.length === 0)
-                      ? "bg-brand-gradient text-black"
+                      ? "bg-brand-gradient text-text-primary"
                       : "bg-surface text-text-primary hover:bg-surface/80"
                   }`}
                 >
@@ -361,7 +364,7 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
                     onClick={() => setSelectedAccountId(acc.id)}
                     className={`px-4 py-2 rounded-xl text-[14px] font-medium transition-colors shrink-0 ${
                       selectedAccountId === acc.id || (!selectedAccountId && accounts[0]?.id === acc.id)
-                        ? "bg-brand-gradient text-black"
+                        ? "bg-brand-gradient text-text-primary"
                         : "bg-surface text-text-primary hover:bg-surface/80"
                     }`}
                   >
@@ -387,10 +390,10 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
           </div>
         </div>
 
-        <div className="p-5 border-t border-border/40 bg-surface/30 pb-[calc(1.25rem+0px)]">
+        <div className="p-5 border-t border-border/40 bg-surface/30 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
           <Button 
             onClick={handleSave}
-            disabled={!description || !amount || parseFloat(amount) <= 0}
+            disabled={!selectedCategory || !description || !amount || parseFloat(amount) <= 0 || !date}
             className="w-full h-14 text-[17px]"
           >
             {transactionToEdit ? "Save Changes" : "Save Expense"}

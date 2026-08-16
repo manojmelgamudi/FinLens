@@ -96,7 +96,7 @@ export function UserGuide({ onClose }: { onClose: () => void }) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 20 }}
-      className="absolute inset-0 z-50 bg-[#F8F9FB] flex flex-col h-full min-h-0 overflow-hidden"
+      className="absolute inset-0 z-50 bg-background flex flex-col h-full min-h-0 overflow-hidden"
     >
       <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
         <div className="px-6 pt-28 pb-6 flex items-center justify-between">
@@ -117,7 +117,7 @@ export function UserGuide({ onClose }: { onClose: () => void }) {
         </div>
       </header>
 
-      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-4 bg-[#F8F9FB]">
+      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-6 bg-background">
         <AnimatePresence mode="wait">
           {!selectedSection ? (
             <motion.div
@@ -128,8 +128,8 @@ export function UserGuide({ onClose }: { onClose: () => void }) {
               className="space-y-6"
             >
               <div>
-                <h2 className="text-[18px] font-bold text-gray-900 tracking-tight">Everything you need to manage your money clearly.</h2>
-                <p className="text-[14px] text-gray-500 font-medium mt-1 mb-6">Select a topic below to learn more.</p>
+                <h2 className="text-[18px] font-bold text-text-primary tracking-tight">Everything you need to manage your money clearly.</h2>
+                <p className="text-[14px] text-text-secondary font-medium mt-1 mb-6">Select a topic below to learn more.</p>
                 
                 <div className="bg-surface rounded-[24px] border border-border shadow-sm overflow-hidden flex flex-col">
                   {GUIDE_SECTIONS.map((section, idx) => (
@@ -142,9 +142,9 @@ export function UserGuide({ onClose }: { onClose: () => void }) {
                         <div className="w-10 h-10 bg-primary/5 rounded-full flex items-center justify-center text-primary flex-shrink-0">
                           <section.icon size={20} />
                         </div>
-                        <span className="text-[16px] font-bold text-gray-800">{section.title}</span>
+                        <span className="text-[16px] font-bold text-text-primary">{section.title}</span>
                       </div>
-                      <ChevronRight size={18} className="text-gray-400" />
+                      <ChevronRight size={18} className="text-text-secondary" />
                     </button>
                   ))}
                 </div>
@@ -163,15 +163,15 @@ export function UserGuide({ onClose }: { onClose: () => void }) {
                   <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center text-primary flex-shrink-0">
                     <selectedSection.icon size={24} />
                   </div>
-                  <h2 className="text-[20px] font-bold text-gray-900">{selectedSection.title}</h2>
+                  <h2 className="text-[20px] font-bold text-text-primary">{selectedSection.title}</h2>
                 </div>
                 
                 <div className="space-y-4">
                   {selectedSection.content.split('\n\n').map((paragraph, idx) => (
-                    <p key={idx} className="text-[15px] leading-relaxed text-gray-600 font-medium">
+                    <p key={idx} className="text-[15px] leading-relaxed text-text-secondary font-medium">
                       {paragraph.startsWith('**') ? (
                         <>
-                          <strong className="text-gray-900">{paragraph.replace(/\*\*/g, '').split('\n')[0]}</strong>
+                          <strong className="text-text-primary">{paragraph.replace(/\*\*/g, '').split('\n')[0]}</strong>
                           <br />
                           {paragraph.split('\n').slice(1).join('\n')}
                         </>

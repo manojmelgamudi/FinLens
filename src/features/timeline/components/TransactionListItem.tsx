@@ -118,7 +118,7 @@ export const TransactionListItem = React.memo<TransactionListItemProps>(({
         animate={controls}
         style={{ x }}
         onClick={onClick}
-        className={`group relative bg-white z-10 flex items-center px-4 py-3 select-none transition-colors ${onClick ? 'cursor-pointer' : ''}`}
+        className={`group relative bg-surface z-10 flex items-center px-4 py-3 select-none transition-colors ${onClick ? 'cursor-pointer' : ''}`}
       >
         {/* Touch Highlight Overlay */}
         {onClick && <div className="absolute inset-0 bg-black/5 opacity-0 group-active:opacity-100 transition-opacity pointer-events-none" />}
@@ -134,7 +134,7 @@ export const TransactionListItem = React.memo<TransactionListItemProps>(({
         {/* Middle Content */}
         <div className="flex-1 min-w-0 mr-3 flex flex-col justify-center py-1 gap-[2px]">
           <div className="flex items-center gap-2">
-            <p className="text-[16px] font-semibold text-gray-900 leading-tight truncate">
+            <p className="text-[16px] font-semibold text-text-primary leading-tight truncate">
               {primaryLabel}
             </p>
             {showOverdueBadge && (
@@ -144,12 +144,12 @@ export const TransactionListItem = React.memo<TransactionListItemProps>(({
             )}
           </div>
           {dueStatusLabel && (
-            <div className={`text-[14px] truncate ${isOverdue ? "text-rose-500 font-medium" : "text-gray-900 font-medium"}`}>
+            <div className={`text-[14px] truncate ${isOverdue ? "text-rose-500 font-medium" : "text-text-primary font-medium"}`}>
               {dueStatusLabel}
             </div>
           )}
           {secondaryLabel && (
-            <p className={`text-[13px] truncate ${isOverdue && !dueStatusLabel ? "text-rose-500 font-medium" : "text-gray-500"}`}>
+            <p className={`text-[13px] truncate ${isOverdue && !dueStatusLabel ? "text-rose-500 font-medium" : "text-text-secondary"}`}>
               {secondaryLabel}
             </p>
           )}
@@ -161,14 +161,14 @@ export const TransactionListItem = React.memo<TransactionListItemProps>(({
             {sign}
             {formatCurrency(amount)}
           </div>
-          {onClick && <ChevronRight size={16} className="text-gray-400 opacity-70" />}
+          {onClick && <ChevronRight size={16} className="text-text-secondary opacity-70" />}
         </div>
         
       </motion.div>
       
       {/* Bottom Divider */}
       {!hideDivider && (
-        <div className="absolute bottom-0 left-[68px] right-0 h-[1px] bg-gray-100 z-20 pointer-events-none" />
+        <div className="absolute bottom-0 left-[68px] right-0 h-[1px] bg-border z-20 pointer-events-none" />
       )}
     </div>
   );

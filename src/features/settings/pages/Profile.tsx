@@ -62,8 +62,8 @@ export function Profile() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#F8F9FB] overflow-hidden relative">
-      <div className="bg-[#F8F9FB]">
+    <div className="flex flex-col absolute inset-0 w-full bg-background overflow-hidden">
+      <div className="bg-background">
         <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
           <div className="px-6 pt-28 pb-6 flex items-center">
             <button
@@ -79,24 +79,24 @@ export function Profile() {
         </header>
       </div>
 
-      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-4 space-y-8 bg-[#F8F9FB]">
+      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] space-y-8 bg-background">
         <section>
-          <div className="bg-white rounded-[24px] border border-gray-200 shadow-sm">
+          <div className="bg-surface rounded-[24px] border border-border shadow-sm">
             {!user ? (
               <div className="p-6 flex flex-col items-center justify-center text-center">
-                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-gray-500 mb-4 border border-gray-200 shadow-sm">
+                <div className="w-16 h-16 bg-border rounded-full flex items-center justify-center text-text-secondary mb-4 border border-border shadow-sm">
                   <UserIcon size={32} />
                 </div>
-                <h3 className="text-[17px] font-bold text-gray-900 mb-2">
+                <h3 className="text-[17px] font-bold text-text-primary mb-2">
                   Not Signed In
                 </h3>
-                <p className="text-[14px] text-gray-500 mb-6 leading-relaxed">
+                <p className="text-[14px] text-text-secondary mb-6 leading-relaxed">
                   FinLens runs on your local storage to maintain privacy. If you want to access your data across other devices, sign in with Google to sync your data securely.
                 </p>
                 <button
                   onClick={signInWithGoogle}
                   disabled={isLoading}
-                  className="w-full py-3.5 bg-gray-100 border border-gray-200 text-gray-900 rounded-[16px] font-bold shadow-sm transition-all disabled:opacity-50 flex items-center justify-center"
+                  className="w-full py-3.5 bg-border border border-border text-text-primary rounded-[16px] font-bold shadow-sm transition-all disabled:opacity-50 flex items-center justify-center"
                 >
                   <svg className="w-5 h-5 mr-3" viewBox="0 0 24 24">
                     <path
@@ -119,9 +119,9 @@ export function Profile() {
                   {isLoading ? "Connecting..." : "Continue with Google"}
                 </button>
                 
-                <div className="w-full mt-8 pt-8 border-t border-gray-100 flex flex-col items-start text-left">
-                  <h4 className="text-[15px] font-bold text-gray-900 mb-1">Use a Local Profile</h4>
-                  <p className="text-[13px] text-gray-500 mb-4 leading-relaxed">
+                <div className="w-full mt-8 pt-8 border-t border-border flex flex-col items-start text-left">
+                  <h4 className="text-[15px] font-bold text-text-primary mb-1">Use a Local Profile</h4>
+                  <p className="text-[13px] text-text-secondary mb-4 leading-relaxed">
                     Set a preferred name and picture to display across the app if you choose to remain offline.
                   </p>
                   <div className="flex flex-col w-full space-y-3">
@@ -130,11 +130,11 @@ export function Profile() {
                       placeholder="e.g. My Finances" 
                       value={localName} 
                       onChange={(e) => setLocalName(e.target.value)} 
-                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-[12px] text-[15px] font-medium text-gray-900 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all placeholder:font-normal" 
+                      className="w-full px-4 py-3 bg-background border border-border rounded-[12px] text-[15px] font-medium text-text-primary focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all placeholder:font-normal" 
                     />
                     
                     <div className="flex items-center space-x-3 w-full">
-                      <label className={`flex-1 cursor-pointer border rounded-[12px] px-4 py-3 text-[14px] font-medium text-center transition-colors ${localAvatar ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100' : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100'}`}>
+                      <label className={`flex-1 cursor-pointer border rounded-[12px] px-4 py-3 text-[14px] font-medium text-center transition-colors ${localAvatar ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 text-emerald-700 hover:bg-emerald-100' : 'bg-background border-border text-text-secondary hover:bg-border'}`}>
                         {localAvatar ? (
                           <div className="flex items-center justify-center space-x-2">
                             <img src={localAvatar} alt="Attached" className="w-5 h-5 rounded-full object-cover border border-emerald-200" />
@@ -158,8 +158,8 @@ export function Profile() {
               </div>
             ) : (
               <div className="p-0">
-                <div className="p-6 flex flex-col items-center border-b border-gray-100">
-                  <div className="w-24 h-24 bg-gray-100 rounded-full overflow-hidden border-4 border-surface shadow-sm mb-4 relative">
+                <div className="p-6 flex flex-col items-center border-b border-border">
+                  <div className="w-24 h-24 bg-border rounded-full overflow-hidden border-4 border-surface shadow-sm mb-4 relative">
                     {localAvatar ? (
                       <img
                         src={localAvatar}
@@ -173,31 +173,31 @@ export function Profile() {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-gray-500">
+                      <div className="w-full h-full flex items-center justify-center text-text-secondary">
                         <UserIcon size={40} />
                       </div>
                     )}
                     <div className="absolute bottom-0 right-0 bg-success w-5 h-5 rounded-full border-2 border-surface" />
                   </div>
-                  <h2 className="text-[22px] font-bold text-gray-900 text-center">
+                  <h2 className="text-[22px] font-bold text-text-primary text-center">
                     {user.displayName || "User"}
                   </h2>
-                  <p className="text-[15px] font-medium text-gray-500 text-center mb-6">
+                  <p className="text-[15px] font-medium text-text-secondary text-center mb-6">
                     {user.email}
                   </p>
                   
                   <div className="w-full grid grid-cols-3 gap-4 mb-2">
-                    <div className="flex flex-col items-center p-3 bg-gray-100 rounded-2xl border border-gray-200">
-                      <span className="text-xl font-bold text-gray-900">{txCount}</span>
-                      <span className="text-xs font-medium text-gray-500 mt-1">Transactions</span>
+                    <div className="flex flex-col items-center p-3 bg-border rounded-2xl border border-border">
+                      <span className="text-xl font-bold text-text-primary">{txCount}</span>
+                      <span className="text-xs font-medium text-text-secondary mt-1">Transactions</span>
                     </div>
-                    <div className="flex flex-col items-center p-3 bg-gray-100 rounded-2xl border border-gray-200">
-                      <span className="text-xl font-bold text-gray-900">{accCount}</span>
-                      <span className="text-xs font-medium text-gray-500 mt-1">Accounts</span>
+                    <div className="flex flex-col items-center p-3 bg-border rounded-2xl border border-border">
+                      <span className="text-xl font-bold text-text-primary">{accCount}</span>
+                      <span className="text-xs font-medium text-text-secondary mt-1">Accounts</span>
                     </div>
-                    <div className="flex flex-col items-center p-3 bg-gray-100 rounded-2xl border border-gray-200">
-                      <span className="text-xl font-bold text-gray-900">{loanCount}</span>
-                      <span className="text-xs font-medium text-gray-500 mt-1">Loans</span>
+                    <div className="flex flex-col items-center p-3 bg-border rounded-2xl border border-border">
+                      <span className="text-xl font-bold text-text-primary">{loanCount}</span>
+                      <span className="text-xs font-medium text-text-secondary mt-1">Loans</span>
                     </div>
                   </div>
                 </div>
@@ -206,7 +206,7 @@ export function Profile() {
 
 
                   <div className="px-4 py-3 flex items-center justify-between">
-                    <div className="flex items-center text-gray-500">
+                    <div className="flex items-center text-text-secondary">
                       <ShieldCheck size={18} className="mr-3" />
                       <span className="text-[15px]">Account Status</span>
                     </div>
@@ -215,12 +215,12 @@ export function Profile() {
                     </span>
                   </div>
 
-                  <div className="px-4 py-3 flex items-center justify-between border-t border-gray-100">
-                    <div className="flex items-center text-gray-500">
+                  <div className="px-4 py-3 flex items-center justify-between border-t border-border">
+                    <div className="flex items-center text-text-secondary">
                       <Bell size={18} className="mr-3" />
                       <div className="flex flex-col">
-                        <span className="text-[15px] text-gray-900">Push Notifications</span>
-                        <span className="text-xs text-gray-500">Get alerts for upcoming payments</span>
+                        <span className="text-[15px] text-text-primary">Push Notifications</span>
+                        <span className="text-xs text-text-secondary">Get alerts for upcoming payments</span>
                       </div>
                     </div>
                     <button
@@ -233,14 +233,14 @@ export function Profile() {
                           alert("Failed to enable push notifications. Please check your browser permissions.");
                         }
                       }}
-                      className="px-3 py-1.5 bg-gray-100 text-gray-700 text-sm font-bold rounded-lg hover:bg-gray-200 transition-colors"
+                      className="px-3 py-1.5 bg-border text-text-primary text-sm font-bold rounded-lg hover:bg-surface-hover transition-colors"
                     >
                       Enable
                     </button>
                   </div>
                 </div>
                 
-                <div className="p-4 border-t border-gray-100">
+                <div className="p-4 border-t border-border">
                   <button
                     onClick={signOut}
                     className="w-full py-3.5 bg-danger-bg text-red-500 rounded-[16px] font-bold shadow-sm transition-colors flex items-center justify-center hover:bg-danger/20"

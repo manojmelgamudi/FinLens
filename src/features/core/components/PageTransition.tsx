@@ -3,6 +3,8 @@ import { motion, useMotionValue, useTransform, animate } from "motion/react";
 import { useNavigate } from "react-router-dom";
 import { useNavigationState } from "../context/NavigationContext";
 import { pageTransitionVariants, isReducedMotion } from "../motion/motionSystem";
+import { useLocation } from "react-router-dom";
+import { isTopLevelRoute } from "../utils/routeUtils";
 
 export interface PageTransitionProps {
   children: React.ReactNode;
@@ -12,7 +14,11 @@ export interface PageTransitionProps {
 export function PageTransition({ children, disableSwipeBack = false }: PageTransitionProps) {
   const { direction, setDirection } = useNavigationState();
   const navigate = useNavigate();
+  const location = useLocation();
   const containerRef = useRef<HTMLDivElement>(null);
+  
+  const isTopLevel = isTopLevelRoute(location.pathname);
+  const effectiveDisableSwipeBack = disableSwipeBack || isTopLevel;
 
   const x = useMotionValue(0);
   const boxShadow = useTransform(
@@ -34,9 +40,19 @@ export function PageTransition({ children, disableSwipeBack = false }: PageTrans
     let active = false;
 
     const handleTouchStart = (e: TouchEvent) => {
-      // Must start near the left edge (<= 30px)
       const touch = e.touches[0];
-      if (!touch || touch.clientX > 30) return;
+      if (!touch) return;
+      
+      const width = typeof window !== "undefined" ? window.innerWidth : 400;
+      
+      // Aggressively capture any touches starting within 100px of the edges
+      // This ensures we intercept Safari's native swipe-to-navigate which can
+      // be triggered even if the user doesn't start perfectly at the 0px edge.
+      const isLeftEdge = touch.clientX <= 100;
+      const isRightEdge = touch.clientX >= width - 100;
+
+      // Ignore touches that don't start near the edges
+      if (!isLeftEdge && !isRightEdge) return;
       
       startX = touch.clientX;
       startY = touch.clientY;
@@ -45,8 +61,8 @@ export function PageTransition({ children, disableSwipeBack = false }: PageTrans
       active = true;
       startTime = Date.now();
       
-      // Stop any ongoing animation
-      if (!disableSwipeBack) {
+      // Stop any ongoing animation if it's a left edge swipe (and back is enabled)
+      if (isLeftEdge && !effectiveDisableSwipeBack) {
         x.stop();
         x.set(0);
       }
@@ -61,15 +77,28 @@ export function PageTransition({ children, disableSwipeBack = false }: PageTrans
 
       const deltaX = touch.clientX - startX;
       const deltaY = touch.clientY - startY;
+      const width = typeof window !== "undefined" ? window.innerWidth : 400;
+      const startedRightEdge = startX >= width - 100;
 
       if (isChecking) {
         // Wait for enough movement to lock in direction
         if (Math.abs(deltaX) > 8 || Math.abs(deltaY) > 8) {
-          if (Math.abs(deltaX) > Math.abs(deltaY) && deltaX > 0) {
-            isSwiping = true;
-            isChecking = false;
+          if (Math.abs(deltaX) > Math.abs(deltaY)) {
+            if (startedRightEdge && deltaX < 0) {
+               // Swipe from right to left -> lock in to block it
+               isSwiping = true;
+               isChecking = false;
+            } else if (!startedRightEdge && deltaX > 0) {
+               // Swipe from left to right -> handle back gesture
+               isSwiping = true;
+               isChecking = false;
+            } else {
+               isChecking = false;
+               isSwiping = false;
+               active = false;
+            }
           } else {
-            // Mostly vertical or swiping left -> cancel
+            // Mostly vertical -> cancel
             isChecking = false;
             isSwiping = false;
             active = false;
@@ -81,7 +110,7 @@ export function PageTransition({ children, disableSwipeBack = false }: PageTrans
         if (e.cancelable) {
           e.preventDefault(); // Prevents vertical scrolling and native swipe
         }
-        if (!disableSwipeBack) {
+        if (!startedRightEdge && !effectiveDisableSwipeBack) {
           x.set(Math.max(0, deltaX));
         }
       }
@@ -99,12 +128,16 @@ export function PageTransition({ children, disableSwipeBack = false }: PageTrans
       isSwiping = false;
       isChecking = false;
 
+      const width = container.clientWidth || window.innerWidth;
+      const startedRightEdge = startX >= width - 100;
+
+      if (startedRightEdge) return; // Nothing to animate for right edge swipe
+
       const touch = e.changedTouches[0];
       const deltaX = touch ? touch.clientX - startX : x.get();
       const duration = Date.now() - startTime;
       const velocity = deltaX / Math.max(duration, 1);
-      if (disableSwipeBack) return;
-      const width = container.clientWidth || window.innerWidth;
+      if (effectiveDisableSwipeBack) return;
 
       // Threshold: drag more than 30% OR fast swipe
       if (deltaX > width * 0.3 || velocity > 0.4) {
@@ -137,7 +170,7 @@ export function PageTransition({ children, disableSwipeBack = false }: PageTrans
       container.removeEventListener("touchend", handleTouchEnd);
       container.removeEventListener("touchcancel", handleTouchEnd);
     };
-  }, [disableSwipeBack, navigate, setDirection, x]);
+  }, [effectiveDisableSwipeBack, navigate, setDirection, x]);
 
   // Set z-index dynamically higher during swipe to ensure it overlays any background
   return (
@@ -148,7 +181,7 @@ export function PageTransition({ children, disableSwipeBack = false }: PageTrans
       initial="initial"
       animate="animate"
       exit="exit"
-      style={disableSwipeBack ? {} : { x, boxShadow }}
+      style={effectiveDisableSwipeBack ? {} : { x, boxShadow }}
       className="absolute inset-0 w-full h-full bg-background will-change-transform z-20"
     >
       {children}

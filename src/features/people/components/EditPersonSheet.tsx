@@ -172,7 +172,7 @@ export function EditPersonSheet({ isOpen, onClose, person }: Props) {
           </div>{" "}
           <button
             type="submit"
-            className="w-full py-4 bg-brand-gradient text-black font-bold border-0 rounded-xl font-bold text-[16px] shadow-sm active:scale-[0.98] transition-transform"
+            className="w-full py-4 bg-brand-gradient text-text-primary font-bold border-0 rounded-xl font-bold text-[16px] shadow-sm active:scale-[0.98] transition-transform"
           >
             {" "}
             Save Changes{" "}

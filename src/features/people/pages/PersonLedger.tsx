@@ -393,7 +393,7 @@ export function PersonLedger() {
   );
 
   return (
-    <AppLayout header={header} hideBottomNav className="px-4 py-4 space-y-6 bg-[#F8F9FB]">
+    <AppLayout header={header} hideBottomNav className="px-4 py-4 space-y-6 bg-background">
         {/* Outstanding Balance Hero Card - seamlessly merged with header gradient */}
         <div className="-mx-4 -mt-4 px-4 pt-2 pb-8 mb-6 bg-gradient-to-r from-blue-600 via-cyan-500 to-emerald-500 rounded-b-[36px] relative overflow-hidden flex flex-col items-center">
           
@@ -476,7 +476,7 @@ export function PersonLedger() {
                 setEditingTx(null);
                 setIsAddingDebt(true);
               }}
-              className="col-span-2 bg-brand-gradient py-3 rounded-xl flex items-center justify-center text-[15px] font-bold text-black shadow-md"
+              className="col-span-2 bg-brand-gradient py-3 rounded-xl flex items-center justify-center text-[15px] font-bold text-text-primary shadow-md"
             >
               <ArrowUpRight size={18} className="mr-1.5" /> Add Transaction
             </button>{" "}

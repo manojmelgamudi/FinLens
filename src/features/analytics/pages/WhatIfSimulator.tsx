@@ -78,7 +78,7 @@ export function WhatIfSimulator() {
   };
 
   const header = (
-    <header className="px-5 pt-4 pb-4 glass-header sticky top-0 z-20 flex justify-between items-center">
+ <header className="px-5 pb-4 pt-safe-top-16 glass-header sticky top-0 z-20 flex justify-between items-center">
       <div className="flex items-center space-x-3">
         <button
           onClick={() => {
@@ -267,7 +267,7 @@ export function WhatIfSimulator() {
           <button 
             onClick={handleRunPurchase}
             disabled={!purchaseAmount}
-            className="w-full bg-brand-gradient text-black font-bold text-[16px] py-4 rounded-2xl disabled:opacity-50 transition-transform active:scale-95"
+            className="w-full bg-brand-gradient text-text-primary font-bold text-[16px] py-4 rounded-2xl disabled:opacity-50 transition-transform active:scale-95"
           >
             Run Scenario
           </button>

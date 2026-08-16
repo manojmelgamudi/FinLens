@@ -81,10 +81,20 @@ export function Investments() {
   const [txAmount, setTxAmount] = useState("");
   const [txUnits, setTxUnits] = useState("");
   const [txPrice, setTxPrice] = useState("");
+  const [selectedTxCategory, setSelectedTxCategory] = useState("");
   const [isUpdatingPrice, setIsUpdatingPrice] = useState(false);
+  const [newCurrentPrice, setNewCurrentPrice] = useState("");
+  
+  const categories = useLiveQuery(() => db.categories.toArray()) || [];
+  const sortedCategories = React.useMemo(
+    () => [...categories]
+      .filter(c => !c.isArchived && (c.type === 'both' || c.type === (txType === 'investment_sell' ? 'income' : 'expense')))
+      .sort((a, b) => a.name.localeCompare(b.name)),
+    [categories, txType]
+  );
+  
   const [editingInvestment, setEditingInvestment] = useState<Investment | null>(null);
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
-  const [newCurrentPrice, setNewCurrentPrice] = useState("");
   
   // New States for Groups
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -143,12 +153,12 @@ export function Investments() {
     setNewType("stock");
   };
   const handleAddTx = async () => {
-    if (!selectedInvestment || !txAmount) return;
+    if (!selectedInvestment || !txAmount || !selectedTxCategory) return;
     await TransactionEngine.add({
       amount: Number(txAmount),
       type: txType,
-      category:
-        txType === "investment_buy" ? "Investment Buy" : "Investment Sell",
+      category: selectedTxCategory,
+      categoryId: categories.find((c) => c.name === selectedTxCategory)?.id,
       investmentId: selectedInvestment.id,
       units: txUnits ? Number(txUnits) : undefined,
       date: new Date().toISOString(),
@@ -185,6 +195,7 @@ export function Investments() {
     setTxAmount("");
     setTxUnits("");
     setTxPrice("");
+    setSelectedTxCategory("");
   };
   const handleUpdatePrice = async () => {
     if (!selectedInvestment || !newCurrentPrice) return;
@@ -241,8 +252,8 @@ export function Investments() {
   const displayTotalReturnsPercentage = displayTotalInvested > 0 ? (displayTotalReturns / displayTotalInvested) * 100 : 0;
   
   return (
-    <div className="flex flex-col h-full min-h-0 bg-[#F8F9FB] overflow-hidden relative">
-      <div className="bg-[#F8F9FB]">
+    <div className="flex flex-col absolute inset-0 w-full min-h-0 bg-background overflow-hidden">
+      <div className="bg-background">
         <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
           <div className="px-6 pt-28 pb-6 flex items-center justify-between">
             <div className="flex items-center min-w-0 flex-1">
@@ -266,7 +277,7 @@ export function Investments() {
         </header>
       </div>
 
-      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-4 space-y-6 bg-[#F8F9FB]">
+      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] space-y-6 bg-background">
         {" "}
         {/* Portfolio Summary */}{" "}
         <div className="bg-surface rounded-[32px] border border-border p-6 text-center">
@@ -313,7 +324,7 @@ export function Investments() {
             </p>{" "}
             <button
               onClick={() => setIsAddingInvestment(true)}
-              className="px-6 py-2.5 bg-brand-gradient text-black font-bold border-0 rounded-2xl shadow-sm hover:opacity-90 active:scale-95 transition-all"
+              className="px-6 py-2.5 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl shadow-sm hover:opacity-90 active:scale-95 transition-all"
             >
               {" "}
               Add Asset{" "}
@@ -593,7 +604,7 @@ export function Investments() {
                           />{" "}
                           <button
                             onClick={handleUpdatePrice}
-                            className="px-4 bg-brand-gradient text-black font-bold border-0 rounded-xl font-bold"
+                            className="px-4 bg-brand-gradient text-text-primary font-bold border-0 rounded-xl font-bold"
                           >
                             Save
                           </button>{" "}
@@ -659,6 +670,22 @@ export function Investments() {
                               className="w-full bg-background border border-border rounded-xl px-4 py-3 text-[15px] text-text-primary focus:border-primary focus:ring-1 focus:ring-primary transition-all"
                             />{" "}
                           </div>{" "}
+                          <div className="mb-2">
+                            <label className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1">
+                              Category <span className="text-red-500">*</span>
+                            </label>
+                            <select
+                              required
+                              value={selectedTxCategory}
+                              onChange={(e) => setSelectedTxCategory(e.target.value)}
+                              className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px]"
+                            >
+                              <option value="" disabled>Select Category</option>
+                              {sortedCategories.map((c) => (
+                                <option key={c.id} value={c.name}>{c.name}</option>
+                              ))}
+                            </select>
+                          </div>
                           <div className="flex space-x-3 pt-2">
                             {" "}
                             <button
@@ -670,8 +697,8 @@ export function Investments() {
                             </button>{" "}
                             <button
                               onClick={handleAddTx}
-                              disabled={!txAmount}
-                              className="flex-1 py-3 bg-brand-gradient text-black font-bold border-0 font-bold rounded-xl disabled:opacity-50 transition-colors"
+                              disabled={!txAmount || !selectedTxCategory}
+                              className="flex-1 py-3 bg-brand-gradient text-text-primary font-bold border-0 font-bold rounded-xl disabled:opacity-50 transition-colors"
                             >
                               {" "}
                               {txType === "investment_buy"
@@ -689,7 +716,7 @@ export function Investments() {
                             setTxType("investment_buy");
                             setIsAddingTx(true);
                           }}
-                          className="flex-1 py-4 bg-brand-gradient text-black font-bold border-0 font-bold text-[17px] rounded-[20px] shadow-sm hover:opacity-90 transition-all active:scale-95"
+                          className="flex-1 py-4 bg-brand-gradient text-text-primary font-bold border-0 font-bold text-[17px] rounded-[20px] shadow-sm hover:opacity-90 transition-all active:scale-95"
                         >
                           {" "}
                           Buy{" "}

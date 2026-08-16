@@ -98,6 +98,8 @@ export const LoanEngine = {
   async createLoan(
     data: Omit<Loan, "id" | "createdAt" | "updatedAt" | "status">,
     accountId?: string,
+    categoryId?: string,
+    categoryName?: string,
   ): Promise<string> {
     const id = uuidv4();
     const now = Date.now();
@@ -116,7 +118,8 @@ export const LoanEngine = {
       accountId,
       amount: newLoan.principalAmount,
       type: newLoan.type === "given" ? "loan_given" : "loan_received",
-      category: "Loan Disbursement",
+      category: categoryName || "Loan Disbursement",
+      categoryId: categoryId,
       date: newLoan.startDate,
       loanId: id,
       personId: newLoan.personId,
@@ -134,6 +137,8 @@ export const LoanEngine = {
       principalAmount?: number;
       interestAmount?: number;
       note?: string;
+      categoryId?: string;
+      categoryName?: string;
     },
   ) {
     const paymentType = loan.type === "given" ? "refund" : "loan_payment";
@@ -141,8 +146,8 @@ export const LoanEngine = {
       accountId: data.accountId,
       amount: data.amount,
       type: paymentType,
-      category:
-        loan.type === "given" ? "Loan Repayment Received" : "Loan Payment",
+      category: data.categoryName || (loan.type === "given" ? "Loan Repayment Received" : "Loan Payment"),
+      categoryId: data.categoryId,
       date: data.date,
       loanId: loan.id,
       personId: loan.personId,

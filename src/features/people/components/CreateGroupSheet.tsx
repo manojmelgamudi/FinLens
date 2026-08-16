@@ -185,7 +185,7 @@ export function CreateGroupSheet({ isOpen, onClose }: CreateGroupSheetProps) {
           </div>
         </div>
 
-        <div className="p-5 border-t border-border/40 bg-surface/30 pb-[calc(1.25rem+0px)]">
+        <div className="p-5 border-t border-border/40 bg-surface/30 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
           <Button 
             onClick={handleSave}
             disabled={!name.trim()}

@@ -46,8 +46,8 @@ const GroupAddIcon = ({ size = 20, strokeWidth = 2, className = "" }: any) => (
     <circle cx="7" cy="7" r="4" />
     <path d="M20 21v-2a4 4 0 0 0-3-3.87" />
     <path d="M14 3.13a4 4 0 0 1 0 7.75" />
-    <line x1="21" y1="2" x2="21" y2="8" />
-    <line x1="24" y1="5" x2="18" y2="5" />
+    <line x1="21" y1="3" x2="21" y2="7" />
+    <line x1="23" y1="5" x2="19" y2="5" />
   </svg>
 );
 
@@ -133,7 +133,7 @@ export function People() {
   });
 
   const header = (
-    <div className="bg-[#F8F9FB]">
+    <div className="bg-background">
       <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 pb-6 shadow-sm rounded-b-[32px]">
         {" "}
         <div className="px-6 pt-20 pb-2 flex items-center justify-between z-0">
@@ -165,13 +165,13 @@ export function People() {
             <div className="flex bg-white/20 rounded-[20px] p-[4px] backdrop-blur-md">
               <button 
                 onClick={() => setViewMode("people")} 
-                className={`flex-1 py-1.5 text-[15px] font-semibold rounded-[16px] transition-colors ${viewMode === "people" ? "bg-white text-gray-900 shadow-sm" : "text-white/90 hover:text-white"}`}
+                className={`flex-1 py-1.5 text-[15px] font-semibold rounded-[16px] transition-colors ${viewMode === "people" ? "bg-surface text-text-primary shadow-sm" : "text-white/90 hover:text-white"}`}
               >
                 People
               </button>
               <button 
                 onClick={() => setViewMode("groups")} 
-                className={`flex-1 py-1.5 text-[15px] font-semibold rounded-[16px] transition-colors ${viewMode === "groups" ? "bg-white text-gray-900 shadow-sm" : "text-white/90 hover:text-white"}`}
+                className={`flex-1 py-1.5 text-[15px] font-semibold rounded-[16px] transition-colors ${viewMode === "groups" ? "bg-surface text-text-primary shadow-sm" : "text-white/90 hover:text-white"}`}
               >
                 Groups
               </button>
@@ -182,14 +182,14 @@ export function People() {
           <div className="relative px-6">
             <Search
               size={20}
-              className="absolute left-9 top-1/2 -translate-y-1/2 text-gray-400"
+              className="absolute left-9 top-1/2 -translate-y-1/2 text-text-secondary"
             />
             <input
               type="text"
               placeholder={viewMode === "people" ? "Search people..." : "Search groups..."}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 bg-white border-none rounded-2xl text-[15px] focus:outline-none focus:ring-2 focus:ring-white/50 transition-all text-gray-900 placeholder:text-gray-400 shadow-sm"
+              className="w-full pl-10 pr-4 py-3 bg-surface border-none rounded-2xl text-[15px] focus:outline-none focus:ring-2 focus:ring-white/50 transition-all text-text-primary placeholder:text-text-secondary shadow-sm"
             />
           </div>
           
@@ -204,16 +204,16 @@ export function People() {
         {/* Totals Summary - Only show for People view */}
         {viewMode === "people" && (
           <div className="flex space-x-3 px-6">
-            <div className="flex-1 bg-white rounded-2xl p-4 shadow-sm">
-              <p className="text-[12px] font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div className="flex-1 bg-surface rounded-2xl p-4 shadow-sm">
+              <p className="text-[12px] font-semibold text-text-secondary uppercase tracking-wider mb-1">
                 Receivable
               </p>
               <p className="text-[17px] font-bold text-emerald-500 tracking-tight">
                 {formatCurrency(totalReceivable)}
               </p>
             </div>
-            <div className="flex-1 bg-white rounded-2xl p-4 shadow-sm">
-              <p className="text-[12px] font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div className="flex-1 bg-surface rounded-2xl p-4 shadow-sm">
+              <p className="text-[12px] font-semibold text-text-secondary uppercase tracking-wider mb-1">
                 Payable
               </p>
               <p className="text-[17px] font-bold text-rose-500 tracking-tight">
@@ -248,7 +248,7 @@ export function People() {
   );
   
   return (
-    <AppLayout header={header} className="bg-[#F8F9FB]">
+    <AppLayout header={header} className="bg-background">
       <div className="flex flex-col">
         {scrollableHeaderContent}
         
@@ -262,14 +262,14 @@ export function People() {
         ) : filteredPeople.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-center px-4">
             {" "}
-            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4 text-gray-400">
+            <div className="w-16 h-16 bg-border rounded-full flex items-center justify-center mb-4 text-text-secondary">
               {" "}
               <Users size={32} strokeWidth={1.5} />{" "}
             </div>{" "}
-            <h3 className="text-[17px] font-bold text-gray-900 mb-1">
+            <h3 className="text-[17px] font-bold text-text-primary mb-1">
               No people found
             </h3>{" "}
-            <p className="text-[15px] text-gray-500 max-w-[200px] leading-relaxed">
+            <p className="text-[15px] text-text-secondary max-w-[200px] leading-relaxed">
               {" "}
               {searchTerm || filterType !== "All"
                 ? "Try adjusting your filters."
@@ -290,10 +290,10 @@ export function People() {
                 <div
                   key={p.id}
                   onClick={() => navigate(`/person/${p.id}`)}
-                  className="flex items-center px-5 py-3 cursor-pointer active:bg-gray-50 transition-colors bg-white mb-2 mx-4 rounded-2xl shadow-sm border border-black/[0.03]"
+                  className="flex items-center px-5 py-3 cursor-pointer active:bg-background transition-colors bg-surface mb-2 mx-4 rounded-2xl shadow-sm border border-black/[0.03]"
                 >
                   {" "}
-                  <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-gray-900 font-bold text-lg mr-4 shrink-0 overflow-hidden">
+                  <div className="w-12 h-12 bg-border rounded-full flex items-center justify-center text-text-primary font-bold text-lg mr-4 shrink-0 overflow-hidden">
                     {" "}
                     {p.avatarUrl ? (
                       <img
@@ -309,7 +309,7 @@ export function People() {
                     {" "}
                     <div className="flex items-center justify-between mb-0.5">
                       {" "}
-                      <h3 className="text-[17px] font-semibold text-gray-900 truncate flex items-center gap-2">
+                      <h3 className="text-[17px] font-semibold text-text-primary truncate flex items-center gap-2">
                         {" "}
                         {p.name}{" "}
                         {p.hasOverdue && (
@@ -321,14 +321,14 @@ export function People() {
                     </div>{" "}
                     <div className="flex items-center justify-between">
                       {" "}
-                      <p className="text-[15px] text-gray-500 truncate pr-2">
+                      <p className="text-[15px] text-text-secondary truncate pr-2">
                         {" "}
                         {p.lastActivity
                           ? `${p.lastActivity.type === "loan_given" ? "Lent" : p.lastActivity.type === "loan_received" ? "Borrowed" : "Payment"} ${formatCurrency(p.lastActivity.amount)}`
                           : "No recent activity"}{" "}
                       </p>{" "}
                       <div
-                        className={`flex flex-col items-end text-[15px] font-medium shrink-0 ${p.balance === 0 ? "text-gray-500" : p.balance > 0 ? "text-emerald-500" : "text-rose-500"}`}
+                        className={`flex flex-col items-end text-[15px] font-medium shrink-0 ${p.balance === 0 ? "text-text-secondary" : p.balance > 0 ? "text-emerald-500" : "text-rose-500"}`}
                       >
                         {" "}
                         {statusText} {p.balance !== 0 && formatCurrency(Math.abs(p.balance))}
@@ -339,7 +339,7 @@ export function People() {
                     {" "}
                     <ChevronRight
                       size={18}
-                      className="text-gray-300 shrink-0"
+                      className="text-text-tertiary shrink-0"
                     />{" "}
                   </div>{" "}
                 </div>

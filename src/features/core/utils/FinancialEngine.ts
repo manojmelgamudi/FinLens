@@ -118,6 +118,39 @@ export class FinancialEngine {
   }
 
   /**
+   * Calculates the strictly scoped Available Balance specifically for the Home page.
+   * It ONLY aggregates actual cash flow from Income, Expense, Recurring, and Subscriptions.
+   * Excludes People, Debt, Investments, Budgets, initial account adjustments, and internal transfers.
+   */
+  static calculateHomeAvailableBalance(transactions: Transaction[]): number {
+    let balance = 0;
+    
+    // Only include actual completed transactions, exclude Person Ledger logic
+    const activeTx = transactions.filter(
+      (t) => !t.isDeleted && !t.isPending && t.category !== "Person Ledger"
+    );
+
+    activeTx.forEach((tx) => {
+      // Add actual incoming cash flow
+      if (tx.type === "income" || tx.type === "refund") {
+        balance += tx.amount;
+      }
+      // Subtract actual outgoing cash flow (spending)
+      else if (
+        tx.type === "expense" || 
+        tx.type === "bill_payment" || 
+        tx.type === "subscription"
+      ) {
+        balance -= tx.amount;
+      }
+      // All other types (transfer, adjustment, loan_given, investment_buy, group_expense, etc.)
+      // are deliberately ignored to keep this purely as a spending-oriented aggregate balance.
+    });
+
+    return balance;
+  }
+
+  /**
    * Returns the amount of this transaction that is recognized as an actual Expense (Consumption).
    * Money leaving an account is NOT always an expense!
    */

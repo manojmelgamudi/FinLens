@@ -183,8 +183,8 @@ export function SavingsGoals() {
   };
 
   return (
-    <div className="flex flex-col h-full min-h-0 bg-[#F8F9FB] overflow-hidden relative">
-      <div className="bg-[#F8F9FB]">
+    <div className="flex flex-col absolute inset-0 w-full min-h-0 bg-background overflow-hidden">
+      <div className="bg-background">
         <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
           <div className="px-6 pt-28 pb-6 flex items-center justify-between">
             <div className="flex items-center min-w-0 flex-1">
@@ -208,7 +208,7 @@ export function SavingsGoals() {
         </header>
       </div>
 
-      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-4 space-y-4 bg-[#F8F9FB]">
+      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] space-y-4 bg-background">
       {goals.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center bg-surface rounded-[32px] border border-border">
           <div className="w-16 h-16 bg-background rounded-full flex items-center justify-center mb-4 text-text-secondary border border-border">
@@ -220,7 +220,7 @@ export function SavingsGoals() {
           </p>
           <button
             onClick={() => setIsAddingGoal(true)}
-            className="px-6 py-2.5 bg-brand-gradient text-black font-bold border-0 rounded-2xl shadow-sm hover:opacity-90 active:scale-95 transition-all"
+            className="px-6 py-2.5 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl shadow-sm hover:opacity-90 active:scale-95 transition-all"
           >
             Create Goal
           </button>
@@ -293,8 +293,8 @@ export function SavingsGoals() {
           footer={
             <button
               onClick={handleSaveGoal}
-              disabled={!newGoalName || !newGoalTarget}
-              className="w-full py-4 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[17px] shadow-sm disabled:opacity-50 transition-all flex items-center justify-center"
+              disabled={!newGoalName || !newGoalTarget || !newGoalTargetDate || !selectedCategory}
+              className="w-full py-4 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl text-[17px] shadow-sm disabled:opacity-50 transition-all flex items-center justify-center"
             >
               <Plus size={20} className="mr-2" strokeWidth={2.5} /> {editingGoal ? "Save Changes" : "Save Goal"}
             </button>
@@ -349,7 +349,22 @@ export function SavingsGoals() {
             ) : (
               <div className="animate-in fade-in space-y-4 pt-2">
                 <div>
-                  <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Target Date (Optional)</label>
+                  <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Category (Required) *</label>
+                  <select
+                    value={selectedCategory}
+                    onChange={(e) => setSelectedCategory(e.target.value)}
+                    className="w-full bg-surface border border-border rounded-xl px-4 py-3 text-[16px] text-text-primary focus:outline-none appearance-none"
+                  >
+                    <option value="" disabled>Select a Category...</option>
+                    <option value="Savings">Savings</option>
+                    <option value="Emergency Fund">Emergency Fund</option>
+                    <option value="Vacation">Vacation</option>
+                    <option value="Vehicle">Vehicle</option>
+                    <option value="Housing">Housing</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Target Date (Required) *</label>
                   <input
                     type="datetime-local"
                     value={newGoalDate}
@@ -462,9 +477,9 @@ export function SavingsGoals() {
               {/* Add Contribution Button */}
               <button 
                 onClick={() => navigate(`/add?type=saving&savingsGoalId=${selectedGoal.id}&amount=${analytics.contribution || 0}&category=${encodeURIComponent(selectedGoal.name)}`)}
-                className="w-full py-4 bg-brand-gradient text-black rounded-[24px] font-bold text-[15px] flex items-center justify-center space-x-2 active:scale-95 transition-transform"
+                className="w-full py-4 bg-brand-gradient text-text-primary rounded-[24px] font-bold text-[15px] flex items-center justify-center space-x-2 active:scale-95 transition-transform"
               >
-                <Wallet size={20} className="text-black" />
+                <Wallet size={20} className="text-text-primary" />
                 <span>Add Contribution</span>
               </button>
 

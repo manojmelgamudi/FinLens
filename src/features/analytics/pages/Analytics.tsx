@@ -40,7 +40,7 @@ export function Analytics() {
   const analytics = useAnalyticsEngine(period);
 
   const header = (
-    <header className="relative w-full overflow-visible pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-16 px-5 flex flex-col space-y-4">
+    <header className="relative w-full overflow-visible pt-safe-top-16 pb-16 px-5 flex flex-col space-y-4">
       {/* Background Layer */}
       <div className="absolute inset-0 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 shadow-sm z-0" />
 
@@ -63,7 +63,7 @@ export function Analytics() {
       <div className="relative z-[60] flex items-center space-x-3 w-full">
         <button
           onClick={() => navigate("/search")}
-          className="flex-1 flex items-center justify-center space-x-1.5 bg-white text-blue-600 px-4 py-2 rounded-full text-[13.5px] font-bold shadow-sm active:scale-95 transition-transform"
+          className="flex-1 flex items-center justify-center space-x-1.5 bg-surface text-blue-600 px-4 py-2 rounded-full text-[13.5px] font-bold shadow-sm active:scale-95 transition-transform"
         >
           <Sparkles size={16} />
           <span className="whitespace-nowrap">Ask FinLens</span>
@@ -86,7 +86,7 @@ export function Analytics() {
                 className="fixed inset-0 z-40" 
                 onClick={() => setShowPeriodMenu(false)}
               />
-              <div className="absolute left-0 mt-2 w-full min-w-[12rem] bg-white border border-gray-100 rounded-2xl shadow-xl z-50 overflow-hidden py-2 text-gray-900">
+              <div className="absolute left-0 mt-2 w-full min-w-[12rem] bg-surface border border-border rounded-2xl shadow-xl z-50 overflow-hidden py-2 text-text-primary">
                 {PERIODS.map(p => (
                   <button
                     key={p}
@@ -94,7 +94,7 @@ export function Analytics() {
                       setPeriod(p);
                       setShowPeriodMenu(false);
                     }}
-                    className={`w-full text-left px-4 py-2 text-[14px] ${period === p ? 'text-blue-600 font-bold bg-blue-50' : 'text-gray-700 font-medium hover:bg-gray-50'}`}
+                    className={`w-full text-left px-4 py-2 text-[14px] ${period === p ? 'text-blue-600 font-bold bg-blue-50 dark:bg-blue-500/15' : 'text-text-secondary font-medium hover:bg-background'}`}
                   >
                     {p}
                   </button>
@@ -114,7 +114,7 @@ export function Analytics() {
               onClick={() => setActiveTab(tab)}
               className={`px-5 py-2 rounded-2xl text-[14px] font-bold whitespace-nowrap transition-colors flex-shrink-0 ${
                 activeTab === tab
-                  ? "bg-white text-blue-600 shadow-md border-0"
+                  ? "bg-surface text-blue-600 shadow-md border-0"
                   : "bg-white/10 text-white/90 border border-white/20 hover:bg-white/20 backdrop-blur-sm"
               }`}
             >
@@ -127,7 +127,7 @@ export function Analytics() {
   );
 
   return (
-    <AppLayout header={header} className="px-5 pt-6 no-scrollbar bg-white rounded-t-[40px] -mt-12 relative z-40 shadow-[0_-8px_30px_rgba(0,0,0,0.08)]">
+    <AppLayout header={header} className="px-5 pt-6 no-scrollbar bg-surface rounded-t-[40px] -mt-12 relative z-40 shadow-[0_-8px_30px_rgba(0,0,0,0.08)]">
       
       {activeTab === "Overview" && analytics.spending.totalSpending === 0 && analytics.cashFlow.income === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 px-4">

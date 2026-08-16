@@ -103,7 +103,7 @@ export function PWAInstallPrompt() {
             ) : (
               <button
                 onClick={handleInstall}
-                className="w-full py-3 bg-brand-gradient text-black font-bold border-0 rounded-xl font-bold shadow-sm"
+                className="w-full py-3 bg-brand-gradient text-text-primary font-bold border-0 rounded-xl font-bold shadow-sm"
               >
                 {" "}
                 Install App{" "}

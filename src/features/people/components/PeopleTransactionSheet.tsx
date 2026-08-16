@@ -60,6 +60,10 @@ export function PeopleTransactionSheet({
         t.repaymentPlan,
     );
   }, [personTransactions]);
+
+  const categories = useLiveQuery(() => db.categories.toArray()) || [];
+  
+  const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [showDropdown, setShowDropdown] = useState(false);
   /* New/Edit Person State */ const [personPhone, setPersonPhone] =
     useState("");
@@ -80,6 +84,17 @@ export function PeopleTransactionSheet({
   /* Repayment State */ const [repaymentType, setRepaymentType] = useState<
     "one-time" | "installments" | "standard-emi"
   >("one-time");
+  const sortedCategories = useMemo(
+    () => [...categories]
+      .filter(c => {
+        if (c.isArchived) return false;
+        if (c.type === 'both') return true;
+        const isIncome = txType === "borrow" || (txType === "repayment" && repaymentType === "received");
+        return c.type === (isIncome ? 'income' : 'expense');
+      })
+      .sort((a, b) => a.name.localeCompare(b.name)),
+    [categories, txType, repaymentType]
+  );
   const [dueDate, setDueDate] = useState("");
   /* Installments */ const [splitMethod, setSplitMethod] = useState<
     "months" | "amount"
@@ -284,7 +299,8 @@ export function PeopleTransactionSheet({
                   : "loan_payment" as const),
         loanId:
           txType === "repayment" ? selectedLoanId || undefined : undefined,
-        category: "Person Ledger",
+        categoryId: categories.find((c) => c.name === selectedCategory)?.id,
+        category: selectedCategory,
         date: DateUtils.serializeLocalTimestamp(date) as string,
         note: note.trim(),
         receiptUrl: receiptUrl || undefined,
@@ -312,7 +328,8 @@ export function PeopleTransactionSheet({
                 whileTap={{ scale: 0.98 }}
                 type="submit"
                 form="people-transaction-form"
-                className="w-full py-4 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[17px] shadow-lg shadow-primary/20"
+                disabled={!amount || Number(amount) <= 0 || !selectedCategory || !date || !description}
+                className="w-full py-4 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl text-[17px] shadow-lg shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {editingTx ? "Save Changes" : amount ? "Add Transaction" : "Save Person"}
               </motion.button>
@@ -625,17 +642,35 @@ export function PeopleTransactionSheet({
                 <div>
                   {" "}
                   <label className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1">
-                    Note (Optional)
+                    Transaction Label / Notes (Optional)
                   </label>{" "}
                   <input
                     type="text"
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    placeholder="What was this for?"
+                    placeholder="What was this for? (Required) *"
                     className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px]"
                   />{" "}
                 </div>{" "}
               </div>{" "}
+              
+              <div className="mb-4">
+                <label className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1">
+                  Category <span className="text-red-500">*</span>
+                </label>
+                <select
+                  required
+                  value={selectedCategory}
+                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px]"
+                >
+                  <option value="" disabled>Select Category</option>
+                  {sortedCategories.map((c) => (
+                    <option key={c.id} value={c.name}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
+
               <div>
                 <label className="text-[12px] font-semibold text-text-secondary uppercase tracking-widest mb-2 block">
                   Attachment

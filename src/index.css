@@ -28,7 +28,7 @@
 @layer base {
   html, body {
     width: 100%;
-    height: 100%;
+    height: 100dvh;
     overflow: hidden;
     overscroll-behavior-x: none;
     overscroll-behavior-y: none;
@@ -80,19 +80,19 @@
   }
 
   .dark {
-    --color-bg: #f2f2f7;
-    --color-surface-bg: #ffffff;
-    --color-primary-bg: #000000;
-    --color-primary-fg: #ffffff;
-    --color-text-main: #000000;
-    --color-text-muted: #3c3c4399;
-    --color-border-line: #3c3c432e;
-    --color-glass-bg: rgba(255, 255, 255, 0.75);
-    --color-glass-border-line: rgba(0, 0, 0, 0.05);
-    --color-success-main: #34c759;
-    --color-success-surface: #e5fbe9;
-    --color-danger-main: #ff3b30;
-    --color-danger-surface: #ffeceb;
+    --color-bg: #000000;
+    --color-surface-bg: #1c1c1e;
+    --color-primary-bg: #ffffff;
+    --color-primary-fg: #000000;
+    --color-text-main: #ffffff;
+    --color-text-muted: #ebebf599;
+    --color-border-line: #38383a;
+    --color-glass-bg: rgba(28, 28, 30, 0.75);
+    --color-glass-border-line: rgba(255, 255, 255, 0.15);
+    --color-success-main: #32d74b;
+    --color-success-surface: rgba(50, 215, 75, 0.15);
+    --color-danger-main: #ff453a;
+    --color-danger-surface: rgba(255, 69, 58, 0.15);
   }
 
   /* Removed duplicate html, body, root definition since it's above */
@@ -136,9 +136,7 @@
   .app-viewport [data-scroll-container],
   .app-viewport .overflow-y-auto {
     -webkit-overflow-scrolling: touch;
-    overscroll-behavior-y: contain;
     overscroll-behavior-x: none;
-    scroll-behavior: smooth;
   }
 
   /* Global form control responsive constraints */
@@ -270,4 +268,15 @@
     margin: 0;
     padding: 20px;
   }
+}
+
+/* Safe area utilities */
+.h-safe-top {
+  height: env(safe-area-inset-top, 0px);
+}
+.pt-safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.pt-safe-top-16 {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
 }

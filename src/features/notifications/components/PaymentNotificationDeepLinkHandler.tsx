@@ -180,11 +180,11 @@ export function PaymentNotificationDeepLinkHandler() {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.9, y: 20 }}
           onClick={(e) => e.stopPropagation()}
-          className="bg-white rounded-[28px] p-6 shadow-2xl max-w-sm w-full border border-gray-200 relative overflow-hidden"
+          className="bg-surface rounded-[28px] p-6 shadow-2xl max-w-sm w-full border border-border relative overflow-hidden"
         >
           <button
             onClick={clearQuery}
-            className="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition-colors"
+            className="absolute top-4 right-4 p-2 text-text-secondary hover:text-text-secondary rounded-full hover:bg-border transition-colors"
           >
             <X size={20} />
           </button>
@@ -194,29 +194,29 @@ export function PaymentNotificationDeepLinkHandler() {
               {isAlreadyPaid ? <CheckCircle2 size={24} /> : <Clock size={24} />}
             </div>
             <div>
-              <span className="text-[12px] font-bold tracking-wider text-gray-500 uppercase">
+              <span className="text-[12px] font-bold tracking-wider text-text-secondary uppercase">
                 {paymentDetails.category || "Payment Reminder"}
               </span>
-              <h3 className="text-[20px] font-bold text-gray-900 leading-tight">
+              <h3 className="text-[20px] font-bold text-text-primary leading-tight">
                 {paymentDetails.title}
               </h3>
             </div>
           </div>
 
-          <div className="bg-gray-50 rounded-2xl p-4 my-4 space-y-3 border border-gray-100">
+          <div className="bg-background rounded-2xl p-4 my-4 space-y-3 border border-border">
             <div className="flex justify-between items-center">
-              <span className="text-[14px] text-gray-500 font-medium">Amount</span>
-              <span className="text-[22px] font-extrabold text-gray-900">
+              <span className="text-[14px] text-text-secondary font-medium">Amount</span>
+              <span className="text-[22px] font-extrabold text-text-primary">
                 ₹{Number(paymentDetails.amount || 0).toLocaleString("en-IN")}
               </span>
             </div>
 
             {paymentDetails.date && (
-              <div className="flex justify-between items-center pt-2 border-t border-gray-200/60">
-                <span className="text-[14px] text-gray-500 font-medium flex items-center gap-1.5">
+              <div className="flex justify-between items-center pt-2 border-t border-border/60">
+                <span className="text-[14px] text-text-secondary font-medium flex items-center gap-1.5">
                   <Calendar size={15} /> Due Date
                 </span>
-                <span className="text-[14px] font-bold text-gray-800">
+                <span className="text-[14px] font-bold text-text-primary">
                   {new Date(paymentDetails.date).toLocaleDateString("en-IN", {
                     day: "numeric",
                     month: "short",
@@ -226,8 +226,8 @@ export function PaymentNotificationDeepLinkHandler() {
               </div>
             )}
 
-            <div className="flex justify-between items-center pt-2 border-t border-gray-200/60">
-              <span className="text-[14px] text-gray-500 font-medium">Status</span>
+            <div className="flex justify-between items-center pt-2 border-t border-border/60">
+              <span className="text-[14px] text-text-secondary font-medium">Status</span>
               <span
                 className={`text-[13px] font-bold px-3 py-1 rounded-full ${
                   isAlreadyPaid
@@ -252,7 +252,7 @@ export function PaymentNotificationDeepLinkHandler() {
 
             <button
               onClick={handleViewInUpcoming}
-              className="w-full py-3 px-4 bg-gray-100 hover:bg-gray-200/80 text-gray-900 rounded-xl font-bold transition-colors flex items-center justify-center gap-2"
+              className="w-full py-3 px-4 bg-border hover:bg-gray-200/80 text-text-primary rounded-xl font-bold transition-colors flex items-center justify-center gap-2"
             >
               View in Upcoming Payments <ArrowUpRight size={16} />
             </button>

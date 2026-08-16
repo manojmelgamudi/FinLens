@@ -119,7 +119,7 @@ export function Categories() {
     loadDefaults();
   }, []);
   const filteredCategories = categories
-    .filter((c) => !c.isArchived && (activeTab === "both" || c.type === activeTab || c.type === "both"))
+    .filter((c) => !c.isArchived && c.type === activeTab)
     .sort((a, b) => a.name.localeCompare(b.name));
   const handleEdit = (cat: Category) => {
     setEditingCategory(cat);
@@ -127,8 +127,8 @@ export function Categories() {
   };
 
   return (
-    <div className="flex flex-col h-full min-h-0 bg-[#F8F9FB] overflow-hidden relative">
-      <div className="bg-[#F8F9FB]">
+    <div className="flex flex-col absolute inset-0 w-full min-h-0 bg-background overflow-hidden">
+      <div className="bg-background">
         <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
           <div className="px-6 pt-28 pb-6 flex flex-col w-full">
             <div className="flex items-center justify-between w-full">
@@ -159,7 +159,7 @@ export function Categories() {
                 <button
                   key={type.id}
                   onClick={() => setActiveTab(type.id as any)}
-                  className={`flex-1 py-1.5 text-[15px] font-semibold rounded-[16px] transition-colors ${activeTab === type.id ? "bg-white text-gray-900 shadow-sm" : "text-white/90 hover:text-white"}`}
+                  className={`flex-1 py-1.5 text-[15px] font-semibold rounded-[16px] transition-colors ${activeTab === type.id ? "bg-surface text-text-primary shadow-sm" : "text-white/90 hover:text-white"}`}
                 >
                   {type.label}
                 </button>
@@ -169,7 +169,7 @@ export function Categories() {
         </header>
       </div>
 
-      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-4 space-y-4 bg-[#F8F9FB]">
+      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] space-y-4 bg-background">
         {" "}
         {filteredCategories.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center text-text-secondary">
@@ -299,7 +299,7 @@ function AddCategorySheet({
             whileTap={{ scale: 0.98 }}
             type="submit"
             form="add-category-form"
-            className="w-full py-4 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[17px] font-bold shadow-sm"
+            className="w-full py-4 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl text-[17px] font-bold shadow-sm"
           >
             Save Category
           </motion.button>
@@ -430,7 +430,7 @@ function AddCategorySheet({
                 {" "}
                 <motion.div
                   layout
-                  className={`w-5 h-5 rounded-full shadow-sm ${isHidden ? "bg-white" : "bg-text-secondary"}`}
+                  className={`w-5 h-5 rounded-full shadow-sm ${isHidden ? "bg-surface" : "bg-text-secondary"}`}
                   animate={{ x: isHidden ? 20 : 0 }}
                   transition={{ type: "spring", stiffness: 500, damping: 30 }}
                 />{" "}

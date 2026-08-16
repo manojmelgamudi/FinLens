@@ -128,7 +128,7 @@ export function AskFinLensPage() {
   };
 
   const header = (
-    <header className="px-5 pt-4 pb-4 glass-header sticky top-0 z-20 flex items-center space-x-3">
+ <header className="px-5 pb-4 pt-safe-top-16 glass-header sticky top-0 z-20 flex items-center space-x-3">
       <button
         onClick={() => navigate(-1)}
         className="p-2 -ml-2 rounded-full hover:bg-surface text-text-secondary transition-colors"
@@ -145,7 +145,7 @@ export function AskFinLensPage() {
   );
 
   return (
-    <AppLayout header={header} className="flex flex-col h-full min-h-0 bg-background">
+    <AppLayout header={header} className="flex flex-col absolute inset-0 w-full min-h-0 bg-background">
       <div className="flex-1 overflow-y-auto px-5 py-6 space-y-6">
         
         {messages.length === 0 && (
@@ -189,7 +189,7 @@ export function AskFinLensPage() {
             ) : (
               <div className="w-full space-y-4">
                 {msg.isError && msg.content && (
-                  <div className="bg-red-50 text-red-600 px-4 py-3 rounded-2xl text-[14px] font-medium border border-red-100">
+                  <div className="bg-red-50 dark:bg-red-500/15 text-red-600 px-4 py-3 rounded-2xl text-[14px] font-medium border border-red-100">
                     {msg.content}
                   </div>
                 )}

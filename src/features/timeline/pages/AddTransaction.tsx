@@ -415,7 +415,7 @@ export function AddTransaction() {
                   className="text-text-secondary mr-4 mt-0.5"
                 />{" "}
                 <textarea
-                  placeholder="Notes..."
+                  placeholder="Transaction Label / Notes (Required) *"
                   rows={2}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
@@ -482,7 +482,8 @@ export function AddTransaction() {
               <motion.button
                 whileTap={{ scale: 0.98 }}
                 type="submit"
-                className="w-full py-4 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[17px] font-bold shadow-[0_8px_16px_rgba(0,0,0,0.1)] active:shadow-none transition-all"
+                disabled={!category || !amount || !date || !note || (type === "transfer" && (!accountId || !toAccountId))}
+                className="w-full py-4 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[17px] font-bold shadow-[0_8px_16px_rgba(0,0,0,0.1)] active:shadow-none transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {" "}
                 Save {TYPE_LABELS[type]}{" "}

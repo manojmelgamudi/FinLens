@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
+import toast from "react-hot-toast";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -17,8 +18,9 @@ import {
   ArrowDown,
   UserRound,
   Repeat,
+  X,
 } from "lucide-react";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 
 const AskFinLensIcon = ({ size = 24, className = "" }) => (
   <svg
@@ -55,6 +57,7 @@ import { FinancialEngine } from "@/src/features/core/utils/FinancialEngine";
 import { AppLayout } from "@/src/features/core/components/AppLayout";
 import { useDynamicNotifications, UpcomingItem } from "@/src/features/notifications/hooks/useDynamicNotifications";
 import { RecurringOccurrenceService } from "@/src/features/recurring/services/RecurringOccurrenceService";
+import { AddRecurringSheet } from "@/src/features/recurring/pages/Recurring";
 import { resolveTransactionDisplay } from "@/src/features/timeline/utils/transactionDisplay";
 import { useTransactionDisplayContext } from "@/src/features/timeline/utils/useTransactionDisplayContext";
 import { TransactionDisplayIcon } from "@/src/features/timeline/components/TransactionDisplayIcon";
@@ -76,6 +79,8 @@ export function Home() {
 
   // Dynamic Time-Based Greeting
   const [greetingText, setGreetingText] = useState<string>("");
+  const [isBalanceInfoOpen, setIsBalanceInfoOpen] = useState(false);
+  const [showAddRecurring, setShowAddRecurring] = useState(false);
 
   useEffect(() => {
     const updateGreeting = () => {
@@ -235,7 +240,7 @@ export function Home() {
   return (
     <AppLayout className="bg-[#F8F9FB] !px-0" hideBottomNav={false}>
       {/* Top Header Section with Dynamic Gradient Background */}
-      <div className="relative w-full bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 rounded-b-[40px] z-0 overflow-hidden shadow-sm pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-8 mb-4">
+      <div className="relative w-full bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 rounded-b-[40px] z-0 overflow-hidden shadow-sm pt-safe-top-16 pb-8 mb-4">
          <div className="relative z-10 w-full">
           {/* Top Bar */}
           <div className="flex items-start justify-between px-6 mb-8 gap-4">
@@ -262,6 +267,13 @@ export function Home() {
           <div className="px-6 mb-8 text-white">
             <div className="flex items-center space-x-1.5 mb-1 opacity-90">
               <span className="text-sm font-semibold tracking-wide">Available Balance</span>
+              <button 
+                onClick={() => setIsBalanceInfoOpen(true)}
+                className="p-1 -m-1 hover:bg-white/10 rounded-full transition-colors"
+                aria-label="Balance Information"
+              >
+                <Info size={14} className="opacity-80" />
+              </button>
             </div>
             <div className="flex items-center space-x-2.5 mb-2">
               <span className="text-[40px] leading-none font-bold tracking-tight">
@@ -286,7 +298,7 @@ export function Home() {
                   </div>
                   <span className="text-[11px] font-bold text-gray-800">Income</span>
                 </button>
-                <button onClick={() => navigate('/recurring', { state: { openAddMenu: true, returnUrl: '/' } })} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
+                <button onClick={() => setShowAddRecurring(true)} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
                   <div className="w-11 h-11 rounded-full bg-purple-50 flex items-center justify-center text-purple-500 transition-colors">
                     <Repeat size={18} />
                   </div>
@@ -465,6 +477,52 @@ export function Home() {
           }}
         />
       )}
+
+      <AnimatePresence>
+        {isBalanceInfoOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50"
+              onClick={() => setIsBalanceInfoOpen(false)}
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              transition={{ type: "spring", duration: 0.5, bounce: 0.3 }}
+              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-sm bg-white rounded-[24px] shadow-2xl z-50 overflow-hidden border border-black/5"
+            >
+              <div className="p-6 relative">
+                <button
+                  onClick={() => setIsBalanceInfoOpen(false)}
+                  className="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 bg-gray-50 hover:bg-gray-100 rounded-full transition-colors"
+                >
+                  <X size={18} />
+                </button>
+                <div className="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 mb-5">
+                  <Info size={24} />
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 mb-3 tracking-tight">Available Balance</h3>
+                <p className="text-[15px] text-gray-600 leading-relaxed mb-6">
+                  Available Balance shows the actual money currently available in your eligible cash and bank accounts.
+                  <br/><br/>
+                  It only includes Daily and Monthly Transactions.
+                </p>
+                <button
+                  onClick={() => setIsBalanceInfoOpen(false)}
+                  className="w-full py-3.5 bg-gray-900 text-white rounded-[16px] font-semibold tracking-wide hover:bg-gray-800 transition-colors active:scale-[0.98]"
+                >
+                  Got it
+                </button>
+              </div>
+            </motion.div>
+          </>
+        )}
+        {showAddRecurring && <AddRecurringSheet onClose={() => setShowAddRecurring(false)} />}
+      </AnimatePresence>
     </AppLayout>
   );
 }

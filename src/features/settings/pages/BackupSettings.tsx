@@ -51,8 +51,8 @@ export function BackupSettings() {
   const lastSync = getLastSyncTime();
 
   return (
-    <div className="flex flex-col h-full bg-[#F8F9FB] overflow-hidden relative">
-      <div className="bg-[#F8F9FB]">
+    <div className="flex flex-col absolute inset-0 w-full bg-background overflow-hidden">
+      <div className="bg-background">
         <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
           <div className="px-6 pt-28 pb-6 flex items-center">
             <button
@@ -68,16 +68,16 @@ export function BackupSettings() {
         </header>
       </div>
 
-      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-4 space-y-8 bg-[#F8F9FB]">
+      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] space-y-8 bg-background">
         <section className="space-y-6">
           <div className="space-y-6">
             {/* Cloud Sync Status Button */}
             <button
               disabled
-              className="w-full p-5 flex items-center justify-between bg-white rounded-[24px] border border-gray-200 shadow-sm disabled:opacity-100"
+              className="w-full p-5 flex items-center justify-between bg-surface rounded-[24px] border border-border shadow-sm disabled:opacity-100"
             >
               <div className="flex items-center space-x-4">
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center shadow-sm border ${syncStatus === 'syncing' ? 'bg-blue-50 border-blue-200 text-blue-500' : syncStatus === 'success' ? 'bg-success-bg border-success/20 text-success' : syncStatus.startsWith('error') ? 'bg-danger-bg border-danger/20 text-red-500' : 'bg-gray-100 border-gray-200 text-gray-500'}`}>
+                <div className={`w-12 h-12 rounded-full flex items-center justify-center shadow-sm border ${syncStatus === 'syncing' ? 'bg-blue-50 dark:bg-blue-500/15 border-blue-200 text-blue-500' : syncStatus === 'success' ? 'bg-success-bg border-success/20 text-success' : syncStatus.startsWith('error') ? 'bg-danger-bg border-danger/20 text-red-500' : 'bg-border border-border text-text-secondary'}`}>
                   {syncStatus === 'syncing' ? (
                     <RefreshCw size={24} className="animate-spin" />
                   ) : syncStatus === 'success' ? (
@@ -91,10 +91,10 @@ export function BackupSettings() {
                   )}
                 </div>
                 <div className="text-left">
-                  <h3 className="text-[17px] font-bold text-gray-900">
+                  <h3 className="text-[17px] font-bold text-text-primary">
                     Cloud Sync
                   </h3>
-                  <p className="text-[14px] font-medium text-gray-500">
+                  <p className="text-[14px] font-medium text-text-secondary">
                     {syncStatus === 'syncing' && "Syncing..."}
                     {syncStatus === 'success' && "Active & up to date"}
                     {syncStatus === 'error' && "Sync failed"}
@@ -106,10 +106,10 @@ export function BackupSettings() {
             </button>
 
             {/* Sync Details Panel */}
-            <div className="bg-white rounded-[24px] border border-gray-200 p-5 space-y-3">
+            <div className="bg-surface rounded-[24px] border border-border p-5 space-y-3">
               <div className="flex justify-between items-center">
-                <span className="text-[14px] font-medium text-gray-500">Current Status</span>
-                <p className={`text-[14px] font-bold ${syncStatus.startsWith('error') ? 'text-red-500' : syncStatus === 'success' ? 'text-success' : 'text-gray-900'} max-w-[200px] text-right truncate`}>
+                <span className="text-[14px] font-medium text-text-secondary">Current Status</span>
+                <p className={`text-[14px] font-bold ${syncStatus.startsWith('error') ? 'text-red-500' : syncStatus === 'success' ? 'text-success' : 'text-text-primary'} max-w-[200px] text-right truncate`}>
                   {syncStatus === 'syncing' && "Syncing..."}
                   {syncStatus === 'success' && "Success"}
                   {syncStatus.startsWith('error') && `Failed: ${syncStatus.split(':')[1] || 'Unknown error'}`}
@@ -119,8 +119,8 @@ export function BackupSettings() {
               </div>
               
               <div className="flex justify-between items-center">
-                <span className="text-[14px] font-medium text-gray-500">Last Synced</span>
-                <span className="text-[14px] font-bold text-gray-900">
+                <span className="text-[14px] font-medium text-text-secondary">Last Synced</span>
+                <span className="text-[14px] font-bold text-text-primary">
                   {lastSync || "Never"}
                 </span>
               </div>
@@ -130,7 +130,7 @@ export function BackupSettings() {
             <button
               onClick={handleSyncNow}
               disabled={syncStatus === 'syncing' || !user || !navigator.onLine}
-              className="w-full py-3.5 bg-brand-gradient text-black rounded-[16px] font-bold shadow-sm transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center"
+              className="w-full py-3.5 bg-brand-gradient text-text-primary rounded-[16px] font-bold shadow-sm transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center"
             >
               {syncStatus === 'syncing' ? (
                 <>
@@ -146,14 +146,14 @@ export function BackupSettings() {
             </button>
 
             {user && (
-              <div className="flex items-center justify-center space-x-1.5 text-[12px] text-gray-500 mt-3 opacity-80">
+              <div className="flex items-center justify-center space-x-1.5 text-[12px] text-text-secondary mt-3 opacity-80">
                 <Shield size={14} className="text-success" />
                 <span>Your data is end-to-end encrypted and completely private.</span>
               </div>
             )}
 
             {!user && (
-              <p className="text-[13px] text-gray-500 text-center mt-2">
+              <p className="text-[13px] text-text-secondary text-center mt-2">
                 Please sign in from the Profile page to enable cloud sync.
               </p>
             )}

@@ -84,7 +84,7 @@ export function CategoryAnalytics() {
   };
 
   const header = (
-    <header className="px-5 pt-4 pb-4 glass-header sticky top-0 z-20 flex flex-col space-y-4">
+ <header className="px-5 pb-4 pt-safe-top-16 glass-header sticky top-0 z-20 flex flex-col space-y-4">
       <div className="flex items-center space-x-3">
         <button
           onClick={() => navigate(-1)}

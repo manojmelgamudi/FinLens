@@ -15,7 +15,7 @@ export function FilterChip({
   isActive,
   onClick,
   icon,
-  activeClassName = "bg-brand-gradient text-black font-bold shadow-sm",
+  activeClassName = "bg-brand-gradient text-text-primary font-bold shadow-sm",
   className = "",
 }: FilterChipProps) {
   return (
@@ -29,7 +29,7 @@ export function FilterChip({
         ${
           isActive
             ? activeClassName
-            : "bg-white text-gray-600 ring-1 ring-inset ring-gray-200 hover:text-gray-900 hover:bg-gray-50"
+            : "bg-surface text-text-secondary ring-1 ring-inset ring-border hover:text-text-primary hover:bg-background"
         }
         ${className}
       `}

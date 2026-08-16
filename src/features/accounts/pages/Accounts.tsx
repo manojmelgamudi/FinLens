@@ -96,8 +96,8 @@ export function AccountsList() {
     }
   };
   return (
-    <div className="flex flex-col h-full min-h-0 bg-[#F8F9FB] overflow-hidden relative">
-      <div className="bg-[#F8F9FB]">
+    <div className="flex flex-col absolute inset-0 w-full min-h-0 bg-background overflow-hidden">
+      <div className="bg-background">
         <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
           <div className="px-6 pt-28 pb-6 flex items-center justify-between w-full">
             <div className="flex items-center min-w-0 flex-1">
@@ -121,8 +121,8 @@ export function AccountsList() {
         </header>
       </div>
 
-      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-4 space-y-8 bg-[#F8F9FB]">
-        <section className="bg-brand-gradient text-black font-bold border-0 rounded-[24px] p-6 shadow-sm">
+      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] space-y-8 bg-background">
+        <section className="bg-brand-gradient text-text-primary font-bold border-0 rounded-[24px] p-6 shadow-sm">
           {" "}
           <p className="text-primary-foreground/70 font-semibold mb-1 text-[15px]">
             Net Worth
@@ -313,7 +313,7 @@ function AddAccountSheet({
             whileTap={{ scale: 0.98 }}
             type="submit"
             form="add-account-form"
-            className="w-full py-4 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[17px] font-bold shadow-sm"
+            className="w-full py-4 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl text-[17px] font-bold shadow-sm"
           >
             Save Account
           </motion.button>
@@ -594,7 +594,7 @@ function AccountDetailSheet({
             {" "}
             <button
               onClick={() => setIsTransferOpen(true)}
-              className="flex-1 bg-brand-gradient text-black font-bold border-0 py-3.5 rounded-[16px] font-bold flex items-center justify-center shadow-sm"
+              className="flex-1 bg-brand-gradient text-text-primary font-bold border-0 py-3.5 rounded-[16px] font-bold flex items-center justify-center shadow-sm"
             >
               {" "}
               <ArrowRightLeft size={18} className="mr-2" /> Transfer{" "}
@@ -804,7 +804,7 @@ function TransferSheet({
             />{" "}
             <input
               type="text"
-              placeholder="Note (Optional)"
+              placeholder="Transaction Label / Notes (Optional)"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               className="w-full px-5 py-4 bg-background border border-border rounded-2xl text-[15px] focus:outline-none focus:ring-2 focus:ring-primary/20"
@@ -812,7 +812,7 @@ function TransferSheet({
             <motion.button
               whileTap={{ scale: 0.98 }}
               type="submit"
-              className="w-full py-4 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[17px] font-bold shadow-sm mt-4"
+              className="w-full py-4 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl text-[17px] font-bold shadow-sm mt-4"
             >
               {" "}
               Confirm Transfer{" "}

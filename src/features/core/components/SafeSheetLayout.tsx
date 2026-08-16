@@ -84,7 +84,7 @@ export function SafeSheetLayout({
           maxHeight: "calc(100% - 0px - 16px)",
           zIndex: zIndex
         }}
-        className="fixed inset-x-0 bottom-0 mx-auto flex w-full max-w-md flex-col overflow-hidden rounded-t-[32px] border-t border-gray-200 bg-white shadow-[0_-8px_30px_rgba(0,0,0,0.16)] will-change-transform"
+        className="fixed inset-x-0 bottom-0 mx-auto flex w-full max-w-md flex-col overflow-hidden rounded-t-[32px] border-t border-border bg-surface shadow-[0_-8px_30px_rgba(0,0,0,0.16)] will-change-transform"
       >
         {/* Drag Handle */}
         {isDragEnabled && (
@@ -97,14 +97,14 @@ export function SafeSheetLayout({
         {customHeader ? (
            customHeader
         ) : (title || subtitle) ? (
-          <div className="flex-none flex items-center justify-between px-4 pt-5 pb-4 border-b border-gray-200/50 bg-white z-10 sticky top-0">
+          <div className="flex-none flex items-center justify-between px-4 pt-5 pb-4 border-b border-border/50 bg-surface z-10 sticky top-0">
             <div>
-              {title && <h2 className="text-[22px] font-bold text-gray-900">{title}</h2>}
-              {subtitle && <p className="text-[14px] text-gray-500">{subtitle}</p>}
+              {title && <h2 className="text-[22px] font-bold text-text-primary">{title}</h2>}
+              {subtitle && <p className="text-[14px] text-text-secondary">{subtitle}</p>}
             </div>
             <button
               onClick={onClose}
-              className="p-2 bg-gray-100 rounded-full text-gray-500 touch-target shrink-0 ml-4"
+              className="p-2 bg-border rounded-full text-text-secondary touch-target shrink-0 ml-4"
               type="button"
               aria-label="Close dialog"
             >
@@ -114,13 +114,13 @@ export function SafeSheetLayout({
         ) : null}
 
         {/* Scrollable Content */}
-        <div className={`flex-1 overflow-y-auto overflow-x-hidden px-4 pt-5 space-y-5 ${footer ? "pb-4" : "pb-[calc(1rem+0px)]"}`}>
+        <div className={`flex-1 overflow-y-auto overflow-x-hidden px-4 pt-5 space-y-5 ${footer ? "pb-4" : "pb-[calc(1rem+env(safe-area-inset-bottom,0px))]"}`}>
           {children}
         </div>
 
         {/* Sticky Footer */}
         {footer && (
-          <div className="flex-none px-4 pt-4 pb-[calc(1rem+0px)] bg-white border-t border-gray-200">
+          <div className="flex-none px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] bg-surface border-t border-border">
             {footer}
           </div>
         )}

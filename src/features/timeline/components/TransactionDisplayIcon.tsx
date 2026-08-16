@@ -76,7 +76,7 @@ export function TransactionDisplayIcon({
 
   return (
     <div 
-      className={`flex items-center justify-center rounded-full bg-gray-100 shrink-0 ${customColor || 'text-gray-700'} ${className}`}
+      className={`flex items-center justify-center rounded-full bg-border shrink-0 ${customColor || 'text-text-secondary'} ${className}`}
       style={{
         width: 44,
         height: 44,

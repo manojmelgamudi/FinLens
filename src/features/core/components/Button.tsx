@@ -34,7 +34,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     switch (variant) {
       case "primary":
         variantStyles =
-          "bg-brand-gradient text-black font-bold border-0 shadow-sm hover:opacity-90";
+          "bg-brand-gradient text-text-primary font-bold border-0 shadow-sm hover:opacity-90";
         break;
       case "secondary":
         variantStyles =

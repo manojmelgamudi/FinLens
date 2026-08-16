@@ -191,7 +191,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
 
     // 6: You're all set
     <div key="page-6" className="flex flex-col items-center justify-center h-full text-center px-6">
-      <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mb-8 shadow-lg">
+      <div className="w-20 h-20 bg-surface rounded-full flex items-center justify-center mb-8 shadow-lg">
         <Check size={40} className="text-brand-primary text-emerald-500" />
       </div>
       <h1 className="text-4xl font-bold text-white tracking-tight mb-4">You're all set.</h1>
@@ -258,7 +258,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
             <div 
               key={idx} 
               className={`h-2 rounded-full transition-all duration-300 ${
-                idx === currentStep ? "w-6 bg-white" : "w-2 bg-white/30"
+                idx === currentStep ? "w-6 bg-surface" : "w-2 bg-white/30"
               }`} 
             />
           ))}
@@ -269,7 +269,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
           <Button 
             fullWidth 
             onClick={nextStep}
-            className="bg-white text-emerald-600 hover:bg-gray-50 active:scale-95 py-4 rounded-[20px] shadow-lg text-[17px] border-0"
+            className="bg-surface text-emerald-600 hover:bg-background active:scale-95 py-4 rounded-[20px] shadow-lg text-[17px] border-0"
           >
             {currentStep === 0 ? "Get Started" : currentStep === 6 ? "Start Using FinLens" : "Continue"}
           </Button>

@@ -82,7 +82,8 @@ export function GroupDetails() {
   }, 0);
 
   const header = (
-    <div className="bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[40px] shadow-sm relative overflow-hidden flex flex-col w-full text-white">
+    <>
+      <div className="bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[40px] shadow-sm relative overflow-hidden flex flex-col w-full text-white">
       <header className="px-5 pt-[max(env(safe-area-inset-top,0px),16px)] pb-4 flex items-center justify-between relative z-50 w-full">
         <div className="flex items-center">
           <button
@@ -164,6 +165,7 @@ export function GroupDetails() {
         </p>
       </div>
     </div>
+    </>
   );
 
   return (

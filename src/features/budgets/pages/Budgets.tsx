@@ -95,8 +95,8 @@ export function BudgetsList() {
     return relevantTx.reduce((acc, tx) => acc + tx.amount, 0);
   };
   return (
-    <div className="flex flex-col h-full min-h-0 bg-[#F8F9FB] overflow-hidden relative">
-      <div className="bg-[#F8F9FB]">
+    <div className="flex flex-col absolute inset-0 w-full min-h-0 bg-background overflow-hidden">
+      <div className="bg-background">
         <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
           <div className="px-6 pt-28 pb-6 flex items-center justify-between">
             <div className="flex items-center">
@@ -120,7 +120,7 @@ export function BudgetsList() {
         </header>
       </div>
 
-      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-4 space-y-6 bg-[#F8F9FB]">
+      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] space-y-6 bg-background">
         {budgets.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 text-center">
             {" "}
@@ -296,7 +296,7 @@ function AddBudgetSheet({
         footer={
           <button
             onClick={handleSave}
-            className="w-full bg-brand-gradient text-black font-bold border-0 py-4 rounded-[20px] font-bold shadow-sm"
+            className="w-full bg-brand-gradient text-text-primary font-bold border-0 py-4 rounded-[20px] font-bold shadow-sm"
           >
             Save Budget
           </button>
@@ -384,7 +384,7 @@ function AddBudgetSheet({
                   {" "}
                   <motion.div
                     layout
-                    className={`w-5 h-5 rounded-full shadow-sm ${alertsEnabled ? "bg-white" : "bg-text-secondary"}`}
+                    className={`w-5 h-5 rounded-full shadow-sm ${alertsEnabled ? "bg-surface" : "bg-text-secondary"}`}
                     animate={{ x: alertsEnabled ? 20 : 0 }}
                     transition={{ type: "spring", stiffness: 500, damping: 30 }}
                   />
@@ -432,7 +432,7 @@ function BudgetDetailSheet({
           <div className="flex-none flex items-center justify-between px-4 pt-5 pb-4 border-b border-border/50 bg-surface z-10 sticky top-0">
             <div className="flex items-center space-x-4">
               <div
-                className={`w-14 h-14 rounded-full flex items-center justify-center shadow-md ${isOver ? "bg-danger text-white" : isWarning ? "bg-warning text-white" : "bg-brand-gradient text-black font-bold border-0"}`}
+                className={`w-14 h-14 rounded-full flex items-center justify-center shadow-md ${isOver ? "bg-danger text-white" : isWarning ? "bg-warning text-white" : "bg-brand-gradient text-text-primary font-bold border-0"}`}
               >
                 <Target size={24} />
               </div>

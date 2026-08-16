@@ -34,7 +34,9 @@ export function GroupSettlementSheet({
   const accounts = useLiveQuery(() => db.accounts.toArray()) || [];
   const categories = useLiveQuery(() => db.categories.toArray()) || [];
   const sortedCategories = React.useMemo(
-    () => [...categories].sort((a, b) => a.name.localeCompare(b.name)),
+    () => [...categories]
+      .filter(c => !c.isArchived && (c.type === 'both' || c.type === 'expense'))
+      .sort((a, b) => a.name.localeCompare(b.name)),
     [categories]
   );
 
@@ -52,6 +54,8 @@ export function GroupSettlementSheet({
   const [payerId, setPayerId] = useState<string>("you");
   const [payeeId, setPayeeId] = useState<string>("");
   const [amount, setAmount] = useState("");
+  const [date, setDate] = useState(DateUtils.todayCalendarDate());
+  const [description, setDescription] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [receiptUrl, setReceiptUrl] = useState("");
   const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
@@ -70,6 +74,8 @@ export function GroupSettlementSheet({
         const amt = transactionToEdit.splitDetails?.totalAmount || transactionToEdit.amount;
         setAmount(amt ? amt.toString() : "");
         setSelectedCategory(transactionToEdit.category || "");
+        setDate(transactionToEdit.date ? DateUtils.getCalendarDate(transactionToEdit.date) : DateUtils.todayCalendarDate());
+        setDescription(transactionToEdit.note || "");
         setReceiptUrl(transactionToEdit.receiptUrl || "");
         setSelectedAccountId(transactionToEdit.accountId || null);
       } else if (initialPayerId && initialPayeeId) {
@@ -136,7 +142,7 @@ export function GroupSettlementSheet({
       amount: numAmount,
       category: selectedCategory || "Person Ledger",
       categoryId: matchedCategoryObj?.id,
-      note: `Settlement: ${payerName} paid ${payeeName}`,
+      note: description,
       receiptUrl: receiptUrl || undefined,
       accountId: accountToUse,
       groupId: group.id,
@@ -155,7 +161,7 @@ export function GroupSettlementSheet({
     } else {
       await TransactionEngine.add({
         ...txData,
-        date: DateUtils.todayCalendarDate(),
+        date: date,
       });
     }
 
@@ -167,7 +173,7 @@ export function GroupSettlementSheet({
 
   if (!isOpen) return null;
 
-  const isInvalid = !payerId || !payeeId || payerId === payeeId || !amount || parseFloat(amount) <= 0;
+  const isInvalid = !payerId || !payeeId || payerId === payeeId || !amount || parseFloat(amount) <= 0 || !selectedCategory || !date || !description;
 
   return createPortal(
     <div className="fixed inset-0 z-[150] flex items-end sm:items-center justify-center">
@@ -297,7 +303,7 @@ export function GroupSettlementSheet({
                   onClick={() => setSelectedAccountId("none")}
                   className={`px-4 py-2 rounded-xl text-[14px] transition-colors shrink-0 ${
                     selectedAccountId === "none" || !selectedAccountId
-                      ? "bg-brand-gradient text-black font-bold shadow-sm"
+                      ? "bg-brand-gradient text-text-primary font-bold shadow-sm"
                       : "bg-surface text-text-primary font-medium hover:bg-surface/80"
                   }`}
                 >
@@ -309,7 +315,7 @@ export function GroupSettlementSheet({
                     onClick={() => setSelectedAccountId(acc.id)}
                     className={`px-4 py-2 rounded-xl text-[14px] transition-colors shrink-0 ${
                       selectedAccountId === acc.id
-                        ? "bg-brand-gradient text-black font-bold shadow-sm"
+                        ? "bg-brand-gradient text-text-primary font-bold shadow-sm"
                         : "bg-surface text-text-primary font-medium hover:bg-surface/80"
                     }`}
                   >
@@ -322,7 +328,7 @@ export function GroupSettlementSheet({
 
           <div>
             <label className="block text-[13px] font-semibold text-text-secondary uppercase tracking-wider mb-2">
-              Category (Optional)
+              Category <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <Folder
@@ -330,17 +336,44 @@ export function GroupSettlementSheet({
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none z-10"
               />
               <select
+                required
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
                 className="w-full pl-10 pr-8 py-3 bg-surface border-none rounded-xl text-[15px] focus:outline-none text-text-primary appearance-none cursor-pointer"
               >
-                <option value="">Select Category (Optional)</option>
+                <option value="" disabled>Select Category</option>
                 {sortedCategories.map((c) => (
                   <option key={c.id} value={c.name}>
                     {c.name}
                   </option>
                 ))}
               </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[13px] font-semibold text-text-secondary uppercase tracking-wider mb-2">
+                Date <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full bg-surface border-none rounded-xl px-4 py-3 text-[15px] text-text-primary focus:outline-none focus:ring-1 focus:ring-primary transition-all"
+              />
+            </div>
+            <div>
+              <label className="block text-[13px] font-semibold text-text-secondary uppercase tracking-wider mb-2">
+                Transaction Label / Notes <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Description"
+                className="w-full bg-surface border-none rounded-xl px-4 py-3 text-[15px] text-text-primary focus:outline-none focus:ring-1 focus:ring-primary transition-all"
+              />
             </div>
           </div>
 
@@ -374,7 +407,7 @@ export function GroupSettlementSheet({
           </div>
         </div>
 
-        <div className="p-5 border-t border-border/40 bg-surface/30 pb-[calc(1.25rem+0px)]">
+        <div className="p-5 border-t border-border/40 bg-surface/30 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
           <Button onClick={handleSave} disabled={isInvalid} className="w-full h-14 text-[17px]">
             {transactionToEdit ? "Update Settlement" : "Save Settlement"}
           </Button>

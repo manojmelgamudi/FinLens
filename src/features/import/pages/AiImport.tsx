@@ -267,8 +267,8 @@ export function AiImport() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#F8F9FB] overflow-hidden relative">
-      <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 pb-16 pt-[calc(env(safe-area-inset-top,0px)+16px)]">
+    <div className="flex flex-col absolute inset-0 w-full bg-background overflow-hidden">
+      <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 pb-16 pt-safe-top-16">
         <div className="px-5 flex items-center">
           <button
             onClick={() => navigate(-1)}
@@ -286,7 +286,7 @@ export function AiImport() {
           </div>
         </div>
       </header>
-      <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar bg-background z-40 relative rounded-t-[40px] -mt-12 pt-6 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] px-4 pb-4 flex flex-col">
+      <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar bg-background z-40 relative rounded-t-[40px] -mt-12 pt-6 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] px-4 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] flex flex-col">
         <input
           type="file"
           ref={fileInputRef}
@@ -344,7 +344,7 @@ export function AiImport() {
                 <button
                   onClick={handleProcessNL}
                   disabled={!prompt.trim() || isProcessing}
-                  className="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-brand-gradient text-black font-bold border-0 flex items-center justify-center disabled:opacity-50 transition-colors shadow-sm"
+                  className="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-brand-gradient text-text-primary font-bold border-0 flex items-center justify-center disabled:opacity-50 transition-colors shadow-sm"
                 >
                   <Check size={16} />
                 </button>
@@ -459,7 +459,7 @@ export function AiImport() {
                 <button
                   onClick={handleApproveSelected}
                   disabled={selectedIds.size === 0}
-                  className="text-[13px] font-extrabold text-black bg-brand-gradient hover:opacity-95 disabled:opacity-40 px-3.5 py-1.5 rounded-xl shadow-sm flex items-center space-x-1.5 transition-all active:scale-95"
+                  className="text-[13px] font-extrabold text-text-primary bg-brand-gradient hover:opacity-95 disabled:opacity-40 px-3.5 py-1.5 rounded-xl shadow-sm flex items-center space-x-1.5 transition-all active:scale-95"
                 >
                   <Check size={15} className="stroke-[3]" />
                   <span>Import ({selectedIds.size})</span>
@@ -634,7 +634,7 @@ export function AiImport() {
                       className={`card-action-btn flex-1 py-2 px-3 text-[12px] font-extrabold rounded-xl flex items-center justify-center space-x-1.5 shadow-xs transition-all active:scale-95 ${
                         tx.isDuplicate
                           ? "bg-orange-500/20 dark:bg-orange-500/30 text-orange-900 dark:text-orange-100 border border-orange-500/40"
-                          : "bg-brand-gradient text-black"
+                          : "bg-brand-gradient text-text-primary"
                       }`}
                     >
                       <Check size={14} className="stroke-[3]" />
@@ -659,7 +659,7 @@ export function AiImport() {
               <button
                 type="submit"
                 form="edit-tx-form"
-                className="w-full py-4 mt-2 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[16px] shadow-sm flex items-center justify-center"
+                className="w-full py-4 mt-2 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl text-[16px] shadow-sm flex items-center justify-center"
               >
                 <Save size={20} className="mr-2" /> Save Changes
               </button>

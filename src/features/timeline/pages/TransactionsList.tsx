@@ -201,9 +201,9 @@ export function TransactionsList() {
     }
   };
   return (
-    <div className="flex flex-col h-full bg-[#F8F9FB] overflow-hidden relative">
+    <div className="flex flex-col absolute inset-0 w-full bg-background overflow-hidden">
       {" "}
-      <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 pb-16 pt-[calc(env(safe-area-inset-top,0px)+16px)]">
+      <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 pb-16 pt-safe-top-16">
         <div className="px-6 pb-2 flex items-center justify-between">
           <h1 className="text-[28px] font-bold text-white tracking-wide">
             Timeline
@@ -214,14 +214,14 @@ export function TransactionsList() {
           <div className="relative">
             <Search
               size={20}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary"
             />
             <input
               type="text"
               placeholder="Search activities..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 bg-white border-none rounded-2xl text-[15px] focus:outline-none focus:ring-2 focus:ring-white/50 transition-all text-gray-900 placeholder:text-gray-400 shadow-sm"
+              className="w-full pl-10 pr-4 py-3 bg-surface border-none rounded-2xl text-[15px] focus:outline-none focus:ring-2 focus:ring-white/50 transition-all text-text-primary placeholder:text-text-secondary shadow-sm"
             />
           </div>
         <div 
@@ -281,19 +281,19 @@ export function TransactionsList() {
           </div>
         </div>
       </header>
-      <main className="flex-1 min-h-0 overflow-y-auto no-scrollbar bg-white z-40 relative rounded-t-[40px] -mt-12 pt-4 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] !pb-4">
+      <main className="flex-1 min-h-0 overflow-y-auto no-scrollbar bg-surface z-40 relative rounded-t-[40px] -mt-12 pt-4 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] !pb-6">
         {" "}
         {filteredTransactions.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center bg-gray-50 rounded-[32px] mx-4 mt-4 border border-gray-100">
+          <div className="flex flex-col items-center justify-center py-16 text-center bg-background rounded-[32px] mx-4 mt-4 border border-border">
             {" "}
-            <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 text-gray-400 border border-gray-100 shadow-sm">
+            <div className="w-16 h-16 bg-surface rounded-full flex items-center justify-center mb-4 text-text-secondary border border-border shadow-sm">
               {" "}
               <Wallet size={28} strokeWidth={1.5} />{" "}
             </div>{" "}
-            <h3 className="text-[17px] font-bold text-gray-900 mb-1">
+            <h3 className="text-[17px] font-bold text-text-primary mb-1">
               No activities found
             </h3>{" "}
-            <p className="text-[14px] text-gray-500 max-w-[200px] leading-relaxed">
+            <p className="text-[14px] text-text-secondary max-w-[200px] leading-relaxed">
               {" "}
               {searchTerm || filterType !== "All"
                 ? "Try adjusting your filters."
@@ -302,7 +302,7 @@ export function TransactionsList() {
           </div>
         ) : (
           <div>
-              <div className="bg-white overflow-hidden">
+              <div className="bg-surface overflow-hidden">
                 <AnimatePresence initial={false}>
                   {Object.entries(grouped).map(([date, groupTxs]) => (
                     <motion.div 
@@ -314,7 +314,7 @@ export function TransactionsList() {
                       transition={{ type: "spring", stiffness: 450, damping: 35, mass: 0.8 }}
                       className="mb-2 last:mb-0"
                     >
-                      <div className="px-4 py-2 bg-gray-50/50 border-b border-gray-100 text-[14px] font-bold text-gray-900 sticky top-[0px] z-20 backdrop-blur-md">
+                      <div className="px-4 py-2 bg-background/50 border-b border-border text-[14px] font-bold text-text-primary sticky top-[0px] z-20 backdrop-blur-md">
                         {date}
                       </div>
                       <motion.div layout="position" className="flex flex-col">

@@ -30,6 +30,19 @@ export function MarketInvestmentForm({
   editingInvestment,
 }: MarketInvestmentFormProps) {
   const [name, setName] = useState(editingInvestment?.name || "");
+  const [investmentDate, setInvestmentDate] = useState(() => DateUtils.todayCalendarDate());
+  const [note, setNote] = useState("");
+
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const { useLiveQuery } = require("dexie-react-hooks");
+  const categories: any[] = useLiveQuery(() => db.categories.toArray()) || [];
+  const sortedCategories = React.useMemo(
+    () => [...categories]
+      .filter(c => !c.isArchived && (c.type === 'both' || c.type === 'expense'))
+      .sort((a, b) => a.name.localeCompare(b.name)),
+    [categories]
+  );
+
   const [symbol, setSymbol] = useState(editingInvestment?.symbol || "");
   const [type, setType] = useState<InvestmentType>(editingInvestment?.type || "stock");
   const [investedAmount, setInvestedAmount] = useState(
@@ -120,10 +133,12 @@ export function MarketInvestmentForm({
         await TransactionEngine.add({
           amount: txAmount,
           type: "investment_buy",
-          category: "Investment Buy",
+          category: selectedCategory,
+        categoryId: categories.find((c: any) => c.name === selectedCategory)?.id,
           investmentId: editingInvestment.id,
           units: numUnits,
-          date: DateUtils.todayCalendarDate(),
+          date: investmentDate,
+          note: note,
           note: `Initial investment in ${name}`,
         });
       }
@@ -139,10 +154,12 @@ export function MarketInvestmentForm({
         await TransactionEngine.add({
           amount: txAmount,
           type: "investment_buy",
-          category: "Investment Buy",
+          category: selectedCategory,
+        categoryId: categories.find((c: any) => c.name === selectedCategory)?.id,
           investmentId: newId,
           units: numUnits,
-          date: DateUtils.todayCalendarDate(),
+          date: investmentDate,
+          note: note,
           note: `Initial investment in ${name}`,
         });
       }
@@ -170,8 +187,8 @@ export function MarketInvestmentForm({
       footer={
         <button
           onClick={handleSave}
-          disabled={!name}
-          className="w-full py-4 bg-brand-gradient text-black font-bold border-0 text-[17px] rounded-2xl shadow-sm hover:opacity-90 active:scale-95 transition-all disabled:opacity-50"
+          disabled={!name || !investmentDate || !note}
+          className="w-full py-4 bg-brand-gradient text-text-primary font-bold border-0 text-[17px] rounded-2xl shadow-sm hover:opacity-90 active:scale-95 transition-all disabled:opacity-50"
         >
           {editingInvestment ? "Update Asset" : "Save Asset"}
         </button>
@@ -317,7 +334,7 @@ export function MarketInvestmentForm({
                 {/* Notes */}
         <div>
           <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">
-            Notes / Remarks (Optional)
+            Transaction Label / Notes (Optional)
           </label>
           <textarea
             value={notes}
@@ -327,6 +344,44 @@ export function MarketInvestmentForm({
             className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[15px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-none"
           />
         </div>
+      
+        {!editingInvestment && (
+          <div className="mb-4">
+            <label className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1">
+              Category <span className="text-red-500">*</span>
+            </label>
+            <select
+              required
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px]"
+            >
+              <option value="" disabled>Select Category</option>
+              {sortedCategories.map((c: any) => (
+                <option key={c.id} value={c.name}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+        )}
+      
+        {!editingInvestment && (
+          <div className="mb-4">
+            <label className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1">
+              Category <span className="text-red-500">*</span>
+            </label>
+            <select
+              required
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px]"
+            >
+              <option value="" disabled>Select Category</option>
+              {sortedCategories.map((c: any) => (
+                <option key={c.id} value={c.name}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
     </SafeSheetLayout>
   );

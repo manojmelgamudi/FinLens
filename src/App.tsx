@@ -275,9 +275,8 @@ export default function App() {
   }, []);
   return (
     <MotionConfig reducedMotion="user" transition={{ type: "spring", stiffness: 360, damping: 32, mass: 0.7 }}>
-    <ThemeProvider defaultTheme="system">
+    <ThemeProvider defaultTheme="light">
       <ToastProvider>
-      <Toaster position="top-center" containerStyle={{ top: 'calc(env(safe-area-inset-top, 0px) + 20px)', zIndex: 999999 }} />
       <AuthProvider>
         <NotificationSettingsProvider>
         <NotificationProvider>
@@ -285,24 +284,27 @@ export default function App() {
         <BrowserRouter>
           <NavigationProvider>
           <SheetProvider>
-            <div className="app-viewport bg-background sm:bg-zinc-900 items-center selection:bg-primary/20">
-              <GlobalErrorBoundary>
-                <NotificationPopupHandler />
-                <PaymentNotificationDeepLinkHandler />
-                {showOnboarding === false && <AnimatedRoutes />}
-                <AnimatePresence>
-                  {showOnboarding === true && (
-                    <Onboarding onComplete={() => {
-                      localStorage.setItem("finlens_onboarding_completed", "true");
-                      setShowOnboarding(false);
-                    }} />
-                  )}
-                </AnimatePresence>
-              </GlobalErrorBoundary>
-              <NotificationCenter />
-              <PWAInstallPrompt />
-              <LockScreen />
-              <AnimatePresence>{showSplash && <SplashScreen />}</AnimatePresence>
+            <div className="fixed inset-0 w-full h-full sm:bg-zinc-900 sm:flex sm:items-center sm:justify-center">
+              <div className="app-viewport transform w-full h-full bg-background sm:max-w-md sm:border-x sm:border-border sm:shadow-2xl relative selection:bg-primary/20">
+                <Toaster position="top-center" containerStyle={{ top: 'calc(env(safe-area-inset-top, 0px) + 20px)', zIndex: 999999 }} />
+                <GlobalErrorBoundary>
+                  <NotificationPopupHandler />
+                  <PaymentNotificationDeepLinkHandler />
+                  {showOnboarding === false && <AnimatedRoutes />}
+                  <AnimatePresence>
+                    {showOnboarding === true && (
+                      <Onboarding onComplete={() => {
+                        localStorage.setItem("finlens_onboarding_completed", "true");
+                        setShowOnboarding(false);
+                      }} />
+                    )}
+                  </AnimatePresence>
+                </GlobalErrorBoundary>
+                <NotificationCenter />
+                <PWAInstallPrompt />
+                <LockScreen />
+                <AnimatePresence>{showSplash && <SplashScreen />}</AnimatePresence>
+              </div>
             </div>
           </SheetProvider>
         </NavigationProvider>

@@ -194,7 +194,7 @@ export function GlobalSearch() {
   };
 
   const header = (
-    <header className="relative w-full bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 rounded-b-[40px] z-20 overflow-hidden shadow-sm pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-6 px-5 flex flex-col space-y-4">
+    <header className="relative w-full bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 rounded-b-[40px] z-20 overflow-hidden shadow-sm pt-safe-top-16 pb-6 px-5 flex flex-col space-y-4">
       <div className="relative z-10 flex items-center space-x-3 text-white">
         <button
           onClick={() => navigate(-1)}
@@ -234,7 +234,7 @@ export function GlobalSearch() {
         );
       })()}
     </header>
-  );
+    );
 
   const renderIdle = () => (
     <div className="pt-8 space-y-8">

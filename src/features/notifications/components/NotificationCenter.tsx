@@ -31,7 +31,7 @@ export function NotificationCenter() {
         >
           <div className="w-full h-full sm:max-h-[85vh] max-w-2xl mx-auto flex flex-col bg-surface/50 sm:rounded-[32px] sm:shadow-2xl sm:border sm:border-border overflow-hidden">
             {/* Header */}
-            <div className="relative w-full bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 z-20 overflow-visible shadow-sm pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-16 px-6 flex items-center justify-between shrink-0 sm:rounded-t-[32px]">
+            <div className="relative w-full bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 z-20 overflow-visible shadow-sm pt-safe-top-16 pb-16 px-6 flex items-center justify-between shrink-0 sm:rounded-t-[32px]">
               <div className="relative z-10 flex items-center gap-3 text-white">
                 <h1 className="text-2xl font-bold tracking-tight">Upcoming Payments</h1>
                 {unreadCount > 0 && (
@@ -54,7 +54,7 @@ export function NotificationCenter() {
             </div>
 
             {/* Body */}
-            <div className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-6 pb-[calc(1rem+0px)] relative z-40 bg-white rounded-t-[40px] -mt-12 pt-6 shadow-[0_-8px_30px_rgba(0,0,0,0.08)]">
+            <div className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-6 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] relative z-40 bg-surface rounded-t-[40px] -mt-12 pt-6 shadow-[0_-8px_30px_rgba(0,0,0,0.08)]">
               <NotificationCalendarView />
             </div>
           </div>

@@ -104,9 +104,10 @@ export function FeedbackSuggestionsForm({ onClose }: FeedbackSuggestionsFormProp
   return (
     <AppLayout
       hideBottomNav
-      className="bg-[#F8F9FB] pb-4 px-5 py-6"
+      disableScrollRestore
+      className="bg-background pb-4 px-5 py-6"
       header={
-        <div className="bg-[#F8F9FB]">
+        <div className="bg-background">
           <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
             <div className="px-6 pt-28 pb-6 flex items-center">
               <button
@@ -124,20 +125,20 @@ export function FeedbackSuggestionsForm({ onClose }: FeedbackSuggestionsFormProp
         </div>
       }
     >
-      <div className="space-y-8 bg-[#F8F9FB]">
+      <div className="space-y-8 bg-background">
         {/* Header Intro */}
         <div>
-          <h2 className="text-[24px] font-bold text-gray-900 mb-2">
+          <h2 className="text-[24px] font-bold text-text-primary mb-2">
             Help improve FinLens
           </h2>
-          <p className="text-[15px] text-gray-500">
+          <p className="text-[15px] text-text-secondary">
             Share an idea, suggestion, or something you'd like us to improve.
           </p>
         </div>
 
         {/* Feedback Type */}
         <section>
-          <label className="block text-[13px] font-bold text-gray-500 uppercase tracking-widest mb-3">
+          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-widest mb-3">
             Feedback Type *
           </label>
           <div className="flex flex-wrap gap-2">
@@ -154,14 +155,14 @@ export function FeedbackSuggestionsForm({ onClose }: FeedbackSuggestionsFormProp
 
         {/* Area */}
         <section>
-          <label className="block text-[13px] font-bold text-gray-500 uppercase tracking-widest mb-3">
+          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-widest mb-3">
             Area
           </label>
           <div className="relative">
             <select
               value={area}
               onChange={(e) => setArea(e.target.value)}
-              className="w-full h-[52px] bg-white border border-gray-200 rounded-2xl px-4 text-[15px] text-gray-900 focus:outline-none focus:border-primary appearance-none"
+              className="w-full h-[52px] bg-surface border border-border rounded-2xl px-4 text-[15px] text-text-primary focus:outline-none focus:border-primary appearance-none"
             >
               {AREAS.map((a) => (
                 <option key={a} value={a}>
@@ -169,7 +170,7 @@ export function FeedbackSuggestionsForm({ onClose }: FeedbackSuggestionsFormProp
                 </option>
               ))}
             </select>
-            <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
+            <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-text-secondary">
               <ChevronLeft size={20} className="-rotate-90" />
             </div>
           </div>
@@ -177,18 +178,18 @@ export function FeedbackSuggestionsForm({ onClose }: FeedbackSuggestionsFormProp
 
         {/* Message */}
         <section>
-          <label className="block text-[13px] font-bold text-gray-500 uppercase tracking-widest mb-3">
+          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-widest mb-3">
             Your Feedback *
           </label>
           <textarea
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Tell us what you think..."
-            className="w-full h-32 bg-white border border-gray-200 rounded-2xl p-4 text-[15px] text-gray-900 placeholder:text-gray-500 focus:outline-none focus:border-primary resize-none"
+            className="w-full h-32 bg-surface border border-border rounded-2xl p-4 text-[15px] text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-primary resize-none"
             maxLength={3000}
           />
           <div className="text-right mt-1">
-            <span className="text-[12px] text-gray-500">
+            <span className="text-[12px] text-text-secondary">
               {message.length}/3000
             </span>
           </div>
@@ -196,7 +197,7 @@ export function FeedbackSuggestionsForm({ onClose }: FeedbackSuggestionsFormProp
 
         {/* Rating */}
         <section>
-          <label className="block text-[13px] font-bold text-gray-500 uppercase tracking-widest mb-3">
+          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-widest mb-3">
             Your Experience
           </label>
           <div className="flex items-center space-x-2">
@@ -221,10 +222,10 @@ export function FeedbackSuggestionsForm({ onClose }: FeedbackSuggestionsFormProp
         </section>
 
         {/* Contact Permission */}
-        <section className="bg-white rounded-[24px] border border-gray-200 shadow-sm overflow-hidden p-5 space-y-4">
+        <section className="bg-surface rounded-[24px] border border-border shadow-sm overflow-hidden p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div className="pr-4">
-              <h3 className="text-[16px] font-bold text-gray-900">
+              <h3 className="text-[16px] font-bold text-text-primary">
                 Can we contact you about this feedback?
               </h3>
             </div>
@@ -232,7 +233,7 @@ export function FeedbackSuggestionsForm({ onClose }: FeedbackSuggestionsFormProp
               type="button"
               onClick={() => setAllowContact(!allowContact)}
               className={`w-12 h-7 shrink-0 rounded-full transition-colors relative flex items-center px-1 ${
-                allowContact ? "bg-brand-gradient border-transparent" : "bg-gray-100 border border-gray-200"
+                allowContact ? "bg-brand-gradient border-transparent" : "bg-border border border-border"
               }`}
             >
               <motion.div
@@ -254,7 +255,7 @@ export function FeedbackSuggestionsForm({ onClose }: FeedbackSuggestionsFormProp
               exit={{ opacity: 0, height: 0 }}
               className="pt-2"
             >
-              <label className="block text-[13px] font-bold text-gray-500 uppercase tracking-widest mb-2">
+              <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-widest mb-2">
                 Email
               </label>
               <input
@@ -262,7 +263,7 @@ export function FeedbackSuggestionsForm({ onClose }: FeedbackSuggestionsFormProp
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="your@email.com"
-                className="w-full h-[52px] bg-gray-100 border border-gray-200 rounded-xl px-4 text-[15px] text-gray-900 focus:outline-none focus:border-primary"
+                className="w-full h-[52px] bg-border border border-border rounded-xl px-4 text-[15px] text-text-primary focus:outline-none focus:border-primary"
               />
             </motion.div>
           )}
@@ -273,11 +274,11 @@ export function FeedbackSuggestionsForm({ onClose }: FeedbackSuggestionsFormProp
           <button
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="w-full h-[56px] bg-brand-gradient text-black font-bold rounded-[20px] shadow-sm flex items-center justify-center active:scale-[0.98] transition-transform disabled:opacity-70 disabled:active:scale-100"
+            className="w-full h-[56px] bg-brand-gradient text-text-primary font-bold rounded-[20px] shadow-sm flex items-center justify-center active:scale-[0.98] transition-transform disabled:opacity-70 disabled:active:scale-100"
           >
             {isSubmitting ? "Submitting..." : "Submit Feedback"}
           </button>
-          <p className="text-center text-[12px] text-gray-500 mt-4 px-4">
+          <p className="text-center text-[12px] text-text-secondary mt-4 px-4">
             Please don't include passwords, account numbers, or other sensitive financial information.
           </p>
         </section>
@@ -297,18 +298,18 @@ export function FeedbackSuggestionsForm({ onClose }: FeedbackSuggestionsFormProp
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-sm bg-white rounded-[28px] p-6 shadow-2xl z-[120] border border-gray-200 flex flex-col items-center text-center"
+              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-sm bg-surface rounded-[28px] p-6 shadow-2xl z-[120] border border-border flex flex-col items-center text-center"
             >
               <div className="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center text-success mb-4">
                 <CheckCircle size={32} />
               </div>
-              <h3 className="text-[20px] font-bold text-gray-900 mb-2">Feedback Submitted</h3>
-              <p className="text-[15px] text-gray-500 mb-8 leading-relaxed">
+              <h3 className="text-[20px] font-bold text-text-primary mb-2">Feedback Submitted</h3>
+              <p className="text-[15px] text-text-secondary mb-8 leading-relaxed">
                 Thank you for helping us improve FinLens! Your ideas make a difference.
               </p>
               <button
                 onClick={onClose}
-                className="w-full py-3.5 bg-brand-gradient text-black rounded-[16px] font-bold shadow-sm active:scale-95 transition-transform"
+                className="w-full py-3.5 bg-brand-gradient text-text-primary rounded-[16px] font-bold shadow-sm active:scale-95 transition-transform"
               >
                 Done
               </button>
