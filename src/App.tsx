@@ -117,6 +117,12 @@ function AnimatedRoutes() {
   const { direction } = useNavigationState();
   const showBottomNav = ["/", "/transactions", "/people", "/analytics", "/settings"].includes(location.pathname);
   
+  // Clean up any lingering pointer-events or scroll locks from unmounted Radix/Vaul sheets
+  useEffect(() => {
+    document.body.style.pointerEvents = '';
+    document.body.removeAttribute('data-scroll-locked');
+  }, [location.pathname]);
+
   return (
     <div className="relative flex-1 w-full h-full flex flex-col">
       {/* Routes must keep a stable identity. Keying this tree by location.key

@@ -267,31 +267,31 @@ export function Home() {
             <div className="bg-surface rounded-[28px] py-4 shadow-sm border border-black/[0.03]">
               <div className="flex items-center justify-between px-2">
                 <button onClick={() => navigate('/add?type=expense')} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
-                  <div className="w-11 h-11 rounded-full bg-red-50 flex items-center justify-center text-red-500 transition-colors">
+                  <div className="w-11 h-11 rounded-full bg-red-50 dark:bg-red-500/15 flex items-center justify-center text-red-500 dark:text-red-400 transition-colors">
                     <ArrowUp size={20} />
                   </div>
                   <span className="text-[11px] font-bold text-text-primary">Expense</span>
                 </button>
                 <button onClick={() => navigate('/add?type=income')} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
-                  <div className="w-11 h-11 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-500 transition-colors">
+                  <div className="w-11 h-11 rounded-full bg-emerald-50 dark:bg-emerald-500/15 flex items-center justify-center text-emerald-500 dark:text-emerald-400 transition-colors">
                     <ArrowDown size={20} />
                   </div>
                   <span className="text-[11px] font-bold text-text-primary">Income</span>
                 </button>
                 <button onClick={() => setShowAddRecurring(true)} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
-                  <div className="w-11 h-11 rounded-full bg-purple-50 flex items-center justify-center text-purple-500 transition-colors">
+                  <div className="w-11 h-11 rounded-full bg-purple-50 dark:bg-purple-500/15 flex items-center justify-center text-purple-500 dark:text-purple-400 transition-colors">
                     <Repeat size={18} />
                   </div>
                   <span className="text-[11px] font-bold text-text-primary">Recurring</span>
                 </button>
                 <button onClick={() => openPeopleAddMenu()} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
-                  <div className="w-11 h-11 rounded-full bg-blue-50 flex items-center justify-center text-blue-500 transition-colors">
+                  <div className="w-11 h-11 rounded-full bg-blue-50 dark:bg-blue-500/15 flex items-center justify-center text-blue-500 dark:text-blue-400 transition-colors">
                     <UserRound size={18} />
                   </div>
                   <span className="text-[11px] font-bold text-text-primary">People</span>
                 </button>
                 <button onClick={() => navigate('/import')} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
-                  <div className="w-11 h-11 rounded-full bg-orange-50 flex items-center justify-center text-orange-500 transition-colors">
+                  <div className="w-11 h-11 rounded-full bg-orange-50 dark:bg-orange-500/15 flex items-center justify-center text-orange-500 dark:text-orange-400 transition-colors">
                     <FileScan size={18} />
                   </div>
                   <span className="text-[11px] font-bold text-text-primary">Import</span>

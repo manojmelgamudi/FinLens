@@ -306,17 +306,6 @@ export function Onboarding({ onComplete }: OnboardingProps) {
               x: { type: "spring", stiffness: 300, damping: 30 },
               opacity: { duration: 0.2 }
             }}
-            drag="x"
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={1}
-            onDragEnd={(e, { offset, velocity }) => {
-              const swipe = swipePower(offset.x, velocity.x);
-              if (swipe < -swipeConfidenceThreshold) {
-                nextStep();
-              } else if (swipe > swipeConfidenceThreshold) {
-                prevStep();
-              }
-            }}
             className="absolute inset-0 w-full h-full"
           >
             {pages[currentStep]}
@@ -347,15 +336,6 @@ export function Onboarding({ onComplete }: OnboardingProps) {
           >
             {currentStep === 0 ? "Get Started" : currentStep === pages.length - 1 ? "Start Using FinLens" : "Continue"}
           </Button>
-          
-          {currentStep === pages.length - 2 && (
-            <button 
-              onClick={skipOnboarding}
-              className="w-full mt-4 py-3 text-black/80 font-bold text-[16px] bg-white/20 hover:bg-white/30 backdrop-blur-md rounded-2xl transition-colors"
-            >
-              Skip
-            </button>
-          )}
         </div>
       </div>
     </div>

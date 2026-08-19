@@ -1,7 +1,7 @@
 {
   "name": "finlens",
   "private": true,
-  "version": "1.0.27",
+  "version": "1.0.31",
   "type": "module",
   "scripts": {
     "generate-icons": "node scripts/generate-icons.js",

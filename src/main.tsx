@@ -4,7 +4,7 @@ import App from "@/src/App.tsx";
 import "@/src/index.css";
 import { initViewportManager } from "@/src/features/core/utils/viewportManager";
 
-console.log('FinLens Version: 1.0.27');
+console.log('FinLens Version: 1.0.31');
 
 initViewportManager();
 
