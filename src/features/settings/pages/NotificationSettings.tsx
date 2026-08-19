@@ -54,7 +54,7 @@ export function NotificationSettings() {
           <div className="px-6 pt-28 pb-6 flex items-center">
             <Link
               to="/settings"
-              className="p-2 -ml-2 mr-2 text-white hover:bg-white/20 rounded-full transition-colors"
+              className="p-2 -ml-2 mr-2 text-white hover:bg-surface/20 rounded-full transition-colors"
             >
               <ChevronLeft size={24} />
             </Link>
@@ -372,7 +372,7 @@ function LockScreenPushSection() {
             <motion.div
               layout
               className={`w-5 h-5 rounded-full shadow-sm ${
-                settings.pushNotifications ? "bg-surface" : "bg-gray-400"
+                settings.pushNotifications ? "bg-surface" : "bg-border"
               }`}
               animate={{ x: settings.pushNotifications ? 20 : 0 }}
               transition={{ type: "spring", stiffness: 500, damping: 30 }}
@@ -487,7 +487,7 @@ function ToggleRow({
         <motion.div
           layout
           className={`w-5 h-5 rounded-full shadow-sm ${
-            checked ? "bg-surface" : "bg-gray-400"
+            checked ? "bg-surface" : "bg-border"
           }`}
           animate={{ x: checked ? 20 : 0 }}
           transition={{ type: "spring", stiffness: 500, damping: 30 }}

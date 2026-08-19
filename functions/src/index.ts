@@ -7,7 +7,7 @@ const db = admin.firestore();
 
 export const checkUpcomingPaymentsAndNotify = functions.pubsub
   .schedule("every 1 hours")
-  .onRun(async (context) => {
+  .onRun(async (context: any) => {
     console.log("Running scheduled notification check...");
 
     const usersSnapshot = await db.collection("users").get();
@@ -21,7 +21,7 @@ export const checkUpcomingPaymentsAndNotify = functions.pubsub
         continue;
       }
       
-      const tokens = tokensSnapshot.docs.map(doc => doc.id);
+      const tokens = tokensSnapshot.docs.map((doc: any) => doc.id);
       
       await evaluateUserNotifications(uid, tokens);
     }
@@ -118,11 +118,11 @@ async function getUpcomingItems(uid: string, today: Date, now: Date) {
   ]);
   
   const recurringItems = new Map();
-  reqSnap.forEach(doc => recurringItems.set(doc.id, doc.data()));
+  reqSnap.forEach((doc: any) => recurringItems.set(doc.id, doc.data()));
   
   // Occurrences
   const seenOccs = new Set<string>();
-  occSnap.forEach(doc => {
+  occSnap.forEach((doc: any) => {
     const o = doc.data();
     if (o.status === "paid" || o.status === "skipped") return;
     if (seenOccs.has(o.identity)) return;
@@ -153,7 +153,7 @@ async function getUpcomingItems(uid: string, today: Date, now: Date) {
   
   // Transactions (Pending / Loans / EMIs)
   // Simplified version of useDynamicNotifications logic for the backend
-  txSnap.forEach(doc => {
+  txSnap.forEach((doc: any) => {
     const t = doc.data();
     let computedDueDate: Date | null = null;
     let computedAmount = t.amount;

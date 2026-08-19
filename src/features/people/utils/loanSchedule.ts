@@ -33,7 +33,7 @@ export function generatePersonLoanSchedule(
     tDue = transaction.amount;
     items.push({
       monthIndex: 0,
-      date: rp?.dueDate ? new Date(rp.dueDate.includes("T") ? rp.dueDate : `${rp.dueDate}T00:00:00`) : new Date(transaction.date.includes("T") ? transaction.date : `${transaction.date}T00:00:00`),
+      date: rp?.dueDate ? new Date(rp.dueDate.includes("T") ? rp.dueDate : `${rp.dueDate}T00:00:00`) : new Date((transaction.date || "").includes("T") ? transaction.date : `${transaction.date || ""}T00:00:00`),
       targetAmount: tDue,
       paidAmount: totalPaid,
       remainingAmount: Math.max(0, tDue - totalPaid),
@@ -48,7 +48,7 @@ export function generatePersonLoanSchedule(
     tDue = p;
     let remainingPrincipal = p;
     const baseDateStr = rp.emiStartDate || transaction.date;
-    let date = new Date(baseDateStr.includes("T") ? baseDateStr : `${baseDateStr}T00:00:00`);
+    let date = new Date((baseDateStr || "").includes("T") ? baseDateStr : `${baseDateStr || ""}T00:00:00`);
     for (let i = 1; i <= t; i++) {
       const currentDate = new Date(date);
       date.setMonth(date.getMonth() + 1);
@@ -87,7 +87,7 @@ export function generatePersonLoanSchedule(
     const calcType = rp.calculationType || "reducing";
 
     const baseDateStr = rp.emiStartDate || transaction.date;
-    let date = new Date(baseDateStr.includes("T") ? baseDateStr : `${baseDateStr}T00:00:00`);
+    let date = new Date((baseDateStr || "").includes("T") ? baseDateStr : `${baseDateStr || ""}T00:00:00`);
     let balance = p;
 
     if (calcType === "reducing") {

@@ -259,7 +259,7 @@ export function Investments() {
             <div className="flex items-center min-w-0 flex-1">
               <button
                 onClick={() => navigate(-1)}
-                className="p-2 -ml-2 mr-2 text-white hover:bg-white/20 rounded-full transition-colors shrink-0"
+                className="p-2 -ml-2 mr-2 text-white hover:bg-surface/20 rounded-full transition-colors shrink-0"
               >
                 <ChevronLeft size={24} />
               </button>
@@ -269,7 +269,7 @@ export function Investments() {
             </div>
             <button
               onClick={() => setIsAddingInvestment(true)}
-              className="w-10 h-10 rounded-full bg-white/20 text-white flex items-center justify-center hover:bg-white/30 transition-colors"
+              className="w-10 h-10 rounded-full bg-surface/20 text-white flex items-center justify-center hover:bg-surface/30 transition-colors"
             >
               <Plus size={20} />
             </button>
@@ -324,7 +324,7 @@ export function Investments() {
             </p>{" "}
             <button
               onClick={() => setIsAddingInvestment(true)}
-              className="px-6 py-2.5 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl shadow-sm hover:opacity-90 active:scale-95 transition-all"
+              className="px-6 py-2.5 bg-brand-gradient text-black font-bold border-0 rounded-2xl shadow-sm hover:opacity-90 active:scale-95 transition-all"
             >
               {" "}
               Add Asset{" "}
@@ -604,7 +604,7 @@ export function Investments() {
                           />{" "}
                           <button
                             onClick={handleUpdatePrice}
-                            className="px-4 bg-brand-gradient text-text-primary font-bold border-0 rounded-xl font-bold"
+                            className="px-4 bg-brand-gradient text-black font-bold border-0 rounded-xl font-bold"
                           >
                             Save
                           </button>{" "}
@@ -698,7 +698,7 @@ export function Investments() {
                             <button
                               onClick={handleAddTx}
                               disabled={!txAmount || !selectedTxCategory}
-                              className="flex-1 py-3 bg-brand-gradient text-text-primary font-bold border-0 font-bold rounded-xl disabled:opacity-50 transition-colors"
+                              className="flex-1 py-3 bg-brand-gradient text-black font-bold border-0 font-bold rounded-xl disabled:opacity-50 transition-colors"
                             >
                               {" "}
                               {txType === "investment_buy"
@@ -716,7 +716,7 @@ export function Investments() {
                             setTxType("investment_buy");
                             setIsAddingTx(true);
                           }}
-                          className="flex-1 py-4 bg-brand-gradient text-text-primary font-bold border-0 font-bold text-[17px] rounded-[20px] shadow-sm hover:opacity-90 transition-all active:scale-95"
+                          className="flex-1 py-4 bg-brand-gradient text-black font-bold border-0 font-bold text-[17px] rounded-[20px] shadow-sm hover:opacity-90 transition-all active:scale-95"
                         >
                           {" "}
                           Buy{" "}

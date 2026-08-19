@@ -7,7 +7,7 @@ import { v4 as uuidv4 } from "uuid";
 import { db } from "@/src/features/core/db/db";
 import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
 import { DateUtils } from "@/src/features/core/utils/dateUtils";
-
+import { useLiveQuery } from "dexie-react-hooks";
 interface GoldFormProps {
   onClose: () => void;
   onBack: () => void;
@@ -20,7 +20,7 @@ export function GoldForm({ onClose, onBack, editingInvestment }: GoldFormProps) 
   const [note, setNote] = useState("");
 
   const [selectedCategory, setSelectedCategory] = useState("");
-  const { useLiveQuery } = require("dexie-react-hooks");
+
   const categories: any[] = useLiveQuery(() => db.categories.toArray()) || [];
   const sortedCategories = React.useMemo(
     () => [...categories]
@@ -95,8 +95,7 @@ export function GoldForm({ onClose, onBack, editingInvestment }: GoldFormProps) 
         categoryId: categories.find((c: any) => c.name === selectedCategory)?.id,
         investmentId: newId,
         date: investmentDate,
-          note: note,
-        note: `Initial investment in ${name}`,
+        note: note || `Initial investment in ${name}`,
       });
     }
     onClose();
@@ -119,7 +118,7 @@ export function GoldForm({ onClose, onBack, editingInvestment }: GoldFormProps) 
         <button
           onClick={handleSave}
           disabled={!name || !investedAmount || (!editingInvestment && !selectedCategory) || !investmentDate || !note}
-          className="w-full py-4 bg-brand-gradient text-text-primary font-bold border-0 text-[17px] rounded-2xl shadow-sm hover:opacity-90 active:scale-95 transition-all disabled:opacity-50"
+          className="w-full py-4 bg-brand-gradient text-black font-bold border-0 text-[17px] rounded-2xl shadow-sm hover:opacity-90 active:scale-95 transition-all disabled:opacity-50"
         >
           Save Asset
         </button>

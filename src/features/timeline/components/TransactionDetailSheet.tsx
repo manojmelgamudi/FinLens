@@ -108,18 +108,21 @@ export function TransactionDetailSheet({
             </div>
             <div className="flex items-center space-x-2">
               <button
+                aria-label="Edit"
                 onClick={handleEdit}
                 className="p-2.5 bg-background rounded-full text-text-secondary active:scale-95 transition-transform"
               >
                 <Edit2 size={18} />
               </button>
               <button
+                aria-label="Delete"
                 onClick={handleDelete}
                 className="p-2.5 bg-background rounded-full text-red-500 active:scale-95 transition-transform"
               >
                 <Trash2 size={18} />
               </button>
               <button
+                aria-label="Close"
                 onClick={onClose}
                 className="p-2.5 bg-background rounded-full text-text-secondary active:scale-95 transition-transform ml-2"
               >

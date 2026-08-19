@@ -1,3 +1,5 @@
+import { getApiUrl } from "@/src/features/core/utils/api";
+
 export interface AskFinLensResponse {
   summary: string;
   points: { label: string; explanation: string }[];
@@ -31,7 +33,7 @@ export async function askFinLensApi(prompt: string, financialContext: any): Prom
   const timeoutId = setTimeout(() => controller.abort(), AI_CONFIG.timeout);
 
   try {
-    const response = await fetch("/api/ai/ask", {
+    const response = await fetch(getApiUrl("/api/ai/ask"), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -94,7 +96,7 @@ export async function askFinLensApi(prompt: string, financialContext: any): Prom
 
 export async function checkAiStatus(): Promise<{ configured: boolean; status: string; message: string }> {
   try {
-    const res = await fetch("/api/ai/status");
+    const res = await fetch(getApiUrl("/api/ai/status"));
     if (!res.ok) {
       return { configured: false, status: "error", message: "Server unreachable" };
     }

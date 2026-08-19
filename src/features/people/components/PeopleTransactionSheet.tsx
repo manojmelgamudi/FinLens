@@ -89,11 +89,11 @@ export function PeopleTransactionSheet({
       .filter(c => {
         if (c.isArchived) return false;
         if (c.type === 'both') return true;
-        const isIncome = txType === "borrow" || (txType === "repayment" && repaymentType === "received");
+        const isIncome = txType === "borrow" || (txType === "repayment" && activeLoans.find(l => l.id === selectedLoanId)?.type === "loan_given");
         return c.type === (isIncome ? 'income' : 'expense');
       })
-      .sort((a, b) => a.name.localeCompare(b.name)),
-    [categories, txType, repaymentType]
+      .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""))),
+    [categories, txType, activeLoans, selectedLoanId]
   );
   const [dueDate, setDueDate] = useState("");
   /* Installments */ const [splitMethod, setSplitMethod] = useState<
@@ -177,13 +177,13 @@ export function PeopleTransactionSheet({
   }, [isOpen, initialPersonId, editingTx, allPeople]);
   const populatePersonDetails = (p: Person) => {
     if (p.phone) {
-      const match = p.phone.match(/^(\+\d{1,4})\s*(\d+)$/);
+      const match = String(p.phone).match(/^(\+\d{1,4})\s*(\d+)$/);
       if (match) {
         setPersonCountryCode(match[1]);
         setPersonPhone(match[2]);
       } else {
         setPersonCountryCode("+91");
-        setPersonPhone(p.phone.replace(/[^0-9]/g, ''));
+        setPersonPhone(String(p.phone).replace(/[^0-9]/g, ''));
       }
     } else {
       setPersonCountryCode("+91");
@@ -227,7 +227,7 @@ export function PeopleTransactionSheet({
   const filteredPeople = useMemo(() => {
     if (!searchTerm) return [];
     return allPeople.filter((p) =>
-      p.name.toLowerCase().includes(searchTerm.toLowerCase()),
+      (p.name || "").toLowerCase().includes((searchTerm || "").toLowerCase()),
     );
   }, [searchTerm, allPeople]);
   const handleSave = async (e: React.FormEvent) => {
@@ -328,8 +328,8 @@ export function PeopleTransactionSheet({
                 whileTap={{ scale: 0.98 }}
                 type="submit"
                 form="people-transaction-form"
-                disabled={!amount || Number(amount) <= 0 || !selectedCategory || !date || !description}
-                className="w-full py-4 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl text-[17px] shadow-lg shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={!amount || Number(amount) <= 0 || !selectedCategory || !date || !note}
+                className="w-full py-4 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[17px] shadow-lg shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {editingTx ? "Save Changes" : amount ? "Add Transaction" : "Save Person"}
               </motion.button>
@@ -601,21 +601,21 @@ export function PeopleTransactionSheet({
                     <button
                       type="button"
                       onClick={() => setRepaymentType("one-time")}
-                      className={`py-2.5 rounded-lg text-[11px] sm:text-[13px] font-bold border transition-all px-1 ${repaymentType === "one-time" ? "bg-primary border-primary text-primary-foreground" : "bg-background border-border text-text-secondary"}`}
+                      className={`py-2.5 rounded-xl text-[11px] sm:text-[13px] font-bold border transition-all px-1 ${repaymentType === "one-time" ? "bg-primary border-primary text-primary-foreground" : "bg-background border-border text-text-secondary"}`}
                     >
                       One-Time
                     </button>{" "}
                     <button
                       type="button"
                       onClick={() => setRepaymentType("installments")}
-                      className={`py-2.5 rounded-lg text-[11px] sm:text-[13px] font-bold border transition-all px-1 ${repaymentType === "installments" ? "bg-primary border-primary text-primary-foreground" : "bg-background border-border text-text-secondary"}`}
+                      className={`py-2.5 rounded-xl text-[11px] sm:text-[13px] font-bold border transition-all px-1 ${repaymentType === "installments" ? "bg-primary border-primary text-primary-foreground" : "bg-background border-border text-text-secondary"}`}
                     >
                       Installment
                     </button>{" "}
                     <button
                       type="button"
                       onClick={() => setRepaymentType("standard-emi")}
-                      className={`py-2.5 rounded-lg text-[11px] sm:text-[13px] font-bold border transition-all px-1 ${repaymentType === "standard-emi" ? "bg-primary border-primary text-primary-foreground" : "bg-background border-border text-text-secondary"}`}
+                      className={`py-2.5 rounded-xl text-[11px] sm:text-[13px] font-bold border transition-all px-1 ${repaymentType === "standard-emi" ? "bg-primary border-primary text-primary-foreground" : "bg-background border-border text-text-secondary"}`}
                     >
                       Standard EMI
                     </button>{" "}

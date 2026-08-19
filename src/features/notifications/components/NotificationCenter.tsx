@@ -31,11 +31,12 @@ export function NotificationCenter() {
         >
           <div className="w-full h-full sm:max-h-[85vh] max-w-2xl mx-auto flex flex-col bg-surface/50 sm:rounded-[32px] sm:shadow-2xl sm:border sm:border-border overflow-hidden">
             {/* Header */}
-            <div className="relative w-full bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 z-20 overflow-visible shadow-sm pt-safe-top-16 pb-16 px-6 flex items-center justify-between shrink-0 sm:rounded-t-[32px]">
+            <div className="relative w-full z-20 overflow-visible shadow-sm pt-safe-top-16 pb-16 px-6 flex items-center justify-between shrink-0 sm:rounded-t-[32px]">
+              <div className="absolute top-0 left-0 right-0 bottom-0 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 pointer-events-none -z-10" />
               <div className="relative z-10 flex items-center gap-3 text-white">
                 <h1 className="text-2xl font-bold tracking-tight">Upcoming Payments</h1>
                 {unreadCount > 0 && (
-                  <span className="px-3 py-1 bg-white/20 backdrop-blur-md text-white text-sm font-bold rounded-full border border-white/20">
+                  <span className="px-3 py-1 bg-surface/20 backdrop-blur-md text-white text-sm font-bold rounded-full border border-white/20">
                     {unreadCount}
                   </span>
                 )}
@@ -45,7 +46,7 @@ export function NotificationCenter() {
                   onClick={() => {
                     setIsCenterOpen(false);
                   }}
-                  className="p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+                  className="p-3 rounded-full bg-surface/10 hover:bg-surface/20 transition-colors"
                   aria-label="Close notifications"
                 >
                   <X size={24} />

@@ -344,10 +344,10 @@ export function PersonLoanDetailsSheet({
                     openPaymentModal(item.monthIndex, item.remainingAmount);
                   }
                 }}
-                className={`flex items-center px-4 py-3 bg-surface active:bg-black/5 dark:active:bg-white/5 transition-colors cursor-pointer ${idx !== schedule.length - 1 ? 'border-b border-border/50' : ''}`}
+                className={`flex items-center px-4 py-3 bg-surface active:bg-black/5 dark:active:bg-surface/5 transition-colors cursor-pointer ${idx !== schedule.length - 1 ? 'border-b border-border/50' : ''}`}
               >
                 {" "}
-                <div className="shrink-0 mr-3 w-11 h-11 rounded-2xl bg-black/5 dark:bg-white/10 flex flex-col items-center justify-center text-text-primary">
+                <div className="shrink-0 mr-3 w-11 h-11 rounded-2xl bg-black/5 dark:bg-surface/10 flex flex-col items-center justify-center text-text-primary">
                   {" "}
                   <span className="text-[10px] font-bold uppercase tracking-widest leading-none">
                     {item.date.toLocaleDateString("en-US", {
@@ -432,10 +432,10 @@ export function PersonLoanDetailsSheet({
                       <div
                         key={p.id}
                         onClick={() => openPaymentModal(null, p.amount, p)}
-                        className={`flex items-center px-4 py-3 bg-surface active:bg-black/5 dark:active:bg-white/5 transition-colors cursor-pointer ${idx !== lumpsumPayments.length - 1 ? 'border-b border-border/50' : ''}`}
+                        className={`flex items-center px-4 py-3 bg-surface active:bg-black/5 dark:active:bg-surface/5 transition-colors cursor-pointer ${idx !== lumpsumPayments.length - 1 ? 'border-b border-border/50' : ''}`}
                       >
                         {" "}
-                        <div className="shrink-0 mr-3 w-11 h-11 rounded-2xl bg-black/5 dark:bg-white/10 flex flex-col items-center justify-center text-text-primary">
+                        <div className="shrink-0 mr-3 w-11 h-11 rounded-2xl bg-black/5 dark:bg-surface/10 flex flex-col items-center justify-center text-text-primary">
                           {" "}
                           <span className="text-[10px] font-bold uppercase tracking-widest leading-none">
                             {DateUtils.formatDateOnly(p.date, { month: "short" })}
@@ -499,7 +499,7 @@ export function PersonLoanDetailsSheet({
                   type="submit"
                   form="payment-modal-form"
                   disabled={!paymentAmount || !paymentDate || !paymentNote}
-                  className="flex-[2] py-3 bg-brand-gradient text-text-primary font-bold border-0 rounded-xl shadow-lg shadow-primary/20 disabled:opacity-50"
+                  className="flex-[2] py-3 bg-brand-gradient text-black font-bold border-0 rounded-xl shadow-lg shadow-primary/20 disabled:opacity-50"
                 >
                   {editingPayment ? "Save" : "Confirm"}
                 </button>

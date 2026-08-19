@@ -15,7 +15,7 @@ export function FilterChip({
   isActive,
   onClick,
   icon,
-  activeClassName = "bg-brand-gradient text-text-primary font-bold shadow-sm",
+  activeClassName = "bg-brand-gradient text-black font-bold shadow-sm",
   className = "",
 }: FilterChipProps) {
   return (

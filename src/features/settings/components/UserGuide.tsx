@@ -106,7 +106,7 @@ export function UserGuide({ onClose }: { onClose: () => void }) {
                 if (selectedSection) setSelectedSection(null);
                 else onClose();
               }}
-              className="p-2 -ml-2 mr-2 text-white hover:bg-white/20 rounded-full transition-colors"
+              className="p-2 -ml-2 mr-2 text-white hover:bg-surface/20 rounded-full transition-colors"
             >
               <ChevronLeft size={24} />
             </button>

@@ -110,7 +110,7 @@ export function People() {
         return { ...p, balance, lastActivity, hasOverdue };
       })
       .sort((a, b) => {
-        return a.name.localeCompare(b.name);
+        return String(a.name || "").localeCompare(String(b.name || ""));
       });
   }, [people, transactions]);
 
@@ -121,9 +121,9 @@ export function People() {
     .filter((p) => p.balance < 0)
     .reduce((acc, p) => acc + Math.abs(p.balance), 0);
   const filteredPeople = peopleWithStats.filter((p) => {
-    const matchesSearch = p.name
+    const matchesSearch = (p.name || "")
       .toLowerCase()
-      .includes(searchTerm.toLowerCase());
+      .includes((searchTerm || "").toLowerCase());
     if (!matchesSearch) return false;
     if (filterType === "Owe You") return p.balance > 0;
     if (filterType === "You Owe") return p.balance < 0;
@@ -148,7 +148,7 @@ export function People() {
                 openCreateGroupSheet();
               }
             }}
-            className="p-2 bg-white/20 text-white rounded-full hover:bg-white/30 transition-colors"
+            className="p-2 bg-surface/20 text-white rounded-full hover:bg-surface/30 transition-colors"
           >
             {" "}
             {viewMode === "people" ? (
@@ -162,7 +162,7 @@ export function People() {
         <div className="space-y-4 z-10">
           {/* Toggle between People and Groups */}
           <div className="px-6">
-            <div className="flex bg-white/20 rounded-[20px] p-[4px] backdrop-blur-md">
+            <div className="flex bg-surface/20 rounded-[20px] p-[4px] backdrop-blur-md">
               <button 
                 onClick={() => setViewMode("people")} 
                 className={`flex-1 py-1.5 text-[15px] font-semibold rounded-[16px] transition-colors ${viewMode === "people" ? "bg-surface text-text-primary shadow-sm" : "text-white/90 hover:text-white"}`}

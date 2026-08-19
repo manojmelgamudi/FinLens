@@ -1,4 +1,5 @@
 import { v4 as uuidv4 } from "uuid";
+import { getApiUrl } from "@/src/features/core/utils/api";
 import { EventBus } from "@/src/features/core/services/EventBus";
 import { SafeSheetLayout } from "@/src/features/core/components/SafeSheetLayout";
 import React, { useState, useRef } from "react";
@@ -54,6 +55,57 @@ const fileToBase64 = (file: File): Promise<string> => {
   });
 };
 
+const processFileForAI = async (file: File): Promise<{ base64: string, mimeType: string }> => {
+  if (file.type.startsWith('image/')) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const objectUrl = URL.createObjectURL(file);
+      
+      img.onload = () => {
+        URL.revokeObjectURL(objectUrl);
+        
+        const MAX_DIMENSION = 1600;
+        let width = img.width;
+        let height = img.height;
+        
+        if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
+          if (width > height) {
+            height = Math.round((height * MAX_DIMENSION) / width);
+            width = MAX_DIMENSION;
+          } else {
+            width = Math.round((width * MAX_DIMENSION) / height);
+            height = MAX_DIMENSION;
+          }
+        }
+        
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        
+        if (!ctx) {
+           fileToBase64(file).then(base64 => resolve({ base64, mimeType: file.type })).catch(reject);
+           return;
+        }
+        
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        resolve({ base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
+      };
+      
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        fileToBase64(file).then(base64 => resolve({ base64, mimeType: file.type })).catch(reject);
+      };
+      
+      img.src = objectUrl;
+    });
+  }
+  
+  const base64 = await fileToBase64(file);
+  return { base64, mimeType: file.type };
+};
+
 export function AiImport() {
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -77,15 +129,16 @@ export function AiImport() {
       if (typeof content === 'string') {
         payload.prompt = content;
       } else {
-        payload.fileBase64 = await fileToBase64(content);
-        payload.mimeType = content.type;
+        const processedFile = await processFileForAI(content);
+        payload.fileBase64 = processedFile.base64;
+        payload.mimeType = processedFile.mimeType;
         payload.fileName = content.name;
       }
       
       const learningContext = await db.learningCorrections.orderBy('updatedAt').reverse().limit(50).toArray();
       payload.learningContext = learningContext;
 
-      const response = await fetch('/api/ai/import', {
+      const response = await fetch(getApiUrl('/api/ai/import'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -268,16 +321,17 @@ export function AiImport() {
 
   return (
     <div className="flex flex-col absolute inset-0 w-full bg-background overflow-hidden">
-      <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 pb-16 pt-safe-top-16">
+      <header className="sticky top-0 z-30 flex flex-col pb-16 pt-safe-top-16">
+        <div className="absolute top-0 left-0 right-0 bottom-0 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 -z-10 pointer-events-none" />
         <div className="px-5 flex items-center">
           <button
             onClick={() => navigate(-1)}
-            className="p-2 -ml-2 mr-2 text-white/90 rounded-full active:bg-white/10 transition-colors"
+            className="p-2 -ml-2 mr-2 text-white/90 rounded-full active:bg-surface/10 transition-colors"
           >
             <ChevronLeft size={24} />
           </button>
           <div className="flex items-center">
-            <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white mr-3 backdrop-blur-sm border border-white/20 shadow-sm">
+            <div className="w-8 h-8 rounded-full bg-surface/20 flex items-center justify-center text-white mr-3 backdrop-blur-sm border border-white/20 shadow-sm">
               <Sparkles size={16} />
             </div>
             <h1 className="text-[24px] font-bold text-white tracking-tight drop-shadow-sm">
@@ -306,7 +360,7 @@ export function AiImport() {
               }`}
             >
               <div className="flex items-center space-x-3">
-                <div className="w-8 h-8 rounded-full bg-white/20 text-white flex items-center justify-center shrink-0 backdrop-blur-xs">
+                <div className="w-8 h-8 rounded-full bg-surface/20 text-white flex items-center justify-center shrink-0 backdrop-blur-xs">
                   <Check size={18} className="stroke-[3]" />
                 </div>
                 <div>
@@ -316,7 +370,7 @@ export function AiImport() {
               </div>
               <button
                 onClick={() => setLastActionNotice(null)}
-                className="p-1.5 hover:bg-white/15 text-white/80 hover:text-white rounded-lg transition-colors"
+                className="p-1.5 hover:bg-surface/15 text-white/80 hover:text-white rounded-lg transition-colors"
               >
                 <X size={16} />
               </button>
@@ -344,7 +398,7 @@ export function AiImport() {
                 <button
                   onClick={handleProcessNL}
                   disabled={!prompt.trim() || isProcessing}
-                  className="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-brand-gradient text-text-primary font-bold border-0 flex items-center justify-center disabled:opacity-50 transition-colors shadow-sm"
+                  className="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-brand-gradient text-black font-bold border-0 flex items-center justify-center disabled:opacity-50 transition-colors shadow-sm"
                 >
                   <Check size={16} />
                 </button>
@@ -459,7 +513,7 @@ export function AiImport() {
                 <button
                   onClick={handleApproveSelected}
                   disabled={selectedIds.size === 0}
-                  className="text-[13px] font-extrabold text-text-primary bg-brand-gradient hover:opacity-95 disabled:opacity-40 px-3.5 py-1.5 rounded-xl shadow-sm flex items-center space-x-1.5 transition-all active:scale-95"
+                  className="text-[13px] font-extrabold text-black bg-brand-gradient hover:opacity-95 disabled:opacity-40 px-3.5 py-1.5 rounded-xl shadow-sm flex items-center space-x-1.5 transition-all active:scale-95"
                 >
                   <Check size={15} className="stroke-[3]" />
                   <span>Import ({selectedIds.size})</span>
@@ -634,7 +688,7 @@ export function AiImport() {
                       className={`card-action-btn flex-1 py-2 px-3 text-[12px] font-extrabold rounded-xl flex items-center justify-center space-x-1.5 shadow-xs transition-all active:scale-95 ${
                         tx.isDuplicate
                           ? "bg-orange-500/20 dark:bg-orange-500/30 text-orange-900 dark:text-orange-100 border border-orange-500/40"
-                          : "bg-brand-gradient text-text-primary"
+                          : "bg-brand-gradient text-black"
                       }`}
                     >
                       <Check size={14} className="stroke-[3]" />
@@ -659,7 +713,7 @@ export function AiImport() {
               <button
                 type="submit"
                 form="edit-tx-form"
-                className="w-full py-4 mt-2 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl text-[16px] shadow-sm flex items-center justify-center"
+                className="w-full py-4 mt-2 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[16px] shadow-sm flex items-center justify-center"
               >
                 <Save size={20} className="mr-2" /> Save Changes
               </button>
@@ -852,7 +906,7 @@ export function AiImport() {
       </AnimatePresence>
 
       {isProcessing && (
-        <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex flex-col items-center justify-center">
+        <div className="fixed inset-0 z-50 bg-background/80 flex flex-col items-center justify-center">
           <motion.div
             animate={{ rotate: 360 }}
             transition={{ repeat: Infinity, duration: 2, ease: "linear" }}

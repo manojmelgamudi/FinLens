@@ -278,7 +278,7 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
         <button
           onClick={handleArchiveToggle}
           disabled={isLoading}
-          className="w-full flex items-center space-x-3 p-4 bg-surface hover:bg-black/5 dark:hover:bg-white/5 border border-border rounded-2xl text-text-primary font-semibold transition-colors"
+          className="w-full flex items-center space-x-3 p-4 bg-surface hover:bg-black/5 dark:hover:bg-surface/5 border border-border rounded-2xl text-text-primary font-semibold transition-colors"
         >
           {isArchived ? (
             <ArchiveRestore size={20} className="text-text-secondary" />
@@ -290,7 +290,7 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
 
         <button
           onClick={() => setViewState("remind")}
-          className="w-full flex items-center space-x-3 p-4 bg-surface hover:bg-black/5 dark:hover:bg-white/5 border border-border rounded-2xl text-text-primary font-semibold transition-colors"
+          className="w-full flex items-center space-x-3 p-4 bg-surface hover:bg-black/5 dark:hover:bg-surface/5 border border-border rounded-2xl text-text-primary font-semibold transition-colors"
         >
           <Clock size={20} className="text-text-secondary" />
           <span>Remind me later</span>
@@ -302,7 +302,7 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
               onClose();
               onViewDetails(item!.id!);
             }}
-            className="w-full flex items-center space-x-3 p-4 bg-surface hover:bg-black/5 dark:hover:bg-white/5 border border-border rounded-2xl text-text-primary font-semibold transition-colors"
+            className="w-full flex items-center space-x-3 p-4 bg-surface hover:bg-black/5 dark:hover:bg-surface/5 border border-border rounded-2xl text-text-primary font-semibold transition-colors"
           >
             <FileText size={20} className="text-text-secondary" />
             <span>View recurring details</span>
@@ -315,7 +315,7 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
               onClose();
               onEditTransaction(transactionId);
             }}
-            className="w-full flex items-center space-x-3 p-4 bg-surface hover:bg-black/5 dark:hover:bg-white/5 border border-border rounded-2xl text-text-primary font-semibold transition-colors"
+            className="w-full flex items-center space-x-3 p-4 bg-surface hover:bg-black/5 dark:hover:bg-surface/5 border border-border rounded-2xl text-text-primary font-semibold transition-colors"
           >
             <Edit3 size={20} className="text-text-secondary" />
             <span>Edit payment details</span>
@@ -437,7 +437,7 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
           key={opt.label}
           onClick={() => handleRemindLater(opt.days)}
           disabled={isLoading}
-          className="w-full p-4 bg-surface border border-border rounded-xl text-[16px] font-bold text-text-primary hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+          className="w-full p-4 bg-surface border border-border rounded-xl text-[16px] font-bold text-text-primary hover:bg-black/5 dark:hover:bg-surface/5 transition-colors"
         >
           {opt.label}
         </button>

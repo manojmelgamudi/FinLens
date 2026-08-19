@@ -49,7 +49,7 @@ export function Analytics() {
         <div className="flex items-center space-x-2">
           <button
             onClick={() => navigate(-1)}
-            className="p-2 -ml-2 rounded-full hover:bg-white/10 transition-colors"
+            className="p-2 -ml-2 rounded-full hover:bg-surface/10 transition-colors"
           >
             <ChevronLeft size={26} strokeWidth={2.5} />
           </button>
@@ -73,7 +73,7 @@ export function Analytics() {
         <div className="relative flex-1">
           <button 
             onClick={() => setShowPeriodMenu(!showPeriodMenu)}
-            className="flex items-center justify-center w-full space-x-2 bg-white/20 hover:bg-white/30 backdrop-blur-md px-4 py-2 rounded-2xl text-[14px] font-bold text-white active:scale-[0.98] transition-all border border-white/20"
+            className="flex items-center justify-center w-full space-x-2 bg-surface/20 hover:bg-surface/30 backdrop-blur-md px-4 py-2 rounded-2xl text-[14px] font-bold text-white active:scale-[0.98] transition-all border border-white/20"
           >
             <CalendarIcon size={16} strokeWidth={2.5} />
             <span className="whitespace-nowrap">{period}</span>
@@ -115,7 +115,7 @@ export function Analytics() {
               className={`px-5 py-2 rounded-2xl text-[14px] font-bold whitespace-nowrap transition-colors flex-shrink-0 ${
                 activeTab === tab
                   ? "bg-surface text-blue-600 shadow-md border-0"
-                  : "bg-white/10 text-white/90 border border-white/20 hover:bg-white/20 backdrop-blur-sm"
+                  : "bg-surface/10 text-white/90 border border-white/20 hover:bg-surface/20 backdrop-blur-sm"
               }`}
             >
               {tab}

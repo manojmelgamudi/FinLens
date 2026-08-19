@@ -73,7 +73,7 @@ export function NotificationRouter({ type }: { type: string }) {
 
   if (loading) {
     return (
-      <div className="flex-1 w-full max-w-md mx-auto h-full bg-background relative flex items-center justify-center">
+      <div className="flex-1 w-full h-full bg-background relative flex items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     );
@@ -81,7 +81,7 @@ export function NotificationRouter({ type }: { type: string }) {
 
   if (!entity || entity.isDeleted) {
     return (
-      <div className="flex-1 w-full max-w-md mx-auto h-full bg-background relative flex flex-col">
+      <div className="flex-1 w-full h-full bg-background relative flex flex-col">
  <header className="px-5 pb-4 pt-safe-top-16 glass-header sticky top-0 z-10 flex items-center">
           <button
             onClick={() => navigate(parentRoute, { replace: true })}
@@ -112,7 +112,7 @@ export function NotificationRouter({ type }: { type: string }) {
             </button>
             <button
               onClick={() => navigate(parentRoute, { replace: true })}
-              className="w-full py-4 bg-surface text-text-primary font-bold rounded-2xl border border-border hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+              className="w-full py-4 bg-surface text-text-primary font-bold rounded-2xl border border-border hover:bg-black/5 dark:hover:bg-surface/5 transition-colors"
             >
               View Related Page
             </button>
@@ -254,7 +254,7 @@ export function NotificationRouter({ type }: { type: string }) {
   };
 
   return (
-    <div className="flex-1 w-full max-w-md mx-auto h-full bg-background relative overflow-y-auto overflow-x-hidden">
+    <div className="flex-1 w-full h-full bg-background relative overflow-y-auto overflow-x-hidden">
  <header className="px-5 pb-4 pt-safe-top-16 glass-header sticky top-0 z-10 flex items-center">
         <button
           onClick={() => navigate(parentRoute, { replace: true })}

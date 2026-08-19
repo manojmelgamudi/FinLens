@@ -112,7 +112,7 @@ export function FeedbackSuggestionsForm({ onClose }: FeedbackSuggestionsFormProp
             <div className="px-6 pt-28 pb-6 flex items-center">
               <button
                 onClick={onClose}
-                className="p-2 -ml-2 mr-2 text-white hover:bg-white/20 rounded-full transition-colors"
+                className="p-2 -ml-2 mr-2 text-white hover:bg-surface/20 rounded-full transition-colors"
                 aria-label="Back"
               >
                 <ChevronLeft size={24} />
@@ -274,7 +274,7 @@ export function FeedbackSuggestionsForm({ onClose }: FeedbackSuggestionsFormProp
           <button
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="w-full h-[56px] bg-brand-gradient text-text-primary font-bold rounded-[20px] shadow-sm flex items-center justify-center active:scale-[0.98] transition-transform disabled:opacity-70 disabled:active:scale-100"
+            className="w-full h-[56px] bg-brand-gradient text-black font-bold rounded-[20px] shadow-sm flex items-center justify-center active:scale-[0.98] transition-transform disabled:opacity-70 disabled:active:scale-100"
           >
             {isSubmitting ? "Submitting..." : "Submit Feedback"}
           </button>
@@ -309,7 +309,7 @@ export function FeedbackSuggestionsForm({ onClose }: FeedbackSuggestionsFormProp
               </p>
               <button
                 onClick={onClose}
-                className="w-full py-3.5 bg-brand-gradient text-text-primary rounded-[16px] font-bold shadow-sm active:scale-95 transition-transform"
+                className="w-full py-3.5 bg-brand-gradient text-black rounded-[16px] font-bold shadow-sm active:scale-95 transition-transform"
               >
                 Done
               </button>

@@ -252,7 +252,7 @@ export function PaymentNotificationDeepLinkHandler() {
 
             <button
               onClick={handleViewInUpcoming}
-              className="w-full py-3 px-4 bg-border hover:bg-gray-200/80 text-text-primary rounded-xl font-bold transition-colors flex items-center justify-center gap-2"
+              className="w-full py-3 px-4 bg-border hover:bg-border/80 text-text-primary rounded-xl font-bold transition-colors flex items-center justify-center gap-2"
             >
               View in Upcoming Payments <ArrowUpRight size={16} />
             </button>

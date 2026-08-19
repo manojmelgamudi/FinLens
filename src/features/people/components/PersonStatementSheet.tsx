@@ -264,7 +264,7 @@ export function PersonStatementSheet({
             <button
               disabled={isGenerating}
               onClick={handleShare}
-              className="flex flex-col items-center justify-center p-3 bg-brand-gradient text-text-primary font-bold border-0 rounded-xl active:scale-95 transition-transform"
+              className="flex flex-col items-center justify-center p-3 bg-brand-gradient text-black font-bold border-0 rounded-xl active:scale-95 transition-transform"
             >
               <Share2 size={20} className="mb-2" />
               <span className="text-[12px] font-semibold">Share PDF</span>

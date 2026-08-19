@@ -135,7 +135,7 @@ export function Categories() {
               <div className="flex items-center min-w-0 flex-1">
                 <button
                   onClick={() => navigate(-1)}
-                  className="p-2 -ml-2 mr-2 text-white hover:bg-white/20 rounded-full transition-colors shrink-0"
+                  className="p-2 -ml-2 mr-2 text-white hover:bg-surface/20 rounded-full transition-colors shrink-0"
                 >
                   <ChevronLeft size={24} />
                 </button>
@@ -148,13 +148,13 @@ export function Categories() {
                   setEditingCategory(null);
                   setIsAddOpen(true);
                 }}
-                className="w-10 h-10 rounded-full bg-white/20 text-white flex items-center justify-center hover:bg-white/30 transition-colors shrink-0"
+                className="w-10 h-10 rounded-full bg-surface/20 text-white flex items-center justify-center hover:bg-surface/30 transition-colors shrink-0"
               >
                 <Plus size={20} />
               </button>
             </div>
             
-            <div className="flex bg-white/20 rounded-[20px] p-[4px] backdrop-blur-md mt-6">
+            <div className="flex bg-surface/20 rounded-[20px] p-[4px] backdrop-blur-md mt-6">
               {TYPES.map((type) => (
                 <button
                   key={type.id}
@@ -299,7 +299,7 @@ function AddCategorySheet({
             whileTap={{ scale: 0.98 }}
             type="submit"
             form="add-category-form"
-            className="w-full py-4 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl text-[17px] font-bold shadow-sm"
+            className="w-full py-4 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[17px] font-bold shadow-sm"
           >
             Save Category
           </motion.button>

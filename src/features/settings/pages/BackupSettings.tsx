@@ -57,7 +57,7 @@ export function BackupSettings() {
           <div className="px-6 pt-28 pb-6 flex items-center">
             <button
               onClick={() => navigate(-1)}
-              className="p-2 -ml-2 mr-2 text-white hover:bg-white/20 rounded-full transition-colors"
+              className="p-2 -ml-2 mr-2 text-white hover:bg-surface/20 rounded-full transition-colors"
             >
               <ChevronLeft size={24} />
             </button>
@@ -130,7 +130,7 @@ export function BackupSettings() {
             <button
               onClick={handleSyncNow}
               disabled={syncStatus === 'syncing' || !user || !navigator.onLine}
-              className="w-full py-3.5 bg-brand-gradient text-text-primary rounded-[16px] font-bold shadow-sm transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center"
+              className="w-full py-3.5 bg-brand-gradient text-black rounded-[16px] font-bold shadow-sm transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center"
             >
               {syncStatus === 'syncing' ? (
                 <>

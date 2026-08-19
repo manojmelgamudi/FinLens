@@ -176,7 +176,7 @@ export function Settings() {
                     <div className="flex items-center">
                       <button
                         onClick={() => setShowHelp(false)}
-                        className="p-2 -ml-2 mr-2 text-white hover:bg-white/20 rounded-full transition-colors"
+                        className="p-2 -ml-2 mr-2 text-white hover:bg-surface/20 rounded-full transition-colors"
                       >
                         <ChevronLeft size={24} />
                       </button>
@@ -266,7 +266,7 @@ export function Settings() {
                     <div className="flex items-center">
                       <button
                         onClick={() => setShowAbout(false)}
-                        className="p-2 -ml-2 mr-2 text-white hover:bg-white/20 rounded-full transition-colors"
+                        className="p-2 -ml-2 mr-2 text-white hover:bg-surface/20 rounded-full transition-colors"
                       >
                         <ChevronLeft size={24} />
                       </button>
@@ -347,7 +347,7 @@ export function Settings() {
                     <div className="flex items-center">
                       <button
                         onClick={() => setShowManageData(false)}
-                        className="p-2 -ml-2 mr-2 text-white hover:bg-white/20 rounded-full transition-colors"
+                        className="p-2 -ml-2 mr-2 text-white hover:bg-surface/20 rounded-full transition-colors"
                       >
                         <ChevronLeft size={24} />
                       </button>
@@ -478,7 +478,7 @@ export function Settings() {
               </p>
               <button
                 onClick={() => setActionDialog(null)}
-                className="w-full py-3 bg-border hover:bg-gray-200 text-text-primary font-bold rounded-xl transition-colors"
+                className="w-full py-3 bg-border hover:bg-border text-text-primary font-bold rounded-xl transition-colors"
               >
                 Okay
               </button>
@@ -553,7 +553,7 @@ export function Settings() {
           
           <div className="relative z-10 pt-16 flex flex-col">
             <div className="flex flex-col items-center mb-8 text-white px-6">
-              <div className="w-24 h-24 rounded-full border-4 border-white/20 mb-4 bg-white/10 flex items-center justify-center overflow-hidden shadow-lg backdrop-blur-sm">
+              <div className="w-24 h-24 rounded-full border-4 border-white/20 mb-4 bg-surface/10 flex items-center justify-center overflow-hidden shadow-lg backdrop-blur-sm">
                 {localAvatar ? (
                   <img src={localAvatar} alt="Profile" className="w-full h-full object-cover" />
                 ) : user?.photoURL ? (
@@ -583,7 +583,7 @@ export function Settings() {
               ) : (
                 <button
                   onClick={signInWithGoogle}
-                  className="mt-1 bg-white/20 hover:bg-white/30 active:scale-95 text-white px-5 py-2.5 rounded-full font-semibold transition-all flex items-center space-x-2.5 backdrop-blur-md shadow-sm border border-white/30"
+                  className="mt-1 bg-surface/20 hover:bg-surface/30 active:scale-95 text-white px-5 py-2.5 rounded-full font-semibold transition-all flex items-center space-x-2.5 backdrop-blur-md shadow-sm border border-white/30"
                 >
                   <div className="bg-surface p-1 rounded-full flex items-center justify-center">
                     <svg className="w-4 h-4" viewBox="0 0 24 24">

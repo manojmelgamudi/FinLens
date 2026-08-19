@@ -68,7 +68,7 @@ export function SafeSheetLayout({
         exit="exit"
         onClick={onClose}
         style={{ zIndex: zIndex - 10 }}
-        className="fixed inset-0 cursor-default bg-black/40 backdrop-blur-sm"
+        className="fixed inset-0 cursor-default bg-black/40"
       />
       <motion.section
         key="safesheet-content"
@@ -84,7 +84,7 @@ export function SafeSheetLayout({
           maxHeight: "calc(100% - 0px - 16px)",
           zIndex: zIndex
         }}
-        className="fixed inset-x-0 bottom-0 mx-auto flex w-full max-w-md flex-col overflow-hidden rounded-t-[32px] border-t border-border bg-surface shadow-[0_-8px_30px_rgba(0,0,0,0.16)] will-change-transform"
+        className="fixed inset-x-0 bottom-0 flex w-full flex-col overflow-hidden rounded-t-[32px] border-t border-border bg-surface shadow-[0_-8px_30px_rgba(0,0,0,0.16)] will-change-transform"
       >
         {/* Drag Handle */}
         {isDragEnabled && (

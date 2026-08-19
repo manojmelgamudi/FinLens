@@ -208,26 +208,6 @@ export function Home() {
     RecurringOccurrenceService.generateOccurrences();
   }, []);
 
-  // Update theme-color to match the blue gradient header on iOS
-  useEffect(() => {
-    const metaThemeColors = document.querySelectorAll('meta[name="theme-color"]');
-    const originalColors: { [media: string]: string | null } = {};
-    
-    metaThemeColors.forEach(meta => {
-      const media = meta.getAttribute('media') || 'default';
-      originalColors[media] = meta.getAttribute('content');
-      meta.setAttribute('content', '#2563eb');
-    });
-
-    return () => {
-      metaThemeColors.forEach(meta => {
-        const media = meta.getAttribute('media') || 'default';
-        if (originalColors[media]) {
-          meta.setAttribute('content', originalColors[media] as string);
-        }
-      });
-    };
-  }, []);
 
   const upcomingItems = useMemo(() => {
     return allUpcomingItems.filter(item => item.daysRemaining <= 7);
@@ -238,10 +218,10 @@ export function Home() {
   const localAvatar = localStorage.getItem("preferredLocalAvatar");
   
   return (
-    <AppLayout className="bg-[#F8F9FB] !px-0" hideBottomNav={false}>
+    <AppLayout className="bg-background !px-0" hideBottomNav={false}>
       {/* Top Header Section with Dynamic Gradient Background */}
-      <div className="relative w-full bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 rounded-b-[40px] z-0 overflow-hidden shadow-sm pt-safe-top-16 pb-8 mb-4">
-         <div className="relative z-10 w-full">
+      <div className="relative w-full z-0 mb-4 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 rounded-b-[40px] shadow-sm">
+         <div className="relative z-10 w-full pt-safe-top-16 pb-8">
           {/* Top Bar */}
           <div className="flex items-start justify-between px-6 mb-8 gap-4">
             <div className="flex flex-col flex-1 min-w-0">
@@ -269,7 +249,7 @@ export function Home() {
               <span className="text-sm font-semibold tracking-wide">Available Balance</span>
               <button 
                 onClick={() => setIsBalanceInfoOpen(true)}
-                className="p-1 -m-1 hover:bg-white/10 rounded-full transition-colors"
+                className="p-1 -m-1 hover:bg-surface/10 rounded-full transition-colors"
                 aria-label="Balance Information"
               >
                 <Info size={14} className="opacity-80" />
@@ -284,37 +264,37 @@ export function Home() {
 
           {/* Floating Action Card */}
           <div className="px-6">
-            <div className="bg-white rounded-[28px] py-4 shadow-sm border border-black/[0.03]">
+            <div className="bg-surface rounded-[28px] py-4 shadow-sm border border-black/[0.03]">
               <div className="flex items-center justify-between px-2">
                 <button onClick={() => navigate('/add?type=expense')} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
                   <div className="w-11 h-11 rounded-full bg-red-50 flex items-center justify-center text-red-500 transition-colors">
                     <ArrowUp size={20} />
                   </div>
-                  <span className="text-[11px] font-bold text-gray-800">Expense</span>
+                  <span className="text-[11px] font-bold text-text-primary">Expense</span>
                 </button>
                 <button onClick={() => navigate('/add?type=income')} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
                   <div className="w-11 h-11 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-500 transition-colors">
                     <ArrowDown size={20} />
                   </div>
-                  <span className="text-[11px] font-bold text-gray-800">Income</span>
+                  <span className="text-[11px] font-bold text-text-primary">Income</span>
                 </button>
                 <button onClick={() => setShowAddRecurring(true)} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
                   <div className="w-11 h-11 rounded-full bg-purple-50 flex items-center justify-center text-purple-500 transition-colors">
                     <Repeat size={18} />
                   </div>
-                  <span className="text-[11px] font-bold text-gray-800">Recurring</span>
+                  <span className="text-[11px] font-bold text-text-primary">Recurring</span>
                 </button>
                 <button onClick={() => openPeopleAddMenu()} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
                   <div className="w-11 h-11 rounded-full bg-blue-50 flex items-center justify-center text-blue-500 transition-colors">
                     <UserRound size={18} />
                   </div>
-                  <span className="text-[11px] font-bold text-gray-800">People</span>
+                  <span className="text-[11px] font-bold text-text-primary">People</span>
                 </button>
                 <button onClick={() => navigate('/import')} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
                   <div className="w-11 h-11 rounded-full bg-orange-50 flex items-center justify-center text-orange-500 transition-colors">
                     <FileScan size={18} />
                   </div>
-                  <span className="text-[11px] font-bold text-gray-800">Import</span>
+                  <span className="text-[11px] font-bold text-text-primary">Import</span>
                 </button>
               </div>
             </div>
@@ -325,14 +305,14 @@ export function Home() {
       {/* Upcoming Section */}
       <div className="mt-4 mb-3">
           <div className="px-6 mb-3">
-            <h2 className="text-[18px] font-bold text-gray-900 tracking-tight">Upcoming</h2>
-            <p className="text-[13px] text-gray-500 font-medium mt-0.5">You have {upcomingItems.length} upcoming payments</p>
+            <h2 className="text-[18px] font-bold text-text-primary tracking-tight">Upcoming</h2>
+            <p className="text-[13px] text-text-muted font-medium mt-0.5">You have {upcomingItems.length} upcoming payments</p>
           </div>
           
           <div className="flex overflow-x-auto hide-scrollbar px-6 pb-2 space-x-4">
             {displayedUpcoming.length === 0 ? (
-              <div className="bg-white rounded-[24px] p-5 w-[160px] shadow-sm border border-black/[0.03] opacity-60 flex items-center justify-center shrink-0">
-                <p className="text-xs font-semibold text-gray-400">All caught up</p>
+              <div className="bg-surface rounded-[24px] p-5 w-[160px] shadow-sm border border-black/[0.03] opacity-60 flex items-center justify-center shrink-0">
+                <p className="text-xs font-semibold text-text-muted">All caught up</p>
               </div>
             ) : (
               displayedUpcoming.map((item, idx) => {
@@ -352,14 +332,14 @@ export function Home() {
                     whileTap={{ scale: 0.96 }}
                     key={item.id} 
                     onClick={() => setSelectedItem(item)}
-                    className="bg-white rounded-[16px] p-3 w-[115px] shadow-sm border border-black/[0.03] flex flex-col items-start text-left shrink-0"
+                    className="bg-surface rounded-[16px] p-3 w-[115px] shadow-sm border border-black/[0.03] flex flex-col items-start text-left shrink-0"
                   >
                     <div className={`w-8 h-8 rounded-full ${colorClass} mb-2 flex items-center justify-center text-base font-bold`}>
                       {item.title.charAt(0)}
                     </div>
-                    <h3 className="text-[12px] font-bold text-gray-900 truncate w-full mb-0.5">{item.title}</h3>
-                    <p className="text-[10px] text-gray-500 font-medium mb-1.5">{dayText}</p>
-                    <p className="text-[13px] font-bold text-gray-900">{formatCurrency(item.amount)}</p>
+                    <h3 className="text-[12px] font-bold text-text-primary truncate w-full mb-0.5">{item.title}</h3>
+                    <p className="text-[10px] text-text-muted font-medium mb-1.5">{dayText}</p>
+                    <p className="text-[13px] font-bold text-text-primary">{formatCurrency(item.amount)}</p>
                   </motion.button>
                 )
               })
@@ -369,29 +349,29 @@ export function Home() {
 
         {/* This Month (Recent Transactions) */}
         <div className="px-6 pb-2">
-          <h2 className="text-[18px] font-bold text-gray-900 tracking-tight mb-3">This Month</h2>
+          <h2 className="text-[18px] font-bold text-text-primary tracking-tight mb-3">This Month</h2>
           
           {/* Monthly Summary */}
-          <div className="bg-white rounded-[24px] p-5 shadow-sm border border-black/[0.03] flex items-center justify-between mb-4">
-            <div className="flex flex-col items-start w-1/2 pr-4 border-r border-gray-100">
-              <span className="text-[12px] font-bold text-gray-500 mb-1">Spent this month</span>
-              <span className="text-[16px] font-bold text-gray-900 tracking-tight">
+          <div className="bg-surface rounded-[24px] p-5 shadow-sm border border-black/[0.03] flex items-center justify-between mb-4">
+            <div className="flex flex-col items-start w-1/2 pr-4 border-r border-border">
+              <span className="text-[12px] font-bold text-text-muted mb-1">Spent this month</span>
+              <span className="text-[16px] font-bold text-text-primary tracking-tight">
                 {formatCurrency(monthlyExpense)}
               </span>
             </div>
             <div className="flex flex-col items-start w-1/2 pl-4">
-              <span className="text-[12px] font-bold text-gray-500 mb-1">Earned this month</span>
+              <span className="text-[12px] font-bold text-text-muted mb-1">Earned this month</span>
               <span className="text-[16px] font-bold text-emerald-500 tracking-tight">
                 {formatCurrency(monthlyIncome)}
               </span>
             </div>
           </div>
 
-          <p className="text-[13px] text-gray-500 font-medium mb-3">Your recent transactions</p>
+          <p className="text-[13px] text-text-muted font-medium mb-3">Your recent transactions</p>
           
-          <div className="bg-white rounded-[28px] p-5 shadow-sm border border-black/[0.03] space-y-1">
+          <div className="bg-surface rounded-[28px] p-5 shadow-sm border border-black/[0.03] space-y-1">
             {recentTransactions.length === 0 ? (
-              <p className="text-[13px] text-gray-400 font-medium text-center py-6">No recent transactions</p>
+              <p className="text-[13px] text-text-muted font-medium text-center py-6">No recent transactions</p>
             ) : (
               recentTransactions.map((tx, idx) => {
                 const display = resolveTransactionDisplay(tx, displayContext);
@@ -419,24 +399,24 @@ export function Home() {
                   <div key={tx.id}>
                     <button 
                       onClick={() => setSelectedTx(tx)}
-                      className="w-full flex items-center justify-between py-3 text-left active:bg-gray-50 transition-colors rounded-xl px-2 -mx-2"
+                      className="w-full flex items-center justify-between py-3 text-left active:bg-background transition-colors rounded-xl px-2 -mx-2"
                     >
                       <div className="flex items-center space-x-3.5 overflow-hidden">
                         <TransactionDisplayIcon category={tx.category} transactionType={tx.type} size={20} />
                         <div className="truncate">
-                          <h3 className="text-[15px] font-bold text-gray-900 truncate">{display.primaryLabel}</h3>
-                          <p className="text-[13px] text-gray-500 font-medium truncate">{display.secondaryLabel}</p>
+                          <h3 className="text-[15px] font-bold text-text-primary truncate">{display.primaryLabel}</h3>
+                          <p className="text-[13px] text-text-muted font-medium truncate">{display.secondaryLabel}</p>
                         </div>
                       </div>
                       <div className="text-right shrink-0 pl-3">
-                        <p className={`text-[15px] font-bold tracking-tight ${isIncome ? 'text-emerald-500' : 'text-gray-900'}`}>
+                        <p className={`text-[15px] font-bold tracking-tight ${isIncome ? 'text-emerald-500' : 'text-text-primary'}`}>
                           {isIncome ? '' : '-'}{formatCurrency(amount)}
                         </p>
-                        <p className="text-[12px] text-gray-500 font-medium mt-0.5">{formattedDate}</p>
+                        <p className="text-[12px] text-text-muted font-medium mt-0.5">{formattedDate}</p>
                       </div>
                     </button>
                     {idx < recentTransactions.length - 1 && (
-                      <div className="h-px bg-gray-100 ml-[52px]" />
+                      <div className="h-px bg-surface ml-[52px]" />
                     )}
                   </div>
                 )
@@ -493,27 +473,27 @@ export function Home() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ type: "spring", duration: 0.5, bounce: 0.3 }}
-              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-sm bg-white rounded-[24px] shadow-2xl z-50 overflow-hidden border border-black/5"
+              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-sm bg-surface rounded-[24px] shadow-2xl z-50 overflow-hidden border border-black/5"
             >
               <div className="p-6 relative">
                 <button
                   onClick={() => setIsBalanceInfoOpen(false)}
-                  className="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 bg-gray-50 hover:bg-gray-100 rounded-full transition-colors"
+                  className="absolute top-4 right-4 p-2 text-text-muted hover:text-text-secondary bg-background hover:bg-surface rounded-full transition-colors"
                 >
                   <X size={18} />
                 </button>
                 <div className="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 mb-5">
                   <Info size={24} />
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-3 tracking-tight">Available Balance</h3>
-                <p className="text-[15px] text-gray-600 leading-relaxed mb-6">
+                <h3 className="text-xl font-bold text-text-primary mb-3 tracking-tight">Available Balance</h3>
+                <p className="text-[15px] text-text-secondary leading-relaxed mb-6">
                   Available Balance shows the actual money currently available in your eligible cash and bank accounts.
                   <br/><br/>
                   It only includes Daily and Monthly Transactions.
                 </p>
                 <button
                   onClick={() => setIsBalanceInfoOpen(false)}
-                  className="w-full py-3.5 bg-gray-900 text-white rounded-[16px] font-semibold tracking-wide hover:bg-gray-800 transition-colors active:scale-[0.98]"
+                  className="w-full py-3.5 bg-primary text-primary-foreground rounded-[16px] font-semibold tracking-wide hover:opacity-90 transition-colors active:scale-[0.98]"
                 >
                   Got it
                 </button>

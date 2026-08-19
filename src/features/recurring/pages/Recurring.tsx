@@ -133,7 +133,7 @@ export function RecurringList() {
               <div className="flex items-center min-w-0 flex-1">
                 <button
                   onClick={() => navigate(-1)}
-                  className="p-2 -ml-2 mr-2 text-white hover:bg-white/20 rounded-full transition-colors shrink-0"
+                  className="p-2 -ml-2 mr-2 text-white hover:bg-surface/20 rounded-full transition-colors shrink-0"
                 >
                   <ChevronLeft size={24} />
                 </button>
@@ -143,13 +143,13 @@ export function RecurringList() {
               </div>
               <button
                 onClick={() => setIsAddOpen(true)}
-                className="w-10 h-10 rounded-full bg-white/20 text-white flex items-center justify-center hover:bg-white/30 transition-colors shrink-0"
+                className="w-10 h-10 rounded-full bg-surface/20 text-white flex items-center justify-center hover:bg-surface/30 transition-colors shrink-0"
               >
                 <Plus size={20} />
               </button>
             </div>
             
-            <div className="flex bg-white/20 rounded-[20px] p-[4px] backdrop-blur-md mt-6">
+            <div className="flex bg-surface/20 rounded-[20px] p-[4px] backdrop-blur-md mt-6">
               {[
                 { id: "expense", label: "Expense" },
                 { id: "income", label: "Income" }
@@ -215,7 +215,7 @@ export function RecurringList() {
                   <div
                     key={occ.id}
                     onClick={() => setSelectedOccurrenceId(occ.id!)}
-                    className={`bg-surface border ${isOverdue ? "border-red-500/50" : "border-primary/30"} rounded-[20px] p-4 flex items-center justify-between shadow-sm cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-colors`}
+                    className={`bg-surface border ${isOverdue ? "border-red-500/50" : "border-primary/30"} rounded-[20px] p-4 flex items-center justify-between shadow-sm cursor-pointer hover:bg-black/5 dark:hover:bg-surface/5 transition-colors`}
                   >
                     <div className="flex-1 min-w-0 pr-3">
                       <p className="text-[16px] font-bold text-text-primary mb-1 truncate flex items-center gap-2">
@@ -256,7 +256,7 @@ export function RecurringList() {
               <motion.button
                 whileTap={{ scale: 0.95 }}
                 onClick={() => setIsAddOpen(true)}
-                className="px-6 py-3.5 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl text-[15px] font-bold shadow-sm transition-all flex items-center"
+                className="px-6 py-3.5 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[15px] font-bold shadow-sm transition-all flex items-center"
               >
                 {" "}
                 <Plus size={20} className="mr-2" /> Add Recurring Item{" "}
@@ -509,7 +509,7 @@ export function AddRecurringSheet({
         <motion.button
           whileTap={{ scale: 0.9 }}
           onClick={() => onClose(false)}
-          className="p-2 -ml-2 rounded-full hover:bg-white/10 transition-colors"
+          className="p-2 -ml-2 rounded-full hover:bg-surface/10 transition-colors"
         >
           <ChevronLeft size={28} strokeWidth={2.5} />
         </motion.button>
@@ -519,7 +519,7 @@ export function AddRecurringSheet({
         <form id="add-recurring-form" onSubmit={handleSave} className="flex flex-col flex-1">
           {/* Big Amount Area */}
           <div className="pb-8 px-6 flex flex-col items-center text-white">
-            <span className="text-[13px] font-bold text-white uppercase tracking-widest bg-white/20 px-4 py-2 rounded-xl border border-white/20 shadow-sm backdrop-blur-sm">
+            <span className="text-[13px] font-bold text-white uppercase tracking-widest bg-surface/20 px-4 py-2 rounded-xl border border-white/20 shadow-sm backdrop-blur-sm">
               RECURRING
             </span>
             <div className="mt-8 flex items-center justify-center">
@@ -540,42 +540,58 @@ export function AddRecurringSheet({
 
           <div className="flex-1 px-4 pt-6 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] space-y-5 bg-background rounded-t-[40px] shadow-[0_-8px_30px_rgba(0,0,0,0.08)] relative z-20">
             {/* Main Details */}
-            <div className="bg-surface p-2 rounded-[32px] border border-border shadow-sm flex flex-col divide-y divide-border">
-              {" "}
-              <label className="block text-[14px] font-bold text-text-secondary uppercase tracking-widest mb-3 ml-1">
-                Type
-              </label>
-              <SegmentedControl
-                options={[
-                  { id: "expense", label: "Expense" },
-                  { id: "income", label: "Income" }
-                ]}
-                value={isIncome ? "income" : "expense"}
-                onChange={(id) => setType(id === "income" ? "recurring_income" : "subscription")}
-                className="mb-6"
-              /> 
+            {/* Main Details */}
+            <div className="bg-surface p-4 rounded-[32px] border border-border shadow-sm flex flex-col space-y-6">
+              <div>
+                <label className="block text-[14px] font-bold text-text-secondary uppercase tracking-widest mb-3 ml-1">
+                  Type
+                </label>
+                <div className="flex bg-background p-1 rounded-2xl shadow-sm border border-border">
+                  {[
+                    { id: "expense", label: "Expense" },
+                    { id: "income", label: "Income" }
+                  ].map((v) => {
+                    const isActive = isIncome ? v.id === "income" : v.id === "expense";
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() => setType(v.id === "income" ? "recurring_income" : "subscription")}
+                        className={`flex-1 py-2 text-[14px] font-bold rounded-xl transition-all ${
+                          isActive
+                            ? "bg-surface text-primary shadow-sm border border-black/[0.04]"
+                            : "text-text-secondary hover:bg-black/5"
+                        }`}
+                      >
+                        {v.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
-              <label className="block text-[14px] font-semibold text-text-secondary mb-2 ml-1">
-                Category
-              </label>{" "}
-              <select
-                value={category}
-                onChange={handleCategoryChange}
-                required
-                className="w-full min-w-0 px-5 py-4 bg-background border border-border rounded-2xl text-[17px] focus:outline-none focus:ring-2 focus:ring-primary/20  text-text-primary"
-              >
-                {" "}
+              <div>
+                <label className="block text-[14px] font-semibold text-text-secondary mb-2 ml-1">
+                  Category
+                </label>
+                <select
+                  value={category}
+                  onChange={handleCategoryChange}
+                  required
+                  className="w-full min-w-0 px-5 py-4 bg-background border border-border rounded-2xl text-[17px] focus:outline-none focus:ring-2 focus:ring-primary/20 text-text-primary"
+                >
                 <option value="" disabled>
                   Select Category
-                </option>{" "}
+                </option>
                 {categories.filter(c => !c.isArchived && (c.type === "both" || c.type === (isIncome ? "income" : "expense"))).map((c) => (
                   <option key={c.id} value={c.name}>
                     {c.name}
                   </option>
-                ))}{" "}
+                ))}
                 <option value="___NEW___">+ Create New Category</option>
-              </select>{" "}
-            </div>{" "}
+              </select>
+              </div>
+            </div>
             <div className="space-y-4">
               {" "}
               <input
@@ -632,7 +648,7 @@ export function AddRecurringSheet({
                           relative flex flex-col items-center justify-center p-3 h-[48px] rounded-xl text-[13px] font-bold transition-all focus:outline-none border
                           ${
                             isActive
-                              ? "bg-brand-gradient text-text-primary border-0 shadow-sm"
+                              ? "bg-brand-gradient text-black border-0 shadow-sm"
                               : "bg-surface text-text-secondary border-border hover:text-text-primary"
                           }
                         `}
@@ -711,7 +727,7 @@ export function AddRecurringSheet({
               <motion.button
                 whileTap={{ scale: 0.98 }}
                 type="submit"
-                className="w-full py-4 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl text-[17px] shadow-sm mt-4"
+                className="w-full py-4 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[17px] shadow-sm mt-4"
               >
                 Save Item
               </motion.button>
@@ -941,7 +957,7 @@ function RecurringDetailSheet({
           <div className="grid grid-cols-4 gap-2 pt-2">
             <button
               onClick={toggleStatus}
-              className={`flex flex-col items-center justify-center p-3 rounded-[16px] font-bold transition-transform active:scale-95 border min-w-0 ${item.status === "active" ? "bg-surface border-border text-text-primary" : "bg-brand-gradient text-text-primary font-bold border-0 border-transparent"}`}
+              className={`flex flex-col items-center justify-center p-3 rounded-[16px] font-bold transition-transform active:scale-95 border min-w-0 ${item.status === "active" ? "bg-surface border-border text-text-primary" : "bg-brand-gradient text-black font-bold border-0 border-transparent"}`}
             >
               {item.status === "active" ? (
                 <Pause size={20} className="mb-1 shrink-0" />

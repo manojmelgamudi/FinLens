@@ -194,11 +194,11 @@ export function GlobalSearch() {
   };
 
   const header = (
-    <header className="relative w-full bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 rounded-b-[40px] z-20 overflow-hidden shadow-sm pt-safe-top-16 pb-6 px-5 flex flex-col space-y-4">
+    <header className="relative w-full z-20 shadow-sm pt-safe-top-16 pb-6 px-5 flex flex-col space-y-4 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 rounded-b-[40px]">
       <div className="relative z-10 flex items-center space-x-3 text-white">
         <button
           onClick={() => navigate(-1)}
-          className="p-2 -ml-2 rounded-full hover:bg-white/10 transition-colors"
+          className="p-2 -ml-2 rounded-full hover:bg-surface/10 transition-colors"
         >
           <ChevronLeft size={24} />
         </button>
@@ -211,14 +211,14 @@ export function GlobalSearch() {
         const showActionButton = mode === "ASK" || detectQueryIntent(query) === "ASK" || (Boolean(query.trim()) && mode === "SEARCH");
         return (
           <form onSubmit={handleQuerySubmit} className="relative flex items-center z-10">
-            <Search size={18} className="absolute left-4 text-gray-500" />
+            <Search size={18} className="absolute left-4 text-text-muted" />
             <input
               type="text"
               autoFocus={mode === "IDLE"}
               placeholder="Search or ask FinLens..."
               value={query}
               onChange={(e) => handleSetQuery(e.target.value)}
-              className={`w-full pl-11 ${showActionButton ? "pr-[130px]" : "pr-4"} py-3.5 bg-white/95 backdrop-blur-md border border-white/20 rounded-2xl text-[16px] text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-white/50 shadow-sm`}
+              className={`w-full pl-11 ${showActionButton ? "pr-[130px]" : "pr-4"} py-3.5 bg-surface/95 backdrop-blur-md border border-white/20 rounded-2xl text-[16px] text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-white/50 shadow-sm`}
             />
             {showActionButton && (
               <button 

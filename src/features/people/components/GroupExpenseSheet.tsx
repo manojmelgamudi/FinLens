@@ -175,7 +175,7 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onClose}
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/40"
       />
       
       <motion.div
@@ -189,7 +189,7 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
           <h2 className="text-xl font-bold relative z-10 text-white">{transactionToEdit ? "Edit" : "Add"} Group Expense</h2>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/20 border border-white/20 backdrop-blur-sm flex items-center justify-center text-white active:scale-95 transition-transform relative z-10"
+            className="w-8 h-8 rounded-full bg-surface/20 border border-white/20 backdrop-blur-sm flex items-center justify-center text-white active:scale-95 transition-transform relative z-10"
           >
             <X size={18} />
           </button>
@@ -352,7 +352,7 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
                   onClick={() => setSelectedAccountId("none")}
                   className={`px-4 py-2 rounded-xl text-[14px] font-medium transition-colors shrink-0 ${
                     selectedAccountId === "none" || (!selectedAccountId && accounts.length === 0)
-                      ? "bg-brand-gradient text-text-primary"
+                      ? "bg-brand-gradient text-black"
                       : "bg-surface text-text-primary hover:bg-surface/80"
                   }`}
                 >
@@ -364,7 +364,7 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
                     onClick={() => setSelectedAccountId(acc.id)}
                     className={`px-4 py-2 rounded-xl text-[14px] font-medium transition-colors shrink-0 ${
                       selectedAccountId === acc.id || (!selectedAccountId && accounts[0]?.id === acc.id)
-                        ? "bg-brand-gradient text-text-primary"
+                        ? "bg-brand-gradient text-black"
                         : "bg-surface text-text-primary hover:bg-surface/80"
                     }`}
                   >
@@ -393,7 +393,7 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
         <div className="p-5 border-t border-border/40 bg-surface/30 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
           <Button 
             onClick={handleSave}
-            disabled={!selectedCategory || !description || !amount || parseFloat(amount) <= 0 || !date}
+            disabled={!selectedCategory || !description || !amount || parseFloat(amount) <= 0}
             className="w-full h-14 text-[17px]"
           >
             {transactionToEdit ? "Save Changes" : "Save Expense"}

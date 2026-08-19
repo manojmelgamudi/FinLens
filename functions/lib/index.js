@@ -17,7 +17,7 @@ exports.checkUpcomingPaymentsAndNotify = functions.pubsub
         if (tokensSnapshot.empty) {
             continue;
         }
-        const tokens = tokensSnapshot.docs.map(doc => doc.id);
+        const tokens = tokensSnapshot.docs.map((doc) => doc.id);
         await evaluateUserNotifications(uid, tokens);
     }
     return null;
@@ -99,10 +99,10 @@ async function getUpcomingItems(uid, today, now) {
         db.collection(`users/${uid}/transactions`).where("isDeleted", "==", false).get()
     ]);
     const recurringItems = new Map();
-    reqSnap.forEach(doc => recurringItems.set(doc.id, doc.data()));
+    reqSnap.forEach((doc) => recurringItems.set(doc.id, doc.data()));
     // Occurrences
     const seenOccs = new Set();
-    occSnap.forEach(doc => {
+    occSnap.forEach((doc) => {
         const o = doc.data();
         if (o.status === "paid" || o.status === "skipped")
             return;
@@ -131,7 +131,7 @@ async function getUpcomingItems(uid, today, now) {
     });
     // Transactions (Pending / Loans / EMIs)
     // Simplified version of useDynamicNotifications logic for the backend
-    txSnap.forEach(doc => {
+    txSnap.forEach((doc) => {
         const t = doc.data();
         let computedDueDate = null;
         let computedAmount = t.amount;

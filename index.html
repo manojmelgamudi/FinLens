@@ -1,25 +1,19 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32" />
-    <link rel="icon" type="image/png" href="/favicon-16x16.png" sizes="16x16" />
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0, viewport-fit=cover" />
-    
-    <title>FinLens - Finance, Clearly.</title>
-    
-    <meta name="description" content="A clear and simple personal finance manager." />
-    
-    <!-- PWA primary color -->
-    <meta name="theme-color" content="#2563eb" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#2563eb" media="(prefers-color-scheme: dark)" />
-    
-    <!-- iOS support -->
+    <link rel="icon" type="image/svg+xml" href="https://base44.com/logo_v2.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#0ea5e9" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="FinLens" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <title>FinLens — Personal Finance</title>
+    
     <script>
       (function() {
         try {
@@ -48,20 +42,20 @@
       <style>
         #splash {
           position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999;
-          background-color: #ffffff;
+          background-color: #f2f2f7;
           animation: splash-fade-in 360ms ease-out both;
         }
         #splash img { animation: splash-mark-in 480ms cubic-bezier(.2,.8,.2,1) both; }
-        #splash h1 { color: #09090b; font-family: sans-serif; font-size: 28px; font-weight: bold; margin: 0; letter-spacing: -0.02em; }
-        #splash p { color: #52525b; font-family: sans-serif; font-size: 14px; font-weight: 600; letter-spacing: .08em; margin: 6px 0 0; text-transform: uppercase; }
+        #splash h1 { color: #000000; font-family: sans-serif; font-size: 28px; font-weight: bold; margin: 0; letter-spacing: -0.02em; }
+        #splash p { color: #3c3c4399; font-family: sans-serif; font-size: 14px; font-weight: 600; letter-spacing: .08em; margin: 6px 0 0; text-transform: uppercase; }
         @keyframes splash-fade-in { from { opacity: 0; } to { opacity: 1; } }
         @keyframes splash-mark-in { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
-        html.dark #splash { background-color: #09090b; }
+        html.dark #splash { background-color: #000000; }
         html.dark #splash h1 { color: #ffffff; }
-        html.dark #splash p { color: #a1a1aa; }
+        html.dark #splash p { color: #ebebf599; }
       </style>
       <div id="splash">
-        <img src="/app-icon-master.png" alt="FinLens Logo" style="width:120px;height:120px;object-fit:contain;margin-bottom:16px; border-radius: 22.5%;" />
+        <img src="https://base44.com/logo_v2.svg" alt="FinLens Logo" style="width:120px;height:120px;object-fit:contain;margin-bottom:16px;" />
         <h1>FinLens</h1>
         <p>Finance, Clearly.</p>
       </div>

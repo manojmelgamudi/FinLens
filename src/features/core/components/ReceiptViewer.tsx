@@ -57,14 +57,14 @@ export function ReceiptViewer({ receiptUrl, label = "Receipt Attached" }: { rece
               >
                 <button 
                   onClick={() => setIsOpen(false)}
-                  className="p-2 text-white/80 hover:text-white bg-white/10 rounded-full"
+                  className="p-2 text-white/80 hover:text-white bg-surface/10 rounded-full"
                 >
                   <X size={24} />
                 </button>
                 <div className="flex items-center space-x-3">
                   <button 
                     onClick={handleShare}
-                    className="p-2 text-white/80 hover:text-white bg-white/10 rounded-full"
+                    className="p-2 text-white/80 hover:text-white bg-surface/10 rounded-full"
                   >
                     <Share size={20} />
                   </button>

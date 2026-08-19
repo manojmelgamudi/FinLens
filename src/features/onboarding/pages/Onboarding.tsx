@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { ChevronLeft, Check, PieChart, Users, Repeat, Image, FileText, FileSpreadsheet, MessageSquare } from "lucide-react";
+import { ChevronLeft, Check, PieChart, Users, Repeat, Image, FileText, FileSpreadsheet, MessageSquare, Smartphone } from "lucide-react";
 import { APP_LOGO } from "@/src/features/core/constants/branding";
 import { Button } from "@/src/features/core/components/Button";
 import { useAuth } from "@/src/features/auth/context/AuthContext";
@@ -14,6 +14,25 @@ export function Onboarding({ onComplete }: OnboardingProps) {
   const [direction, setDirection] = useState(1);
   const [localName, setLocalName] = useState("");
   const { user, signInWithGoogle } = useAuth();
+  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || (window.navigator as any).standalone === true;
+
+  useEffect(() => {
+    const handleBeforeInstallPrompt = (e: any) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+    };
+    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    return () => window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+  }, []);
+
+  const handleInstallClick = async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    setDeferredPrompt(null);
+  };
 
   useEffect(() => {
     if (user?.displayName && !localName) {
@@ -21,14 +40,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
     }
   }, [user?.displayName]);
 
-  const nextStep = () => {
-    if (currentStep < 6) {
-      setDirection(1);
-      setCurrentStep((prev) => prev + 1);
-    } else {
-      finishOnboarding();
-    }
-  };
+
 
   const prevStep = () => {
     if (currentStep > 0) {
@@ -74,7 +86,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
     return Math.abs(offset) * velocity;
   };
 
-  const pages = [
+  const basePages = [
     // 0: Welcome
     <div key="page-0" className="flex flex-col items-center justify-center h-full text-center px-6">
       <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.1 }}>
@@ -87,7 +99,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
 
     // 1: See your money clearly
     <div key="page-1" className="flex flex-col items-center justify-center h-full text-center px-6">
-      <div className="w-20 h-20 bg-white/10 rounded-full flex items-center justify-center mb-8 backdrop-blur-md">
+      <div className="w-20 h-20 bg-surface/10 rounded-full flex items-center justify-center mb-8 backdrop-blur-md">
         <PieChart size={40} className="text-white" />
       </div>
       <h1 className="text-3xl font-bold text-white tracking-tight mb-4">See your money clearly.</h1>
@@ -99,10 +111,10 @@ export function Onboarding({ onComplete }: OnboardingProps) {
     // 2: More than expenses
     <div key="page-2" className="flex flex-col items-center justify-center h-full text-center px-6">
       <div className="flex space-x-4 mb-8">
-        <div className="w-14 h-14 bg-white/10 rounded-full flex items-center justify-center backdrop-blur-md">
+        <div className="w-14 h-14 bg-surface/10 rounded-full flex items-center justify-center backdrop-blur-md">
           <Users size={28} className="text-white" />
         </div>
-        <div className="w-14 h-14 bg-white/10 rounded-full flex items-center justify-center backdrop-blur-md">
+        <div className="w-14 h-14 bg-surface/10 rounded-full flex items-center justify-center backdrop-blur-md">
           <Repeat size={28} className="text-white" />
         </div>
       </div>
@@ -114,7 +126,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
 
     // 3: Start without an account
     <div key="page-3" className="flex flex-col items-center justify-center h-full text-center px-6">
-      <div className="w-20 h-20 bg-white/10 rounded-full flex items-center justify-center mb-8 backdrop-blur-md">
+      <div className="w-20 h-20 bg-surface/10 rounded-full flex items-center justify-center mb-8 backdrop-blur-md">
         <Check size={40} className="text-white" />
       </div>
       <h1 className="text-3xl font-bold text-white tracking-tight mb-4">No account required.</h1>
@@ -127,7 +139,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
           onClick={() => {
             signInWithGoogle().then(() => nextStep()).catch(console.error);
           }}
-          className="px-6 py-3 bg-white/5 hover:bg-white/10 text-white rounded-2xl font-semibold transition-colors flex items-center space-x-3 backdrop-blur-md border border-white/10"
+          className="px-6 py-3 bg-surface/5 hover:bg-surface/10 text-white rounded-2xl font-semibold transition-colors flex items-center space-x-3 backdrop-blur-md border border-white/10"
         >
           <svg className="w-5 h-5 opacity-80" viewBox="0 0 24 24">
             <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -138,7 +150,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
           <span className="opacity-90">Optional: Sign in with Google</span>
         </button>
       ) : (
-        <div className="px-6 py-3 bg-white/10 text-white rounded-2xl font-semibold backdrop-blur-md flex items-center space-x-2 border border-white/20">
+        <div className="px-6 py-3 bg-surface/10 text-white rounded-2xl font-semibold backdrop-blur-md flex items-center space-x-2 border border-white/20">
            <Check size={18} />
            <span>Signed in as {user.displayName || "Google User"}</span>
         </div>
@@ -148,16 +160,16 @@ export function Onboarding({ onComplete }: OnboardingProps) {
     // 4: Import existing
     <div key="page-4" className="flex flex-col items-center justify-center h-full text-center px-6">
       <div className="grid grid-cols-2 gap-4 mb-8">
-        <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center backdrop-blur-md">
+        <div className="w-12 h-12 bg-surface/10 rounded-xl flex items-center justify-center backdrop-blur-md">
           <Image size={24} className="text-white" />
         </div>
-        <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center backdrop-blur-md">
+        <div className="w-12 h-12 bg-surface/10 rounded-xl flex items-center justify-center backdrop-blur-md">
           <FileText size={24} className="text-white" />
         </div>
-        <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center backdrop-blur-md">
+        <div className="w-12 h-12 bg-surface/10 rounded-xl flex items-center justify-center backdrop-blur-md">
           <FileSpreadsheet size={24} className="text-white" />
         </div>
-        <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center backdrop-blur-md">
+        <div className="w-12 h-12 bg-surface/10 rounded-xl flex items-center justify-center backdrop-blur-md">
           <MessageSquare size={24} className="text-white" />
         </div>
       </div>
@@ -179,7 +191,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
           value={localName}
           onChange={(e) => setLocalName(e.target.value)}
           placeholder="e.g. Kiran"
-          className="w-full bg-white/20 border border-white/30 text-white placeholder-white/50 rounded-2xl px-5 py-4 text-center text-lg font-semibold focus:outline-none focus:ring-2 focus:ring-white/50 backdrop-blur-md"
+          className="w-full bg-surface/20 border border-white/30 text-white placeholder-white/50 rounded-2xl px-5 py-4 text-center text-lg font-semibold focus:outline-none focus:ring-2 focus:ring-white/50 backdrop-blur-md"
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               nextStep();
@@ -201,18 +213,80 @@ export function Onboarding({ onComplete }: OnboardingProps) {
     </div>
   ];
 
+  const pwaPage = (
+    <div key="page-pwa" className="flex flex-col items-center justify-start h-full text-left px-6 w-full overflow-y-auto pt-[90px] pb-6 scrollbar-hide" style={{ touchAction: 'pan-y' }}>
+      <div className="w-14 h-14 bg-surface/10 rounded-full flex items-center justify-center mb-4 backdrop-blur-md self-center shrink-0">
+        <Smartphone size={28} className="text-white" />
+      </div>
+      <h1 className="text-[26px] font-bold text-white tracking-tight mb-2 text-center leading-tight">Add FinLens to Your Home Screen</h1>
+      <p className="text-white/80 text-center mb-6 text-[14px]">
+        Add FinLens to your Home Screen for quick access and an app-like experience.
+      </p>
+
+      {isInstallPromptSupported ? (
+        <div className="w-full flex flex-col items-center mt-4">
+          <div className="bg-white/10 rounded-2xl p-6 backdrop-blur-sm border border-white/5 w-full text-center mb-8">
+            <h3 className="text-white font-semibold text-[18px] mb-2">Native Installation</h3>
+            <p className="text-white/70 text-[14px] leading-relaxed">
+              Your device supports quick installation. Tap the button below to add FinLens directly to your home screen!
+            </p>
+          </div>
+          <Button 
+            onClick={promptInstall}
+            className="bg-white text-emerald-600 hover:bg-gray-100 font-bold active:scale-95 py-4 px-8 rounded-[20px] shadow-xl text-[16px] w-full"
+          >
+            Install FinLens
+          </Button>
+        </div>
+      ) : (
+        <div className="w-full flex flex-col space-y-3 pb-8">
+          {[
+            { step: 1, title: "Open FinLens in your browser", desc: "Use your preferred browser on your phone." },
+            { step: 2, title: "Open the browser menu", desc: "Tap your browser's Share, Menu, or options button." },
+            { step: 3, title: "Choose Add to Home Screen", desc: "Look for 'Add to Home Screen' or a similar option." },
+            { step: 4, title: "Install the app", desc: "Confirm the prompt to add FinLens to your device." }
+          ].map((item) => (
+            <div key={item.step} className="flex items-start bg-white/10 rounded-2xl p-3 backdrop-blur-sm border border-white/5 shrink-0">
+              <div className="w-6 h-6 rounded-full bg-surface text-emerald-600 flex items-center justify-center font-bold text-[13px] shrink-0 mt-0.5 shadow-sm">
+                {item.step}
+              </div>
+              <div className="ml-3">
+                <h3 className="text-white font-semibold text-[15px]">{item.title}</h3>
+                <p className="text-white/70 text-[13px] leading-tight mt-0.5">{item.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  const pages = [...basePages];
+  if (!isStandalone) {
+    pages.splice(1, 0, pwaPage);
+  }
+
+  const nextStep = () => {
+    if (currentStep < pages.length - 1) {
+      setDirection(1);
+      setCurrentStep((prev) => prev + 1);
+    } else {
+      finishOnboarding();
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-[9999] bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 flex flex-col overflow-hidden">
       {/* Top Bar */}
       <div className="absolute top-0 left-0 right-0 p-4 pt-[max(env(safe-area-inset-top,0px),16px)] flex justify-between items-center z-50">
-        {currentStep > 0 && currentStep < 6 ? (
-          <button onClick={prevStep} className="p-2 text-white/80 hover:text-white transition-colors rounded-full hover:bg-white/10">
+        {currentStep > 0 && currentStep < pages.length - 1 ? (
+          <button onClick={prevStep} className="p-2 text-white/80 hover:text-white transition-colors rounded-full hover:bg-surface/10">
             <ChevronLeft size={28} />
           </button>
         ) : <div className="w-11" />}
         
-        {currentStep < 6 && (
-          <button onClick={skipOnboarding} className="px-4 py-2 text-[16px] font-semibold text-white/80 hover:text-white transition-colors rounded-full hover:bg-white/10">
+        {currentStep < pages.length - 1 && (
+          <button onClick={skipOnboarding} className="px-4 py-2 text-[16px] font-bold text-black/80 hover:text-black transition-colors rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md">
             Skip
           </button>
         )}
@@ -258,7 +332,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
             <div 
               key={idx} 
               className={`h-2 rounded-full transition-all duration-300 ${
-                idx === currentStep ? "w-6 bg-surface" : "w-2 bg-white/30"
+                idx === currentStep ? "w-6 bg-surface" : "w-2 bg-surface/30"
               }`} 
             />
           ))}
@@ -269,15 +343,15 @@ export function Onboarding({ onComplete }: OnboardingProps) {
           <Button 
             fullWidth 
             onClick={nextStep}
-            className="bg-surface text-emerald-600 hover:bg-background active:scale-95 py-4 rounded-[20px] shadow-lg text-[17px] border-0"
+            className="bg-white text-black font-bold hover:bg-gray-100 active:scale-95 py-4 rounded-[20px] shadow-lg text-[18px] tracking-wide border-0"
           >
-            {currentStep === 0 ? "Get Started" : currentStep === 6 ? "Start Using FinLens" : "Continue"}
+            {currentStep === 0 ? "Get Started" : currentStep === pages.length - 1 ? "Start Using FinLens" : "Continue"}
           </Button>
           
-          {currentStep === 5 && (
+          {currentStep === pages.length - 2 && (
             <button 
               onClick={skipOnboarding}
-              className="w-full mt-4 py-3 text-white/90 font-semibold text-[16px] hover:bg-white/10 rounded-2xl transition-colors"
+              className="w-full mt-4 py-3 text-black/80 font-bold text-[16px] bg-white/20 hover:bg-white/30 backdrop-blur-md rounded-2xl transition-colors"
             >
               Skip
             </button>

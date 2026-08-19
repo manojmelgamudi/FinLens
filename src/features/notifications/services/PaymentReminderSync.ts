@@ -1,3 +1,4 @@
+import { getApiUrl } from "@/src/features/core/utils/api";
 import { db } from "@/src/features/core/db/db";
 import { EventBus } from "@/src/features/core/services/EventBus";
 import { WebPushManager } from "./WebPushManager";
@@ -225,7 +226,7 @@ export class PaymentReminderSync {
     const installationId = WebPushManager.getInstallationId();
     const installationToken = WebPushManager.getInstallationToken();
 
-    const res = await fetch("/api/push/sync-schedules", {
+    const res = await fetch(getApiUrl("/api/push/sync-schedules"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

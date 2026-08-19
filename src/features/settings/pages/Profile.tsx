@@ -68,7 +68,7 @@ export function Profile() {
           <div className="px-6 pt-28 pb-6 flex items-center">
             <button
               onClick={() => navigate(-1)}
-              className="p-2 -ml-2 mr-2 text-white hover:bg-white/20 rounded-full transition-colors"
+              className="p-2 -ml-2 mr-2 text-white hover:bg-surface/20 rounded-full transition-colors"
             >
               <ChevronLeft size={24} />
             </button>
@@ -287,7 +287,7 @@ export function Profile() {
                   setIsCropModalOpen(false);
                   setImageToCrop(null);
                 }}
-                className="flex-1 py-3 bg-gray-800 text-white rounded-xl font-medium"
+                className="flex-1 py-3 bg-primary text-primary-foreground rounded-xl font-medium"
               >
                 Cancel
               </button>

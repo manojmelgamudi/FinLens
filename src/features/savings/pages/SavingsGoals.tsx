@@ -43,6 +43,7 @@ export function SavingsGoals() {
   const [newGoalCurrent, setNewGoalCurrent] = useState("");
   const [newGoalContribution, setNewGoalContribution] = useState("");
   const [newGoalDate, setNewGoalDate] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
   
   const [selectedGoal, setSelectedGoal] = useState<SavingsGoal | null>(null);
   const [showConfirmGoalDelete, setShowConfirmGoalDelete] = useState(false);
@@ -190,7 +191,7 @@ export function SavingsGoals() {
             <div className="flex items-center min-w-0 flex-1">
               <button
                 onClick={() => navigate(-1)}
-                className="p-2 -ml-2 mr-2 text-white hover:bg-white/20 rounded-full transition-colors shrink-0"
+                className="p-2 -ml-2 mr-2 text-white hover:bg-surface/20 rounded-full transition-colors shrink-0"
               >
                 <ChevronLeft size={24} />
               </button>
@@ -200,7 +201,7 @@ export function SavingsGoals() {
             </div>
             <button
               onClick={() => setIsAddingGoal(true)}
-              className="w-10 h-10 rounded-full bg-white/20 text-white flex items-center justify-center hover:bg-white/30 transition-colors"
+              className="w-10 h-10 rounded-full bg-surface/20 text-white flex items-center justify-center hover:bg-surface/30 transition-colors"
             >
               <Plus size={20} />
             </button>
@@ -220,7 +221,7 @@ export function SavingsGoals() {
           </p>
           <button
             onClick={() => setIsAddingGoal(true)}
-            className="px-6 py-2.5 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl shadow-sm hover:opacity-90 active:scale-95 transition-all"
+            className="px-6 py-2.5 bg-brand-gradient text-black font-bold border-0 rounded-2xl shadow-sm hover:opacity-90 active:scale-95 transition-all"
           >
             Create Goal
           </button>
@@ -293,8 +294,8 @@ export function SavingsGoals() {
           footer={
             <button
               onClick={handleSaveGoal}
-              disabled={!newGoalName || !newGoalTarget || !newGoalTargetDate || !selectedCategory}
-              className="w-full py-4 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl text-[17px] shadow-sm disabled:opacity-50 transition-all flex items-center justify-center"
+              disabled={!newGoalName || !newGoalTarget || !newGoalDate}
+              className="w-full py-4 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[17px] shadow-sm disabled:opacity-50 transition-all flex items-center justify-center"
             >
               <Plus size={20} className="mr-2" strokeWidth={2.5} /> {editingGoal ? "Save Changes" : "Save Goal"}
             </button>
@@ -477,7 +478,7 @@ export function SavingsGoals() {
               {/* Add Contribution Button */}
               <button 
                 onClick={() => navigate(`/add?type=saving&savingsGoalId=${selectedGoal.id}&amount=${analytics.contribution || 0}&category=${encodeURIComponent(selectedGoal.name)}`)}
-                className="w-full py-4 bg-brand-gradient text-text-primary rounded-[24px] font-bold text-[15px] flex items-center justify-center space-x-2 active:scale-95 transition-transform"
+                className="w-full py-4 bg-brand-gradient text-black rounded-[24px] font-bold text-[15px] flex items-center justify-center space-x-2 active:scale-95 transition-transform"
               >
                 <Wallet size={20} className="text-text-primary" />
                 <span>Add Contribution</span>

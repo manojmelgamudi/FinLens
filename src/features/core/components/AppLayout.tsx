@@ -119,7 +119,7 @@ export const AppLayout = forwardRef<HTMLDivElement, AppLayoutProps>(
     }, [pagePathname, initialDirection, getScrollPosition]);
 
     return (
-      <div className="flex min-h-0 flex-col absolute inset-0 w-full max-w-md mx-auto bg-background overflow-hidden sm:border-x sm:border-border">
+      <div className="flex min-h-0 flex-col absolute inset-0 w-full bg-background overflow-hidden">
         {header}
         
         {/* Main scrollable content area */}
@@ -127,9 +127,14 @@ export const AppLayout = forwardRef<HTMLDivElement, AppLayoutProps>(
           ref={setRefs}
           data-scroll-container
           onScroll={handleScroll}
+          style={{
+            ...props.style,
+            paddingBottom: hasBottomNavigation 
+              ? "calc(var(--finlens-bottom-nav-height) + var(--finlens-bottom-inset) + 24px)" 
+              : "calc(var(--finlens-bottom-inset) + 24px)"
+          }}
           className={cn(
             "flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar w-full relative z-0",
-            hasBottomNavigation ? "pb-6" : "pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]",
             className
           )}
           {...props}

@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from "uuid";
-
+import { getApiUrl } from "@/src/features/core/utils/api";
 export type PushPermissionStatus =
   | "unsupported"
   | "ios-pwa-required"
@@ -114,7 +114,7 @@ export class WebPushManager {
       }
 
       // 2. Fetch Public VAPID Key from Server
-      const vapidRes = await fetch("/api/push/vapid-key");
+      const vapidRes = await fetch(getApiUrl("/api/push/vapid-key"));
       if (!vapidRes.ok) {
         throw new Error("Failed to fetch VAPID key from server.");
       }
@@ -145,7 +145,7 @@ export class WebPushManager {
       const installationToken = this.getInstallationToken();
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 
-      const regRes = await fetch("/api/push/register", {
+      const regRes = await fetch(getApiUrl("/api/push/register"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -200,7 +200,7 @@ export class WebPushManager {
       const installationId = this.getInstallationId();
       const installationToken = this.getInstallationToken();
 
-      const res = await fetch("/api/push/link-account", {
+      const res = await fetch(getApiUrl("/api/push/link-account"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -220,7 +220,7 @@ export class WebPushManager {
   static async sendTestPush(): Promise<{ success: boolean; message: string }> {
     try {
       const installationId = this.getInstallationId();
-      const res = await fetch("/api/push/test", {
+      const res = await fetch(getApiUrl("/api/push/test"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ installationId }),

@@ -96,7 +96,7 @@ export function LoansList() {
             <div className="flex items-center">
               <button
                 onClick={() => navigate(-1)}
-                className="p-2 -ml-2 mr-2 text-white hover:bg-white/20 rounded-full transition-colors"
+                className="p-2 -ml-2 mr-2 text-white hover:bg-surface/20 rounded-full transition-colors"
               >
                 <ChevronLeft size={24} />
               </button>
@@ -106,7 +106,7 @@ export function LoansList() {
             </div>
             <button
               onClick={() => setIsAddOpen(true)}
-              className="w-10 h-10 rounded-full bg-white/20 text-white flex items-center justify-center hover:bg-white/30 transition-colors"
+              className="w-10 h-10 rounded-full bg-surface/20 text-white flex items-center justify-center hover:bg-surface/30 transition-colors"
             >
               <Plus size={20} />
             </button>
@@ -131,7 +131,7 @@ export function LoansList() {
             <motion.button
               whileTap={{ scale: 0.95 }}
               onClick={() => setIsAddOpen(true)}
-              className="px-6 py-3.5 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl text-[15px] font-bold shadow-sm transition-all flex items-center"
+              className="px-6 py-3.5 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[15px] font-bold shadow-sm transition-all flex items-center"
             >
               <Plus size={20} className="mr-2" /> New Debt{" "}
             </motion.button>{" "}
@@ -365,7 +365,7 @@ export function AddLoanSheet({
             whileTap={{ scale: 0.98 }}
             type="submit"
             form="add-loan-form"
-            className="w-full py-4 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl text-[17px] shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full py-4 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[17px] shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
             disabled={!name || !amount || !date || !note || !selectedCategory}
           >
             Create Debt
@@ -410,21 +410,21 @@ export function AddLoanSheet({
               <button
                 type="button"
                 onClick={() => setRepaymentType("one-time")}
-                className={`py-2.5 rounded-lg text-[11px] sm:text-[13px] font-bold border transition-all px-1 ${repaymentType === "one-time" ? "bg-primary border-primary text-primary-foreground" : "bg-background border-border text-text-secondary"}`}
+                className={`py-2.5 rounded-xl text-[11px] sm:text-[13px] font-bold border transition-all px-1 ${repaymentType === "one-time" ? "bg-primary border-primary text-primary-foreground" : "bg-background border-border text-text-secondary"}`}
               >
                 One-Time
               </button>
               <button
                 type="button"
                 onClick={() => setRepaymentType("installments")}
-                className={`py-2.5 rounded-lg text-[11px] sm:text-[13px] font-bold border transition-all px-1 ${repaymentType === "installments" ? "bg-primary border-primary text-primary-foreground" : "bg-background border-border text-text-secondary"}`}
+                className={`py-2.5 rounded-xl text-[11px] sm:text-[13px] font-bold border transition-all px-1 ${repaymentType === "installments" ? "bg-primary border-primary text-primary-foreground" : "bg-background border-border text-text-secondary"}`}
               >
                 Installment
               </button>
               <button
                 type="button"
                 onClick={() => setRepaymentType("standard-emi")}
-                className={`py-2.5 rounded-lg text-[11px] sm:text-[13px] font-bold border transition-all px-1 ${repaymentType === "standard-emi" ? "bg-primary border-primary text-primary-foreground" : "bg-background border-border text-text-secondary"}`}
+                className={`py-2.5 rounded-xl text-[11px] sm:text-[13px] font-bold border transition-all px-1 ${repaymentType === "standard-emi" ? "bg-primary border-primary text-primary-foreground" : "bg-background border-border text-text-secondary"}`}
               >
                 Standard EMI
               </button>
@@ -1130,7 +1130,7 @@ export function LoanDetailSheet({
                   type="submit"
                   form="add-payment-form"
                   disabled={!paymentAmount || !paymentDate || !paymentNote || (paymentType === 'loan_payment' && !selectedCategory)}
-                  className="w-full py-4 bg-brand-gradient text-text-primary font-bold border-0 rounded-2xl text-[17px] shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full py-4 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[17px] shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {paymentType === "loan_payment" ? "Record Payment" : "Add Charge"}
                 </motion.button>

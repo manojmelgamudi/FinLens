@@ -267,7 +267,7 @@ export function WhatIfSimulator() {
           <button 
             onClick={handleRunPurchase}
             disabled={!purchaseAmount}
-            className="w-full bg-brand-gradient text-text-primary font-bold text-[16px] py-4 rounded-2xl disabled:opacity-50 transition-transform active:scale-95"
+            className="w-full bg-brand-gradient text-black font-bold text-[16px] py-4 rounded-2xl disabled:opacity-50 transition-transform active:scale-95"
           >
             Run Scenario
           </button>

@@ -1,5 +1,6 @@
 import toast from "react-hot-toast";
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { Capacitor } from "@capacitor/core";
 import { type UserProfile } from "@/src/features/core/types/types";
 import { auth, googleProvider } from "@/src/features/core/db/firebase";
 import { 
@@ -25,6 +26,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    // Playwright E2E Bypass
+    if (localStorage.getItem('E2E_TEST_MODE') === 'true') {
+      setUser({
+        uid: 'playwright-test-user',
+        displayName: 'Test User',
+        email: 'test@example.com',
+        photoURL: '',
+      });
+      setIsLoading(false);
+      return;
+    }
+
     // Process redirect result if returning from signInWithRedirect
     getRedirectResult(auth).catch((err) => {
       console.warn("Redirect authentication result info:", err);
@@ -60,6 +73,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signInWithGoogle = async () => {
     setIsLoading(true);
+
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const { FirebaseAuthentication } = await import('@capacitor-firebase/authentication');
+        await FirebaseAuthentication.signInWithGoogle();
+        return;
+      } catch (nativeError: any) {
+        console.error("Native Google Sign-In failed:", nativeError);
+        alert("Native Sign-In failed: " + (nativeError?.message || "Please check GoogleService-Info.plist configuration."));
+        setIsLoading(false);
+        return;
+      }
+    }
+
     try {
       googleProvider.setCustomParameters({ prompt: "select_account" });
       await signInWithPopup(auth, googleProvider);
@@ -103,6 +130,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = async () => {
     setIsLoading(true);
     try {
+      if (Capacitor.isNativePlatform()) {
+        const { FirebaseAuthentication } = await import('@capacitor-firebase/authentication');
+        await FirebaseAuthentication.signOut();
+      }
       await firebaseSignOut(auth);
     } catch (error) {
       console.error("Failed to sign out:", error);

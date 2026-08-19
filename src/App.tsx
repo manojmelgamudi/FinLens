@@ -102,7 +102,7 @@ const withTransition = (Component, disableSwipeBack = false) => (
 
 function RouteFallback() {
   return (
-    <div className="flex-1 w-full max-w-md mx-auto h-full bg-background px-5 pt-12 animate-pulse">
+    <div className="flex-1 w-full h-full bg-background px-5 pt-12 animate-pulse">
       <div className="h-8 w-40 rounded-xl bg-surface" />
       <div className="mt-8 space-y-4">
         <div className="h-32 rounded-[28px] bg-surface" />
@@ -285,7 +285,7 @@ export default function App() {
           <NavigationProvider>
           <SheetProvider>
             <div className="fixed inset-0 w-full h-full sm:bg-zinc-900 sm:flex sm:items-center sm:justify-center">
-              <div className="app-viewport transform w-full h-full bg-background sm:max-w-md sm:border-x sm:border-border sm:shadow-2xl relative selection:bg-primary/20">
+              <div className="app-viewport transform w-full h-full bg-background relative selection:bg-primary/20">
                 <Toaster position="top-center" containerStyle={{ top: 'calc(env(safe-area-inset-top, 0px) + 20px)', zIndex: 999999 }} />
                 <GlobalErrorBoundary>
                   <NotificationPopupHandler />

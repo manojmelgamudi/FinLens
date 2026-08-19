@@ -242,7 +242,7 @@ export function AddTransaction() {
           <motion.button
             whileTap={{ scale: 0.9 }}
             onClick={handleDelete}
-            className="p-2 -mr-2 text-white bg-white/20 rounded-full"
+            className="p-2 -mr-2 text-white bg-surface/20 rounded-full"
           >
             {" "}
             <Trash2 size={20} />{" "}
@@ -256,7 +256,7 @@ export function AddTransaction() {
           {/* Big Amount Area */}{" "}
           <div className="pt-2 pb-8 px-6 flex flex-col items-center">
             {" "}
-            <span className="text-[13px] font-bold text-blue-600 uppercase tracking-widest bg-white px-4 py-2 rounded-xl shadow-sm">
+            <span className="text-[13px] font-bold text-blue-600 uppercase tracking-widest bg-surface px-4 py-2 rounded-xl shadow-sm">
               {" "}
               {TYPE_LABELS[type]}{" "}
             </span>{" "}
@@ -494,7 +494,7 @@ export function AddTransaction() {
       </main>{" "}
       
       {newCategoryPrompt && (
-        <div className="fixed inset-0 bg-black/60 z-[120] flex items-center justify-center p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 bg-black/60 z-[120] flex items-center justify-center p-4">
           <div className="bg-surface w-full max-w-sm rounded-[24px] p-6 shadow-2xl border border-border">
             <h3 className="text-xl font-bold text-text-primary mb-4">New Category</h3>
             <input

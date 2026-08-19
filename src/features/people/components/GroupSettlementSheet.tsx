@@ -182,7 +182,7 @@ export function GroupSettlementSheet({
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onClose}
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/40"
       />
 
       <motion.div
@@ -303,7 +303,7 @@ export function GroupSettlementSheet({
                   onClick={() => setSelectedAccountId("none")}
                   className={`px-4 py-2 rounded-xl text-[14px] transition-colors shrink-0 ${
                     selectedAccountId === "none" || !selectedAccountId
-                      ? "bg-brand-gradient text-text-primary font-bold shadow-sm"
+                      ? "bg-brand-gradient text-black font-bold shadow-sm"
                       : "bg-surface text-text-primary font-medium hover:bg-surface/80"
                   }`}
                 >
@@ -315,7 +315,7 @@ export function GroupSettlementSheet({
                     onClick={() => setSelectedAccountId(acc.id)}
                     className={`px-4 py-2 rounded-xl text-[14px] transition-colors shrink-0 ${
                       selectedAccountId === acc.id
-                        ? "bg-brand-gradient text-text-primary font-bold shadow-sm"
+                        ? "bg-brand-gradient text-black font-bold shadow-sm"
                         : "bg-surface text-text-primary font-medium hover:bg-surface/80"
                     }`}
                   >

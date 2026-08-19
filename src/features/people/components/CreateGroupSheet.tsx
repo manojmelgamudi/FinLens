@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
+import { useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
 import { X, Users, Search, Plus, Check } from "lucide-react";
 import { db } from "@/src/features/core/db/db";
@@ -14,6 +15,7 @@ interface CreateGroupSheetProps {
 
 export function CreateGroupSheet({ isOpen, onClose }: CreateGroupSheetProps) {
   const [name, setName] = useState("");
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedMemberIds, setSelectedMemberIds] = useState<Set<string>>(new Set(["you"]));
   
@@ -74,18 +76,19 @@ export function CreateGroupSheet({ isOpen, onClose }: CreateGroupSheetProps) {
     });
     
     onClose();
+    navigate(`/group/${groupId}`);
   };
 
   if (!isOpen) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center">
+    <div className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center pt-[env(safe-area-inset-top,0px)]">
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onClose}
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/40"
       />
       
       <motion.div
@@ -99,7 +102,7 @@ export function CreateGroupSheet({ isOpen, onClose }: CreateGroupSheetProps) {
           <h2 className="text-xl font-bold relative z-10 text-white">New Group</h2>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/20 border border-white/20 backdrop-blur-sm flex items-center justify-center text-white active:scale-95 transition-transform relative z-10"
+            className="w-8 h-8 rounded-full bg-surface/20 border border-white/20 backdrop-blur-sm flex items-center justify-center text-white active:scale-95 transition-transform relative z-10"
           >
             <X size={18} />
           </button>

@@ -23,7 +23,7 @@ export function BottomNav() {
         replace={true}
         className={cn(
           "relative flex items-center justify-center transition-all duration-200 active:scale-95 h-[48px]",
-          isActive ? "bg-black/5 dark:bg-white/10 rounded-full px-4" : "w-[48px] rounded-full"
+          isActive ? "bg-black/5 dark:bg-surface/10 rounded-full px-4" : "w-[48px] rounded-full"
         )}
       >
         <div className="flex items-center justify-center">
@@ -51,11 +51,11 @@ export function BottomNav() {
   return (
     <nav 
       data-finlens-bottom-nav
-      className="relative z-50 flex-none w-full max-w-md mx-auto pointer-events-auto bg-surface border-t border-border/90 shadow-[0_-4px_16px_rgba(0,0,0,0.04)] pb-[env(safe-area-inset-bottom,20px)]"
+      className="fixed bottom-0 left-0 right-0 z-50 w-full pointer-events-auto bg-surface border-t border-border/90 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]"
     >
       <div 
         data-finlens-bottom-nav-control 
-        className="flex w-full items-center justify-between px-3 bg-surface h-[68px]"
+        className="flex w-full items-center justify-between px-3 bg-surface pt-2 pb-[calc(env(safe-area-inset-bottom)*0.85)]"
       >
         {navItems.map(renderItem)}
       </div>

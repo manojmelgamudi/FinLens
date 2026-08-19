@@ -102,7 +102,7 @@ export function BudgetsList() {
             <div className="flex items-center">
               <button
                 onClick={() => navigate(-1)}
-                className="p-2 -ml-2 mr-2 text-white hover:bg-white/20 rounded-full transition-colors"
+                className="p-2 -ml-2 mr-2 text-white hover:bg-surface/20 rounded-full transition-colors"
               >
                 <ChevronLeft size={24} />
               </button>
@@ -112,7 +112,7 @@ export function BudgetsList() {
             </div>
             <button
               onClick={() => setIsAddOpen(true)}
-              className="w-10 h-10 rounded-full bg-white/20 text-white flex items-center justify-center hover:bg-white/30 transition-colors"
+              className="w-10 h-10 rounded-full bg-surface/20 text-white flex items-center justify-center hover:bg-surface/30 transition-colors"
             >
               <Plus size={20} />
             </button>
@@ -296,7 +296,7 @@ function AddBudgetSheet({
         footer={
           <button
             onClick={handleSave}
-            className="w-full bg-brand-gradient text-text-primary font-bold border-0 py-4 rounded-[20px] font-bold shadow-sm"
+            className="w-full bg-brand-gradient text-black font-bold border-0 py-4 rounded-[20px] font-bold shadow-sm"
           >
             Save Budget
           </button>
@@ -432,7 +432,7 @@ function BudgetDetailSheet({
           <div className="flex-none flex items-center justify-between px-4 pt-5 pb-4 border-b border-border/50 bg-surface z-10 sticky top-0">
             <div className="flex items-center space-x-4">
               <div
-                className={`w-14 h-14 rounded-full flex items-center justify-center shadow-md ${isOver ? "bg-danger text-white" : isWarning ? "bg-warning text-white" : "bg-brand-gradient text-text-primary font-bold border-0"}`}
+                className={`w-14 h-14 rounded-full flex items-center justify-center shadow-md ${isOver ? "bg-danger text-white" : isWarning ? "bg-warning text-white" : "bg-brand-gradient text-black font-bold border-0"}`}
               >
                 <Target size={24} />
               </div>
