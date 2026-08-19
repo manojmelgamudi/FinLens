@@ -223,7 +223,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
         Add FinLens to your Home Screen for quick access and an app-like experience.
       </p>
 
-      {isInstallPromptSupported ? (
+      {!!deferredPrompt ? (
         <div className="w-full flex flex-col items-center mt-4">
           <div className="bg-white/10 rounded-2xl p-6 backdrop-blur-sm border border-white/5 w-full text-center mb-8">
             <h3 className="text-white font-semibold text-[18px] mb-2">Native Installation</h3>
@@ -232,7 +232,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
             </p>
           </div>
           <Button 
-            onClick={promptInstall}
+            onClick={handleInstallClick}
             className="bg-white text-emerald-600 hover:bg-gray-100 font-bold active:scale-95 py-4 px-8 rounded-[20px] shadow-xl text-[16px] w-full"
           >
             Install FinLens
