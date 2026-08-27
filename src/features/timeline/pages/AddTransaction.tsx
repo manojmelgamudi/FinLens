@@ -1,12 +1,13 @@
 import { v4 as uuidv4 } from "uuid";
 import { useToast } from "@/src/features/core/context/ToastContext";
+import { getLocalTodayDate } from "@/src/features/core/utils/date-policy";
 import React, { useState, useEffect, useRef } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams, useLocation } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
   ChevronLeft,
   Camera,
-  Paperclip,
+  AlignLeft,
   Calendar,
   Tag as TagIcon,
   Wallet,
@@ -19,9 +20,11 @@ import {
 import { motion } from "motion/react";
 import { db } from "@/src/features/core/db/db";
 import { type TransactionType, type RecurringFrequency, type RecurringType } from "@/src/features/core/types/types";
+import { getCurrencyConfig } from "@/src/features/core/utils/utils";
 import { EventBus } from "@/src/features/core/services/EventBus";
 import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
 import { Button } from "@/src/features/core/components/Button";
+import { ReceiptSourcePicker } from "@/src/features/core/components/ReceiptSourcePicker";
 const TYPE_LABELS: Record<string, string> = {
   expense: "Expense",
   income: "Income",
@@ -49,6 +52,7 @@ const toLocalDatetime = (isoString?: string) => {
 export function AddTransaction() {
   const { toast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const [amount, setAmount] = useState("");
@@ -79,11 +83,8 @@ export function AddTransaction() {
   const [receiptUrl, setReceiptUrl] = useState("");
   const [isRecurring, setIsRecurring] = useState(false);
   const [recurringFrequency, setRecurringFrequency] = useState<RecurringFrequency>("monthly");
-  const [nextDueDate, setNextDueDate] = useState(() => {
-    const d = new Date();
-    d.setMonth(d.getMonth() + 1);
-    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-  });
+  const [nextDueDate, setNextDueDate] = useState(toLocalDatetime(new Date().toISOString()));
+  const [showReceiptPicker, setShowReceiptPicker] = useState(false);
   const amountRef = useRef<HTMLInputElement>(null);
   const accounts = useLiveQuery(() => db.accounts.toArray()) || [];
   const categories = useLiveQuery(() => db.categories.toArray()) || [];
@@ -142,8 +143,46 @@ export function AddTransaction() {
       }
       const personIdParam = searchParams.get("personId");
       if (personIdParam) setPersonId(personIdParam);
+      
+      // Handle native intent handoffs
+      const state = location.state as any;
+      if (state?.intent && state?.payload) {
+        const payload = state.payload;
+        if (state.type === 'expense') setType('expense');
+        if (state.type === 'income') setType('income');
+        
+        if (payload.amount) setAmount(payload.amount.toString());
+        if (payload.category) {
+          // Verify category exists, otherwise create it or leave blank
+          const catExists = categories.some(c => c.name.toLowerCase() === String(payload.category).toLowerCase());
+          if (catExists) {
+            setCategory(payload.category);
+          } else {
+            // For intents, we can auto-create the category to match Siri's expectation
+            const newCat = {
+              id: uuidv4(),
+              name: payload.category,
+              icon: "Tag",
+              color: "#6b7280",
+              type: "both" as any,
+              createdAt: Date.now(),
+              updatedAt: Date.now()
+            };
+            db.categories.add(newCat).then(() => {
+              setCategory(payload.category);
+            });
+          }
+        }
+        if (payload.note) setNote(payload.note);
+        if (payload.date) {
+           setDate(toLocalDatetime(payload.date));
+        }
+        
+        // Clear state so it doesn't loop on refresh
+        navigate(location.pathname, { replace: true, state: {} });
+      }
     }
-  }, [id, searchParams]);
+  }, [id, searchParams, location.state, categories, navigate, location.pathname]);
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!amount || isNaN(Number(amount))) return;
@@ -170,8 +209,10 @@ export function AddTransaction() {
       };
       if (id) {
         await TransactionEngine.update(id, transactionData);
+        toast(`${TYPE_LABELS[type]} updated`, "success");
       } else {
         await TransactionEngine.add(transactionData);
+        toast(`${TYPE_LABELS[type]} added`, "success");
         if (isRecurring) {
            let recurringType: RecurringType = "recurring_expense";
            if (isIncomeLike) {
@@ -209,45 +250,52 @@ export function AddTransaction() {
   const handleDelete = async () => {
     if (id) {
       await TransactionEngine.delete(id);
+      toast(`${TYPE_LABELS[type]} deleted`, "success");
       navigate(-1);
     }
   };
-  const handleReceiptUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setReceiptUrl(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
+  const handleReceiptUpload = (file: File) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setReceiptUrl(reader.result as string);
+      setShowReceiptPicker(false);
+    };
+    reader.readAsDataURL(file);
   };
   return (
-    <div className="flex flex-col h-full bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 text-white relative">
+    <div className="flex flex-col h-full bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] text-white relative">
       {" "}
       <header 
         className="flex items-center justify-between px-4 pb-4 z-10 w-full"
-        style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 0.75rem)' }}
+        style={{ paddingTop: 'var(--finlens-content-top-inset)' }}
       >
-        {" "}
-        <motion.button
-          whileTap={{ scale: 0.9 }}
-          onClick={() => navigate(-1)}
-          className="p-2 -ml-2 text-white/90 hover:text-white"
-        >
-          {" "}
-          <ChevronLeft size={28} strokeWidth={2.5} />{" "}
-        </motion.button>{" "}
-        {id && (
+        <div className="w-[44px] flex-shrink-0">
           <motion.button
             whileTap={{ scale: 0.9 }}
-            onClick={handleDelete}
-            className="p-2 -mr-2 text-white bg-surface/20 rounded-full"
+            onClick={() => navigate(-1)}
+            className="p-2 -ml-2 text-white/90 hover:text-white"
           >
-            {" "}
-            <Trash2 size={20} />{" "}
+            <ChevronLeft size={28} strokeWidth={2.5} />
           </motion.button>
-        )}{" "}
+        </div>
+
+        <div className="flex-1 flex justify-center">
+          <span className="inline-block text-[11px] font-bold text-white uppercase tracking-widest bg-surface/20 dark:bg-[#0F1728]/72 px-3 py-1.5 rounded-full border border-white/20 dark:border-white/10 shadow-sm backdrop-blur-sm">
+            {TYPE_LABELS[type] || (type ? type.replace(/_/g, ' ') : "TRANSACTION")}
+          </span>
+        </div>
+
+        <div className="w-[44px] flex justify-end flex-shrink-0">
+          {id && (
+            <motion.button
+              whileTap={{ scale: 0.9 }}
+              onClick={handleDelete}
+              className="p-2 -mr-2 text-white bg-surface/20 dark:bg-black/20 rounded-full"
+            >
+              <Trash2 size={20} />
+            </motion.button>
+          )}
+        </div>
       </header>{" "}
       <main className="flex-1 overflow-y-auto overflow-x-hidden z-0 flex flex-col">
         {" "}
@@ -255,15 +303,10 @@ export function AddTransaction() {
           {" "}
           {/* Big Amount Area */}{" "}
           <div className="pt-2 pb-8 px-6 flex flex-col items-center">
-            {" "}
-            <span className="text-[13px] font-bold text-blue-600 uppercase tracking-widest bg-surface px-4 py-2 rounded-xl shadow-sm">
-              {" "}
-              {TYPE_LABELS[type]}{" "}
-            </span>{" "}
-            <div className="mt-6 flex items-center justify-center text-white">
+            <div className="mt-2 flex items-center justify-center text-white relative">
               {" "}
               <span className="text-3xl font-medium mr-1 opacity-90">
-                ₹
+                {getCurrencyConfig().symbol}
               </span>{" "}
               <input
                 ref={amountRef}
@@ -272,15 +315,16 @@ export function AddTransaction() {
                 required
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-[200px] bg-transparent text-6xl font-bold focus:outline-none text-white text-center placeholder:text-white/40 tracking-tight"
+                style={{ width: `${Math.max(4, (amount?.toString() || "").length + 1.5)}ch` }}
+                className="bg-transparent text-[clamp(2.5rem,10vw,4rem)] font-bold focus:outline-none text-white text-center placeholder:text-white/40 tracking-tight border-none appearance-none shadow-none"
                 placeholder="0.00"
               />{" "}
             </div>{" "}
           </div>{" "}
-          <div className="flex-1 px-4 pt-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] space-y-5 bg-surface rounded-t-[32px] border-t border-border shadow-[0_-8px_30px_rgba(0,0,0,0.05)]">
+          <div className="flex-1 px-4 pt-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] space-y-5 bg-surface dark:bg-[#0f1728]/95 dark:backdrop-blur-xl rounded-t-[32px] border-t border-border dark:border-white/10 shadow-[0_-8px_30px_rgba(0,0,0,0.05)]">
             {" "}
             {/* Main Details */}{" "}
-            <div className="bg-background p-2 rounded-[32px] border border-border shadow-sm flex flex-col divide-y divide-border/50">
+            <div className="bg-background dark:bg-[#161E30]/75 p-2 rounded-[32px] border border-border dark:border-white/10 shadow-sm flex flex-col divide-y divide-border/50 dark:divide-white/5">
               {" "}
               <div className="flex items-center px-4 py-3">
                 {" "}
@@ -345,6 +389,7 @@ export function AddTransaction() {
                 <Calendar size={20} className="text-text-secondary mr-4" />{" "}
                 <input
                   type="datetime-local"
+                  max={getLocalTodayDate() + "T23:59"}
                   required
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
@@ -355,7 +400,7 @@ export function AddTransaction() {
             </div>{" "}
             {/* Recurring Toggle */}
             {!id && (
-              <div className="bg-background p-2 rounded-[32px] border border-border shadow-sm flex flex-col divide-y divide-border/50 mb-4">
+              <div className="bg-background dark:bg-[#161E30]/75 p-2 rounded-[32px] border border-border dark:border-white/10 shadow-sm flex flex-col divide-y divide-border/50 dark:divide-white/5 mb-4">
                 <div className="flex px-4 py-3 items-center justify-between">
                   <div className="flex items-center">
                     <Repeat size={20} className="text-text-secondary mr-4" />
@@ -406,20 +451,19 @@ export function AddTransaction() {
             )}
 
             {/* Optional Details */}{" "}
-            <div className="bg-background p-2 rounded-[32px] border border-border shadow-sm flex flex-col divide-y divide-border/50">
+            <div className="bg-background dark:bg-[#161E30]/75 p-2 rounded-[32px] border border-border dark:border-white/10 shadow-sm flex flex-col divide-y divide-border/50 dark:divide-white/5">
               {" "}
               <div className="flex px-4 py-3">
-                {" "}
-                <Paperclip
+                <AlignLeft
                   size={20}
                   className="text-text-secondary mr-4 mt-0.5"
                 />{" "}
                 <textarea
-                  placeholder="Transaction Label / Notes (Required) *"
+                  placeholder="Transaction Label / Notes *"
                   rows={2}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  className="flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium text-text-primary placeholder:text-text-secondary/50 resize-none"
+                  className="flex-1 bg-transparent border-none focus:outline-none text-[16px] text-text-primary placeholder:text-text-secondary/60 resize-none"
                 />{" "}
               </div>{" "}
               <div className="flex items-center px-4 py-3">
@@ -450,32 +494,30 @@ export function AddTransaction() {
               )}{" "}
             </div>{" "}
             {/* Receipt Attachment */}{" "}
-            <div className="bg-background p-4 rounded-[32px] border border-border shadow-sm">
+            <div className="bg-background dark:bg-[#161E30]/75 p-4 rounded-[32px] border border-border dark:border-white/10 shadow-sm">
               {" "}
-              <label className="flex flex-col items-center justify-center w-full py-4 border-2 border-dashed border-border rounded-2xl text-text-secondary hover:stroke-brand-gradient hover:border-brand-gradient transition-colors cursor-pointer bg-surface/50">
-                {" "}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={handleReceiptUpload}
-                />{" "}
-                {receiptUrl ? (
-                  <img
-                    src={receiptUrl}
-                    alt="Receipt"
-                    className="max-h-32 rounded-lg object-contain"
-                  />
-                ) : (
-                  <>
-                    {" "}
-                    <Camera size={24} className="mb-2" />{" "}
-                    <span className="text-[14px] font-semibold">
-                      Attach Receipt
-                    </span>{" "}
-                  </>
-                )}{" "}
-              </label>{" "}
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={() => setShowReceiptPicker(true)}
+                  className="flex flex-col items-center justify-center w-full py-8 border-2 border-dashed border-white/20 rounded-2xl bg-white/5 hover:bg-white/10 active:bg-white/20 transition-all cursor-pointer"
+                >
+                  {receiptUrl ? (
+                    <img
+                      src={receiptUrl}
+                      alt="Receipt"
+                      className="max-h-32 rounded-lg object-contain"
+                    />
+                  ) : (
+                    <>
+                      <Camera size={24} className="mb-2" />
+                      <span className="text-[14px] font-semibold">
+                        Attach Receipt
+                      </span>
+                    </>
+                  )}
+                </button>
+              </div>{" "}
             </div>{" "}
             <div className="pt-2 pb-6">
               {" "}
@@ -494,15 +536,15 @@ export function AddTransaction() {
       </main>{" "}
       
       {newCategoryPrompt && (
-        <div className="fixed inset-0 bg-black/60 z-[120] flex items-center justify-center p-4">
-          <div className="bg-surface w-full max-w-sm rounded-[24px] p-6 shadow-2xl border border-border">
+        <div className="fixed inset-0 bg-black/60 dark:bg-black/80 z-[120] flex items-center justify-center p-4">
+          <div className="bg-surface dark:bg-[#1A2338] w-full max-w-sm rounded-[24px] p-6 shadow-2xl border border-border dark:border-white/10">
             <h3 className="text-xl font-bold text-text-primary mb-4">New Category</h3>
             <input
               type="text"
               placeholder="Category Name"
               value={newCategoryName}
               onChange={(e) => setNewCategoryName(e.target.value)}
-              className="w-full px-4 py-3 bg-background border border-border rounded-xl text-[16px] focus:outline-none focus:ring-2 focus:ring-primary/50 text-text-primary mb-6"
+              className="w-full px-4 py-3 bg-background dark:bg-[#0F1626] border border-border dark:border-white/10 rounded-xl text-[16px] focus:outline-none focus:ring-2 focus:ring-primary/50 text-text-primary mb-6"
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault();
@@ -530,6 +572,12 @@ export function AddTransaction() {
             </div>
           </div>
         </div>
+      )}
+      {showReceiptPicker && (
+        <ReceiptSourcePicker
+          onClose={() => setShowReceiptPicker(false)}
+          onFileSelected={handleReceiptUpload}
+        />
       )}
     
     </div>

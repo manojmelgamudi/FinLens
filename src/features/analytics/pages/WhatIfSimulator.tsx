@@ -2,7 +2,7 @@ import React, { useState, useMemo } from "react";
 import { ChevronLeft, RefreshCcw, TrendingUp, TrendingDown, ArrowRight, ShoppingCart, Briefcase, PlusCircle, CalendarDays, Calculator, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { AppLayout } from "@/src/features/core/components/AppLayout";
-import { formatCurrency } from "@/src/features/core/utils/utils";
+import { formatCurrency, getCurrencyConfig } from "@/src/features/core/utils/utils";
 import { useAnalyticsEngine } from "../utils/useAnalyticsEngine";
 import { simulateScenario, ScenarioConfig } from "../utils/scenarioEngine";
 
@@ -78,7 +78,7 @@ export function WhatIfSimulator() {
   };
 
   const header = (
- <header className="px-5 pb-4 pt-safe-top-16 glass-header sticky top-0 z-20 flex justify-between items-center">
+ <header className="px-5 pb-4 pt-safe-top-32 glass-header sticky top-0 z-20 flex justify-between items-center">
       <div className="flex items-center space-x-3">
         <button
           onClick={() => {
@@ -242,15 +242,20 @@ export function WhatIfSimulator() {
           </div>
 
           <div className="space-y-4 bg-surface p-5 rounded-3xl border border-border">
-            <div>
+            <div className="relative">
               <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Amount</label>
-              <input
-                type="number"
-                value={purchaseAmount}
-                onChange={e => setPurchaseAmount(e.target.value)}
-                placeholder="₹0.00"
-                className="w-full min-w-0 bg-background border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary focus:border-primary focus:ring-1 focus:ring-primary transition-all"
-              />
+              <div className="relative">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary font-medium text-[17px]">
+                  {getCurrencyConfig().symbol}
+                </span>
+                <input
+                  type="number"
+                  value={purchaseAmount}
+                  onChange={e => setPurchaseAmount(e.target.value)}
+                  placeholder={`${getCurrencyConfig().symbol}0.00`}
+                  className="w-full bg-background border border-border rounded-2xl pl-10 pr-4 py-3.5 text-[17px] text-text-primary focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                />
+              </div>
             </div>
             <div>
               <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">What is it?</label>

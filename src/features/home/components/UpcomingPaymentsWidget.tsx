@@ -10,6 +10,7 @@ import { RecurringOccurrenceService } from "@/src/features/recurring/services/Re
 import { PaymentActionSheet } from "@/src/features/recurring/components/PaymentActionSheet";
 import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
 import { resolveFinancialEmoji } from "@/src/features/timeline/utils/financialEmoji";
+import { getFinancialMovementColor } from "@/src/features/core/utils/financialColors";
 
 import { useDynamicNotifications, UpcomingItem } from "@/src/features/notifications/hooks/useDynamicNotifications";
 import { TransactionListItem } from "@/src/features/timeline/components/TransactionListItem";
@@ -53,16 +54,16 @@ export function UpcomingPaymentsWidget() {
 
 
   const getDueIndicator = (days: number, isOverdue: boolean) => {
-    if (isOverdue) return <span className="text-[11px] font-bold text-red-500 bg-red-500/10 px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap">Overdue</span>;
-    if (days === 0) return <span className="text-[11px] font-bold text-red-500 bg-red-500/10 px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap">Today</span>;
-    if (days === 1) return <span className="text-[11px] font-bold text-orange-500 bg-orange-500/10 px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap">Tomorrow</span>;
-    return <span className="text-[11px] font-bold text-blue-500 bg-blue-500/10 px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap">{days} Days</span>;
-  };
-
-  const getAmountColor = (type: string) => {
-    if (["income", "refund", "loan_received"].includes(type)) return "text-green-500";
-    if (["transfer", "adjustment"].includes(type)) return "text-text-primary";
-    return "text-red-500";
+    const { textClass, bgClass } = getFinancialMovementColor({
+      type: "neutral",
+      status: isOverdue ? "overdue" : "upcoming"
+    });
+    const classStr = `text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap ${textClass} ${bgClass}`;
+    
+    if (isOverdue) return <span className={classStr}>Overdue</span>;
+    if (days === 0) return <span className={classStr}>Today</span>;
+    if (days === 1) return <span className={classStr}>Tomorrow</span>;
+    return <span className={classStr}>{days} Days</span>;
   };
 
   return (

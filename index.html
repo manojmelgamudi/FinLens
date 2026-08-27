@@ -3,8 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/app-icon-master.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
-    <meta name="theme-color" content="#0ea5e9" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0, viewport-fit=cover" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="FinLens" />
@@ -12,6 +11,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#3b82f6" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#146bc5" />
     <title>FinLens — Personal Finance</title>
     
     <script>
@@ -39,26 +40,6 @@
           </linearGradient>
         </defs>
       </svg>
-      <style>
-        #splash {
-          position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999;
-          background-color: #f2f2f7;
-          animation: splash-fade-in 360ms ease-out both;
-        }
-        #splash img { animation: splash-mark-in 480ms cubic-bezier(.2,.8,.2,1) both; }
-        #splash h1 { color: #000000; font-family: sans-serif; font-size: 28px; font-weight: bold; margin: 0; letter-spacing: -0.02em; }
-        #splash p { color: #3c3c4399; font-family: sans-serif; font-size: 14px; font-weight: 600; letter-spacing: .08em; margin: 6px 0 0; text-transform: uppercase; }
-        @keyframes splash-fade-in { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes splash-mark-in { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
-        html.dark #splash { background-color: #000000; }
-        html.dark #splash h1 { color: #ffffff; }
-        html.dark #splash p { color: #ebebf599; }
-      </style>
-      <div id="splash">
-        <img src="/app-icon-master.png" alt="FinLens Logo" style="width:120px;height:120px;object-fit:cover;margin-bottom:16px;border-radius:22.5%;box-shadow:0 4px 12px rgba(0,0,0,0.1);" />
-        <h1>FinLens</h1>
-        <p>Finance, Clearly.</p>
-      </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

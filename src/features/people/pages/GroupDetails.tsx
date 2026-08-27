@@ -83,8 +83,8 @@ export function GroupDetails() {
 
   const header = (
     <>
-      <div className="bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[40px] shadow-sm relative overflow-hidden flex flex-col w-full text-white">
-      <header className="px-5 pt-[max(env(safe-area-inset-top,0px),16px)] pb-4 flex items-center justify-between relative z-50 w-full">
+      <div className="bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] rounded-b-[40px] shadow-sm dark:shadow-[0_12px_32px_rgba(0,0,0,0.18)] relative overflow-hidden flex flex-col w-full text-white">
+      <header className="px-5 pt-safe-top-32 pb-4 flex items-center justify-between relative z-50 w-full">
         <div className="flex items-center">
           <button
             onClick={() => navigate(-1)}
@@ -100,7 +100,7 @@ export function GroupDetails() {
         <div className="relative">
           <button 
             onClick={() => setIsMenuOpen(true)}
-            className="w-10 h-10 rounded-full bg-surface/20 border border-white/20 backdrop-blur-sm flex items-center justify-center text-white active:scale-95 transition-transform outline-none focus:outline-none [-webkit-tap-highlight-color:transparent] overflow-hidden"
+            className="w-10 h-10 rounded-full bg-surface/20 dark:bg-[#0F1728]/72 border border-white/20 dark:border-white/10 backdrop-blur-sm flex items-center justify-center text-white active:scale-95 transition-transform outline-none focus:outline-none [-webkit-tap-highlight-color:transparent] overflow-hidden dark:hover:bg-white/10"
           >
             <MoreVertical size={20} />
           </button>
@@ -153,7 +153,7 @@ export function GroupDetails() {
       </header>
 
       <div className="flex flex-col items-center relative z-10 text-center w-full px-5 pt-2 pb-10">
-        <p className="text-[13px] font-bold uppercase tracking-widest mb-2 bg-surface/20 px-4 py-2 rounded-xl border border-white/20 shadow-sm backdrop-blur-sm">
+        <p className="text-[13px] font-bold uppercase tracking-widest mb-2 bg-surface/20 dark:bg-[#0F1728]/72 px-4 py-2 rounded-xl border border-white/20 dark:border-white/10 shadow-sm backdrop-blur-sm">
           Total Group Expense
         </p>
         <p className="text-[40px] font-bold tracking-tight drop-shadow-sm">
@@ -293,7 +293,7 @@ export function GroupDetails() {
         )}
       </div>
 
-      <div className="fixed bottom-0 left-0 w-full px-5 pt-8 pb-4 bg-gradient-to-t from-background via-background/95 to-transparent pointer-events-none z-20">
+      <div className="fixed bottom-0 left-0 w-full px-5 pt-8 pb-[calc(env(safe-area-inset-bottom,0px)+24px)] bg-gradient-to-t from-background via-background/95 to-transparent pointer-events-none z-20">
         <div className="flex space-x-3 pointer-events-auto">
           <button
             onClick={() => {

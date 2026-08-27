@@ -2,10 +2,11 @@ import React, { useState } from "react";
 import { Paperclip, Share, X, Image as ImageIcon } from "lucide-react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
-import toast from "react-hot-toast";
+import { useToast } from "@/src/features/core/context/ToastContext";
 
 export function ReceiptViewer({ receiptUrl, label = "Receipt Attached" }: { receiptUrl?: string, label?: string }) {
   const [isOpen, setIsOpen] = useState(false);
+  const { toast } = useToast();
 
   if (!receiptUrl) return null;
 
@@ -22,12 +23,12 @@ export function ReceiptViewer({ receiptUrl, label = "Receipt Attached" }: { rece
             files: [file],
           });
         } else {
-          toast.error("Sharing not supported on this device");
+          toast("Sharing not supported on this device", "error");
         }
       }
     } catch (err) {
       console.error("Share failed", err);
-      toast.error("Failed to share receipt");
+      toast("Failed to share receipt", "error");
     }
   };
 

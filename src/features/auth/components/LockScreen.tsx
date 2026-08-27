@@ -1,105 +1,120 @@
 import React, { useState, useEffect } from "react";
 import { useAppLock } from "../context/AppLockContext";
-import { Lock,  Delete } from "lucide-react";
+import { Lock } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { APP_LOGO } from "@/src/features/core/constants/branding";
+import { PinKeypad } from "./PinKeypad";
+import { PinIndicators } from "./PinIndicators";
+import { RecoveryResetView } from "./RecoveryResetView";
+import { useToast } from "@/src/features/core/context/ToastContext";
 
 export function LockScreen() {
-  const { isLocked, unlock, verifyPin } = useAppLock();
+  const { isLocked, isChecking, verifyAndUnlock, failedAttempts, getCooldownRemaining } = useAppLock();
   const [pin, setPin] = useState("");
   const [error, setError] = useState(false);
+  const { toast } = useToast();
+  const [cooldown, setCooldown] = useState(getCooldownRemaining());
+  const [showRecovery, setShowRecovery] = useState(false);
+
+  useEffect(() => {
+    // Timer for cooldown
+    if (cooldown > 0) {
+      const interval = setInterval(() => {
+        const remaining = getCooldownRemaining();
+        setCooldown(remaining);
+      }, 1000);
+      return () => clearInterval(interval);
+    }
+  }, [cooldown, getCooldownRemaining]);
+
+  useEffect(() => {
+    // Update cooldown state when it changes from context
+    setCooldown(getCooldownRemaining());
+  }, [getCooldownRemaining, isLocked]);
 
   useEffect(() => {
     if (pin.length === 4) {
-      if (verifyPin(pin)) {
-        unlock();
-      } else {
-        setError(true);
-        setTimeout(() => {
+      const verify = async () => {
+        if (cooldown > 0) {
+          toast("Please wait before trying again.", "error");
           setPin("");
-          setError(false);
-        }, 500);
-      }
+          return;
+        }
+
+        const success = await verifyAndUnlock(pin);
+        if (!success) {
+          setError(true);
+          setTimeout(() => {
+            setPin("");
+            setError(false);
+          }, 500);
+        }
+      };
+      verify();
     }
-  }, [pin, verifyPin, unlock]);
+  }, [pin, verifyAndUnlock, cooldown, toast]);
 
   const handleKeyPress = (num: string) => {
-    if (pin.length < 4) {
+    if (pin.length < 4 && cooldown === 0) {
       setPin((p) => p + num);
     }
   };
 
   const handleDelete = () => {
-    setPin((p) => p.slice(0, -1));
+    if (cooldown === 0) {
+      setPin((p) => p.slice(0, -1));
+    }
   };
 
-  
+  const handleForgotPin = () => {
+    setShowRecovery(true);
+  };
 
-  if (!isLocked) return null;
+  // Do not render LockScreen if not locked or still checking
+  if (isChecking || !isLocked) return null;
 
   return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background"
-      >
-        <img
-          src={APP_LOGO}
-          alt="FinLens"
-          className="w-24 h-24 object-contain mb-6"
+    <div className="fixed inset-0 z-[9999] flex flex-col bg-gradient-to-br from-blue-900 via-cyan-900 to-emerald-900 overflow-hidden select-none">
+      <AnimatePresence>
+        {showRecovery && <RecoveryResetView onClose={() => setShowRecovery(false)} />}
+      </AnimatePresence>
+      <div className="flex-1 flex flex-col items-center justify-center p-6">
+        <div className="mb-12 flex flex-col items-center">
+          <img
+            src={APP_LOGO}
+            alt="FinLens"
+            className="w-24 h-24 object-contain mb-6 drop-shadow-lg"
+          />
+          <h2 className="text-2xl font-bold text-white mb-2">FinLens</h2>
+          {cooldown > 0 ? (
+            <p className="text-white/80 font-medium">Try again in {Math.ceil(cooldown / 1000)}s</p>
+          ) : (
+            <p className="text-white/80">Enter your PIN</p>
+          )}
+        </div>
+
+        <PinIndicators length={pin.length} error={error} />
+        
+        <PinKeypad 
+          onKeyPress={handleKeyPress} 
+          onDelete={handleDelete} 
+          disabled={cooldown > 0} 
         />
-        <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-6">
-          <Lock size={32} />
-        </div>
-        <h2 className="text-2xl font-bold text-text-primary mb-2">App Locked</h2>
-        <p className="text-text-secondary mb-8">Enter your PIN to continue</p>
 
-        <div className="flex gap-4 mb-12">
-          {[0, 1, 2, 3].map((i) => (
-            <motion.div
-              key={i}
-              animate={error ? { x: [-10, 10, -10, 10, 0] } : {}}
-              transition={{ duration: 0.4 }}
-              className={`w-4 h-4 rounded-full ${
-                i < pin.length ? "bg-primary" : "bg-border"
-              }`}
-            />
-          ))}
-        </div>
-
-        <div className="grid grid-cols-3 gap-6 max-w-[280px] mx-auto">
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
-            <button
-              key={num}
-              onClick={() => handleKeyPress(num.toString())}
-              className="w-16 h-16 rounded-full bg-surface border border-border text-2xl font-semibold flex items-center justify-center text-text-primary hover:bg-border/50 transition-colors active:scale-95"
+        <AnimatePresence>
+          {failedAttempts >= 3 && (
+            <motion.button
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              onClick={handleForgotPin}
+              className="mt-8 text-white/70 hover:text-white text-sm font-medium transition-colors"
             >
-              {num}
-            </button>
-          ))}
-          
-          <div className="w-16 h-16 flex items-center justify-center">
-            
-          </div>
-          
-          <button
-            onClick={() => handleKeyPress("0")}
-            className="w-16 h-16 rounded-full bg-surface border border-border text-2xl font-semibold flex items-center justify-center text-text-primary hover:bg-border/50 transition-colors active:scale-95"
-          >
-            0
-          </button>
-          
-          <button
-            onClick={handleDelete}
-            disabled={pin.length === 0}
-            className="w-16 h-16 rounded-full flex items-center justify-center text-text-secondary hover:bg-border/50 transition-colors active:scale-95 disabled:opacity-50"
-          >
-            <Delete size={28} />
-          </button>
-        </div>
-      </motion.div>
-    </AnimatePresence>
+              Forgot PIN?
+            </motion.button>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
   );
 }

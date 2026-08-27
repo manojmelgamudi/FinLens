@@ -1,6 +1,7 @@
 import Papa from 'papaparse';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { writeTextFile, shareContent, isNativeApp } from '@/src/native';
 import { db } from "@/src/features/core/db/db";
 import { recalculateBalances } from "@/src/features/accounts/utils/balances";
 
@@ -201,17 +202,25 @@ export async function downloadFinLensBackupCSV(): Promise<void> {
   const base64Payload = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
   csvContent += `\n# FINLENS_BACKUP:${base64Payload}\n`;
 
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
   const dateStr = new Date().toISOString().split("T")[0];
   const filename = `finlens_backup_${dateStr}.csv`;
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+
+  if (isNativeApp()) {
+    try {
+      const uri = await writeTextFile(filename, csvContent);
+      await shareContent({
+        title: 'Export FinLens CSV',
+        text: 'Here is your FinLens data export',
+        url: uri,
+        dialogTitle: 'Save or Share Export',
+      });
+    } catch (e) {
+      console.error('Error sharing file on native:', e);
+      throw new Error('Failed to share backup file on device');
+    }
+  } else {
+    await writeTextFile(filename, csvContent);
+  }
 }
 
 export async function downloadFinLensBackupPDF(): Promise<void> {
@@ -271,19 +280,26 @@ export async function downloadFinLensBackupPDF(): Promise<void> {
 export async function downloadFinLensBackup(): Promise<FinLensBackupPayload> {
   const payload = await createFinLensBackup();
   const jsonStr = JSON.stringify(payload, null, 2);
-  const blob = new Blob([jsonStr], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
   
   const dateStr = new Date().toISOString().split("T")[0];
   const filename = `finlens_complete_backup_${dateStr}.json`;
 
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  if (isNativeApp()) {
+    try {
+      const uri = await writeTextFile(filename, jsonStr);
+      await shareContent({
+        title: 'Export FinLens Backup',
+        text: 'Here is your FinLens JSON backup',
+        url: uri,
+        dialogTitle: 'Save or Share Backup',
+      });
+    } catch (e) {
+      console.error('Error sharing file on native:', e);
+      throw new Error('Failed to share backup file on device');
+    }
+  } else {
+    await writeTextFile(filename, jsonStr);
+  }
 
   return payload;
 }

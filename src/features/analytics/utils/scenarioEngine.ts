@@ -1,6 +1,7 @@
 import { Transaction, Account, RecurringItem, RecurringOccurrence, Loan, Budget, SavingsGoal } from "@/src/features/core/types/types";
 import { calculateForecastAnalytics, ForecastAnalyticsResult } from "./forecastEngine";
 import { v4 as uuidv4 } from "uuid";
+import { formatCurrency } from "@/src/features/core/utils/utils";
 
 export type ScenarioType = 
   | "PURCHASE" 
@@ -296,8 +297,4 @@ export function simulateScenario(
       summaryPoints
     }
   };
-}
-
-function formatCurrency(val: number) {
-  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(val);
 }

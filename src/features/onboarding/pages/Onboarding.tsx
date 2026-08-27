@@ -4,6 +4,7 @@ import { ChevronLeft, Check, PieChart, Users, Repeat, Image, FileText, FileSprea
 import { APP_LOGO } from "@/src/features/core/constants/branding";
 import { Button } from "@/src/features/core/components/Button";
 import { useAuth } from "@/src/features/auth/context/AuthContext";
+import { usePWAInstall } from "@/src/features/pwa/hooks/usePWAInstall";
 
 interface OnboardingProps {
   onComplete: () => void;
@@ -14,25 +15,8 @@ export function Onboarding({ onComplete }: OnboardingProps) {
   const [direction, setDirection] = useState(1);
   const [localName, setLocalName] = useState("");
   const { user, signInWithGoogle } = useAuth();
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
-
-  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || (window.navigator as any).standalone === true;
-
-  useEffect(() => {
-    const handleBeforeInstallPrompt = (e: any) => {
-      e.preventDefault();
-      setDeferredPrompt(e);
-    };
-    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-    return () => window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-  }, []);
-
-  const handleInstallClick = async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    setDeferredPrompt(null);
-  };
+  const { isInstalled, isIOS, isIOSSafari, canPrompt, installStatus, promptInstall } = usePWAInstall();
+  const [showIOSInstructions, setShowIOSInstructions] = useState(false);
 
   useEffect(() => {
     if (user?.displayName && !localName) {
@@ -54,10 +38,6 @@ export function Onboarding({ onComplete }: OnboardingProps) {
       localStorage.setItem("preferredLocalName", localName.trim());
     }
     onComplete();
-  };
-
-  const skipOnboarding = () => {
-    finishOnboarding();
   };
 
   const variants = {
@@ -90,7 +70,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
     // 0: Welcome
     <div key="page-0" className="flex flex-col items-center justify-center h-full text-center px-6">
       <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.1 }}>
-        <img src={APP_LOGO} alt="FinLens Logo" className="w-24 h-24 rounded-[22.5%] mb-6 mx-auto shadow-lg" />
+        <img src={APP_LOGO} alt="FinLens Logo" className="w-24 h-24 mb-6 mx-auto shadow-xl object-contain rounded-[22px]" />
       </motion.div>
       <h2 className="text-2xl font-bold text-white/95 tracking-tight mb-6">FinLens</h2>
       <h1 className="text-4xl font-bold text-white tracking-tight mb-3">Finance, Clearly.</h1>
@@ -173,7 +153,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
           <MessageSquare size={24} className="text-white" />
         </div>
       </div>
-      <h1 className="text-3xl font-bold text-white tracking-tight mb-4">AI Import.</h1>
+      <h1 className="text-3xl font-bold text-white tracking-tight mb-4">Import Transactions.</h1>
       <p className="text-[17px] text-white/80 font-medium leading-relaxed max-w-[300px]">
         Scan receipts, copy-paste bank statements, or type naturally. FinLens uses AI to automatically categorize and log it.
       </p>
@@ -218,53 +198,89 @@ export function Onboarding({ onComplete }: OnboardingProps) {
       <div className="w-14 h-14 bg-surface/10 rounded-full flex items-center justify-center mb-4 backdrop-blur-md self-center shrink-0">
         <Smartphone size={28} className="text-white" />
       </div>
-      <h1 className="text-[26px] font-bold text-white tracking-tight mb-2 text-center leading-tight">Add FinLens to Your Home Screen</h1>
-      <p className="text-white/80 text-center mb-6 text-[14px]">
-        Add FinLens to your Home Screen for quick access and an app-like experience.
-      </p>
-
-      {!!deferredPrompt ? (
-        <div className="w-full flex flex-col items-center mt-4">
-          <div className="bg-white/10 rounded-2xl p-6 backdrop-blur-sm border border-white/5 w-full text-center mb-8">
-            <h3 className="text-white font-semibold text-[18px] mb-2">Native Installation</h3>
-            <p className="text-white/70 text-[14px] leading-relaxed">
-              Your device supports quick installation. Tap the button below to add FinLens directly to your home screen!
-            </p>
-          </div>
-          <Button 
-            onClick={handleInstallClick}
-            className="bg-white text-emerald-600 hover:bg-gray-100 font-bold active:scale-95 py-4 px-8 rounded-[20px] shadow-xl text-[16px] w-full"
-          >
-            Install FinLens
-          </Button>
-        </div>
+      
+      {isInstalled ? (
+        <>
+          <h1 className="text-[26px] font-bold text-white tracking-tight mb-2 text-center leading-tight">FinLens is ready</h1>
+          <p className="text-white/80 text-center mb-6 text-[14px]">
+            FinLens is already installed on your device.
+          </p>
+        </>
       ) : (
-        <div className="w-full flex flex-col space-y-3 pb-8">
-          {[
-            { step: 1, title: "Open FinLens in your browser", desc: "Use your preferred browser on your phone." },
-            { step: 2, title: "Open the browser menu", desc: "Tap your browser's Share, Menu, or options button." },
-            { step: 3, title: "Choose Add to Home Screen", desc: "Look for 'Add to Home Screen' or a similar option." },
-            { step: 4, title: "Install the app", desc: "Confirm the prompt to add FinLens to your device." }
-          ].map((item) => (
-            <div key={item.step} className="flex items-start bg-white/10 rounded-2xl p-3 backdrop-blur-sm border border-white/5 shrink-0">
-              <div className="w-6 h-6 rounded-full bg-surface text-emerald-600 flex items-center justify-center font-bold text-[13px] shrink-0 mt-0.5 shadow-sm">
-                {item.step}
+        <>
+          <h1 className="text-[26px] font-bold text-white tracking-tight mb-2 text-center leading-tight">Add FinLens to Your Home Screen</h1>
+          <p className="text-white/80 text-center mb-6 text-[14px]">
+            Add FinLens to your Home Screen for quick access and an app-like experience.
+          </p>
+
+          {installStatus === "success" ? (
+            <div className="bg-white/10 rounded-2xl p-6 backdrop-blur-sm border border-white/5 w-full text-center mb-8">
+              <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-3">
+                <Check size={24} />
               </div>
-              <div className="ml-3">
-                <h3 className="text-white font-semibold text-[15px]">{item.title}</h3>
-                <p className="text-white/70 text-[13px] leading-tight mt-0.5">{item.desc}</p>
-              </div>
+              <h3 className="text-white font-semibold text-[18px] mb-2">✓ FinLens added</h3>
+              <p className="text-white/70 text-[14px] leading-relaxed">
+                FinLens is now available from your Home Screen.
+              </p>
             </div>
-          ))}
-        </div>
+          ) : (
+            <div className="w-full flex flex-col items-center mt-4">
+              <Button 
+                onClick={() => {
+                  if (canPrompt) {
+                    promptInstall();
+                  } else {
+                    setShowIOSInstructions(true);
+                  }
+                }}
+                className="bg-white text-black border border-black/20 hover:bg-gray-100 font-bold active:scale-95 py-4 px-8 rounded-[20px] shadow-xl text-[16px] w-full mb-4"
+              >
+                Add FinLens to Home Screen
+              </Button>
+            </div>
+          )}
+          
+          {showIOSInstructions && (
+            <div className="w-full flex flex-col space-y-3 pb-8 mt-4">
+              {isIOSSafari ? (
+                <>
+                  <div className="bg-white/10 rounded-2xl p-4 backdrop-blur-sm border border-white/5 w-full text-center mb-2">
+                    <p className="text-white text-[14px] leading-relaxed">
+                      To install on Safari:
+                    </p>
+                  </div>
+                  {[
+                    { step: 1, title: "Tap the Share button", desc: "It looks like a square with an arrow pointing up." },
+                    { step: 2, title: "Select Add to Home Screen", desc: "Scroll down the list to find it." },
+                    { step: 3, title: "Tap Add", desc: "Confirm the installation." }
+                  ].map((item) => (
+                    <div key={item.step} className="flex items-start bg-white/10 rounded-2xl p-3 backdrop-blur-sm border border-white/5 shrink-0">
+                      <div className="w-6 h-6 rounded-full bg-surface text-emerald-600 flex items-center justify-center font-bold text-[13px] shrink-0 mt-0.5 shadow-sm">
+                        {item.step}
+                      </div>
+                      <div className="ml-3">
+                        <h3 className="text-white font-semibold text-[15px]">{item.title}</h3>
+                        <p className="text-white/70 text-[13px] leading-tight mt-0.5">{item.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </>
+              ) : (
+                <div className="bg-white/10 rounded-2xl p-4 backdrop-blur-sm border border-white/5 w-full text-center">
+                  <p className="text-white text-[14px] leading-relaxed">
+                    To add FinLens to your Home Screen, open this page in a browser that supports Add to Home Screen, then use that browser's menu.
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+        </>
       )}
     </div>
   );
 
   const pages = [...basePages];
-  if (!isStandalone) {
-    pages.splice(1, 0, pwaPage);
-  }
+  pages.splice(pages.length - 1, 0, pwaPage);
 
   const nextStep = () => {
     if (currentStep < pages.length - 1) {
@@ -278,18 +294,14 @@ export function Onboarding({ onComplete }: OnboardingProps) {
   return (
     <div className="fixed inset-0 z-[9999] bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 flex flex-col overflow-hidden">
       {/* Top Bar */}
-      <div className="absolute top-0 left-0 right-0 p-4 pt-[max(env(safe-area-inset-top,0px),16px)] flex justify-between items-center z-50">
+      <div className="absolute top-0 left-0 right-0 px-5 pt-[calc(env(safe-area-inset-top,0px)+64px)] flex justify-between items-center z-50">
         {currentStep > 0 && currentStep < pages.length - 1 ? (
           <button onClick={prevStep} className="p-2 text-white/80 hover:text-white transition-colors rounded-full hover:bg-surface/10">
             <ChevronLeft size={28} />
           </button>
         ) : <div className="w-11" />}
         
-        {currentStep < pages.length - 1 && (
-          <button onClick={skipOnboarding} className="px-4 py-2 text-[16px] font-bold text-black/80 hover:text-black transition-colors rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md">
-            Skip
-          </button>
-        )}
+        <div className="w-11" />
       </div>
 
       {/* Pages */}

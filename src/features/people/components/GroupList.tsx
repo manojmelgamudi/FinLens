@@ -75,9 +75,9 @@ export function GroupList({ searchTerm, onGroupClick }: GroupListProps) {
                   {group.memberCount} members
                 </p>
                 <div
-                  className={`flex flex-col items-end text-[15px] font-medium shrink-0 ${
+                  className={`flex flex-col items-end text-[14px] font-medium ${
                     group.userBalance === 0 ? "text-text-secondary" : 
-                    group.userBalance > 0 ? "text-emerald-500" : "text-rose-500"
+                    group.userBalance > 0 ? "text-financial-income" : "text-financial-expense"
                   }`}
                 >
                   {group.userBalance === 0

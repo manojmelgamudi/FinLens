@@ -2,11 +2,16 @@ import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "motion/react";
 import { X, ArrowRightLeft, Folder, Camera, } from "lucide-react";
+import { getCurrencyConfig } from "@/src/features/core/utils/utils";
 import { DateUtils } from "@/src/features/core/utils/dateUtils";
+import { FieldLabel } from "@/src/features/core/components/FieldLabel";
+import { getLocalTodayDate } from "@/src/features/core/utils/date-policy";
 import { Button } from "@/src/features/core/components/Button";
 import { Person, Group, TransactionType, Transaction } from "@/src/features/core/types/types";
 import { db } from "@/src/features/core/db/db";
 import { useLiveQuery } from "dexie-react-hooks";
+import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
+import { ReceiptSourcePicker } from "@/src/features/core/components/ReceiptSourcePicker";
 
 interface GroupSettlementSheetProps {
   isOpen: boolean;
@@ -56,7 +61,10 @@ export function GroupSettlementSheet({
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(DateUtils.todayCalendarDate());
   const [description, setDescription] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const [selectedCategory, setSelectedCategory] = useState(
+    transactionToEdit?.category || ""
+  );
+  const [showReceiptPicker, setShowReceiptPicker] = useState(false);
   const [receiptUrl, setReceiptUrl] = useState("");
   const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
 
@@ -113,8 +121,6 @@ export function GroupSettlementSheet({
   const handleSave = async () => {
     const numAmount = parseFloat(amount);
     if (!payerId || !payeeId || payerId === payeeId || isNaN(numAmount) || numAmount <= 0) return;
-
-    const { TransactionEngine } = await import("@/src/features/timeline/utils/transactions");
 
     let txType: TransactionType = "group_settlement_paid";
     if (payerId === "you") {
@@ -192,16 +198,10 @@ export function GroupSettlementSheet({
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
         className="w-full sm:w-[500px] h-full sm:h-[80vh] sm:rounded-[32px] bg-background shadow-2xl relative z-10 flex flex-col overflow-hidden"
       >
-        <div className="flex-none pt-[max(env(safe-area-inset-top,0px),16px)] pb-5 px-5 border-b border-border/40 flex items-center justify-between bg-surface/50 backdrop-blur-md">
-          <h2 className="text-xl font-bold text-text-primary">
+        <div className="flex-none pt-safe-top-32 pb-6 px-5 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] flex flex-col items-center justify-center text-white rounded-b-[32px] relative shadow-sm">
+          <h2 className="text-xl font-bold relative z-10 text-white text-center">
             {transactionToEdit ? "Edit Settlement" : "Record Settlement"}
           </h2>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 rounded-full bg-surface border border-border flex items-center justify-center text-text-secondary active:scale-95 transition-transform"
-          >
-            <X size={18} />
-          </button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-5 space-y-6">
@@ -281,13 +281,19 @@ export function GroupSettlementSheet({
           </div>
 
           <div className="text-center mb-6">
-            <input
-              type="number"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              placeholder="0.00"
-              className="w-full text-center text-5xl font-bold bg-transparent border-none focus:outline-none text-text-primary mb-2"
-            />
+            <div className="mt-2 flex items-center justify-center text-text-primary">
+              <span className="text-3xl font-semibold mr-1 opacity-90">
+                {getCurrencyConfig().symbol}
+              </span>
+              <input
+                type="number"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                style={{ width: `${Math.max(4, (amount?.toString() || "").length + 1.5)}ch` }}
+                placeholder="0.00"
+                className="bg-transparent text-[clamp(2.5rem,10vw,4rem)] font-bold border-none focus:outline-none text-center mb-2 appearance-none shadow-none"
+              />
+            </div>
             <p className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest">
               Amount
             </p>
@@ -303,8 +309,8 @@ export function GroupSettlementSheet({
                   onClick={() => setSelectedAccountId("none")}
                   className={`px-4 py-2 rounded-xl text-[14px] transition-colors shrink-0 ${
                     selectedAccountId === "none" || !selectedAccountId
-                      ? "bg-brand-gradient text-black font-bold shadow-sm"
-                      : "bg-surface text-text-primary font-medium hover:bg-surface/80"
+                      ? "bg-brand-gradient text-black font-bold shadow-sm border border-transparent"
+                      : "bg-background border border-border text-text-primary font-medium hover:bg-surface/80"
                   }`}
                 >
                   None
@@ -315,8 +321,8 @@ export function GroupSettlementSheet({
                     onClick={() => setSelectedAccountId(acc.id)}
                     className={`px-4 py-2 rounded-xl text-[14px] transition-colors shrink-0 ${
                       selectedAccountId === acc.id
-                        ? "bg-brand-gradient text-black font-bold shadow-sm"
-                        : "bg-surface text-text-primary font-medium hover:bg-surface/80"
+                        ? "bg-brand-gradient text-black font-bold shadow-sm border border-transparent"
+                        : "bg-background border border-border text-text-primary font-medium hover:bg-surface/80"
                     }`}
                   >
                     {acc.name}
@@ -327,9 +333,9 @@ export function GroupSettlementSheet({
           )}
 
           <div>
-            <label className="block text-[13px] font-semibold text-text-secondary uppercase tracking-wider mb-2">
-              Category <span className="text-red-500">*</span>
-            </label>
+            <FieldLabel className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1" required>
+                Category
+            </FieldLabel>
             <div className="relative">
               <Folder
                 size={18}
@@ -339,7 +345,7 @@ export function GroupSettlementSheet({
                 required
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full pl-10 pr-8 py-3 bg-surface border-none rounded-xl text-[15px] focus:outline-none text-text-primary appearance-none cursor-pointer"
+                className="w-full pl-10 pr-8 py-3 bg-background border border-border rounded-xl text-[15px] focus:outline-none text-text-primary appearance-none cursor-pointer"
               >
                 <option value="" disabled>Select Category</option>
                 {sortedCategories.map((c) => (
@@ -353,26 +359,27 @@ export function GroupSettlementSheet({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[13px] font-semibold text-text-secondary uppercase tracking-wider mb-2">
-                Date <span className="text-red-500">*</span>
-              </label>
+              <FieldLabel className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1" required>
+                Date
+              </FieldLabel>
               <input
                 type="date"
+                max={getLocalTodayDate()}
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full bg-surface border-none rounded-xl px-4 py-3 text-[15px] text-text-primary focus:outline-none focus:ring-1 focus:ring-primary transition-all"
+                className="w-full bg-background border border-border rounded-xl px-4 py-3 text-[15px] text-text-primary focus:outline-none focus:ring-1 focus:ring-primary transition-all"
               />
             </div>
             <div>
-              <label className="block text-[13px] font-semibold text-text-secondary uppercase tracking-wider mb-2">
-                Transaction Label / Notes <span className="text-red-500">*</span>
-              </label>
+              <FieldLabel className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1" required>
+                Transaction Label / Notes
+              </FieldLabel>
               <input
                 type="text"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Description"
-                className="w-full bg-surface border-none rounded-xl px-4 py-3 text-[15px] text-text-primary focus:outline-none focus:ring-1 focus:ring-primary transition-all"
+                className="w-full bg-background border border-border rounded-xl px-4 py-3 text-[15px] text-text-primary focus:outline-none focus:ring-1 focus:ring-primary transition-all"
               />
             </div>
           </div>
@@ -381,20 +388,11 @@ export function GroupSettlementSheet({
             <label className="text-[12px] font-semibold text-text-secondary uppercase tracking-widest mb-2 block">
               Attachment
             </label>
-            <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative">
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) {
-                    const reader = new FileReader();
-                    reader.onloadend = () => setReceiptUrl(reader.result as string);
-                    reader.readAsDataURL(file);
-                  }
-                }}
-              />
+            <button
+              type="button"
+              onClick={() => setShowReceiptPicker(true)}
+              className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative"
+            >
               {receiptUrl ? (
                 <img src={receiptUrl} alt="Receipt" className="max-h-full object-contain" />
               ) : (
@@ -403,7 +401,7 @@ export function GroupSettlementSheet({
                   <span className="text-[14px] font-semibold text-text-secondary">Attach Receipt</span>
                 </>
               )}
-            </label>
+            </button>
           </div>
         </div>
 
@@ -413,6 +411,20 @@ export function GroupSettlementSheet({
           </Button>
         </div>
       </motion.div>
+
+      {showReceiptPicker && (
+        <ReceiptSourcePicker
+          onClose={() => setShowReceiptPicker(false)}
+          onFileSelected={(file) => {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              setReceiptUrl(reader.result as string);
+              setShowReceiptPicker(false);
+            };
+            reader.readAsDataURL(file);
+          }}
+        />
+      )}
     </div>,
     document.body
   );

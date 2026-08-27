@@ -5,11 +5,13 @@ import { CheckCircle2, X, Calendar, DollarSign, Clock, AlertCircle, ArrowUpRight
 import { db } from "@/src/features/core/db/db";
 import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
 import { PaymentReminderSync } from "@/src/features/notifications/services/PaymentReminderSync";
-import toast from "react-hot-toast";
+import { useToast } from "@/src/features/core/context/ToastContext";
+import { formatCurrency } from "@/src/features/core/utils/utils";
 
 export function PaymentNotificationDeepLinkHandler() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [paymentDetails, setPaymentDetails] = useState<any | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -82,10 +84,10 @@ export function PaymentNotificationDeepLinkHandler() {
 
       // If test payment notification or unknown
       if (rawPaymentId === "test_notification" || rawPaymentId === "test_tx") {
-        toast.success("Test Lock Screen Push Notification received successfully!");
+        toast("Test Lock Screen Push Notification received successfully!", "success");
         clearQuery();
       } else {
-        toast.error("Payment details not found or already removed.");
+        toast("Payment details not found or already removed.", "error");
         clearQuery();
       }
     } catch (err) {
@@ -145,12 +147,12 @@ export function PaymentNotificationDeepLinkHandler() {
         });
       }
 
-      toast.success(`Payment "${paymentDetails.title}" marked as paid!`);
+      toast(`Payment "${paymentDetails.title}" marked as paid!`, "success");
       PaymentReminderSync.syncUpcomingPaymentReminders().catch(console.error);
       clearQuery();
     } catch (err) {
       console.error("[DeepLinkHandler] Error marking payment paid:", err);
-      toast.error("Failed to update payment status.");
+      toast("Failed to update payment status.", "error");
     }
   };
 
@@ -204,10 +206,10 @@ export function PaymentNotificationDeepLinkHandler() {
           </div>
 
           <div className="bg-background rounded-2xl p-4 my-4 space-y-3 border border-border">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-col">
               <span className="text-[14px] text-text-secondary font-medium">Amount</span>
-              <span className="text-[22px] font-extrabold text-text-primary">
-                ₹{Number(paymentDetails.amount || 0).toLocaleString("en-IN")}
+              <span className="text-[28px] font-bold text-text-primary tabular-nums tracking-tight">
+                {formatCurrency(Number(paymentDetails.amount || 0))}
               </span>
             </div>
 

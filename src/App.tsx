@@ -17,6 +17,13 @@ import { AuthProvider } from "@/src/features/auth/context/AuthContext";
 import { AppLockProvider } from "@/src/features/auth/context/AppLockContext";
 import { LockScreen } from "@/src/features/auth/components/LockScreen";
 import { GlobalErrorBoundary } from "@/src/features/core/components/GlobalErrorBoundary";
+import { CurrencyProvider, useCurrencySettings } from "@/src/features/core/context/CurrencyContext";
+
+const CurrencyReactiveContainer = ({ children }: { children: React.ReactNode }) => {
+  const { currencyKey } = useCurrencySettings();
+  return <div className="contents" key={currencyKey}>{children}</div>;
+};
+import { NativeActionProcessor } from "@/src/features/core/components/NativeActionProcessor";
 import { NotificationProvider } from "./features/notifications/store/NotificationStore";
 import { NotificationCenter } from "./features/notifications/components/NotificationCenter";
 import { NotificationRouter } from "./features/notifications/components/NotificationRouter";
@@ -32,19 +39,25 @@ try { NotificationGenerator.init(); } catch (e) { console.error(e); }
 try { ReminderEngine.init(); } catch (e) { console.error(e); }
 try { PaymentReminderSync.init(); } catch (e) { console.error(e); }
 import { SheetProvider } from "@/src/features/timeline/context/SheetContext";
+import { WidgetSnapshotService } from "@/src/features/widgets/services/WidgetSnapshotService";
+import { useAppLock } from "@/src/features/auth/context/AppLockContext";
 import { ToastProvider } from "@/src/features/core/context/ToastContext";
 import { Toaster } from "react-hot-toast";
-import { BottomNav } from "@/src/features/core/components/BottomNav";
+import { AppLayout } from "@/src/features/core/components/AppLayout";
+import { BottomNavigation } from "@/src/features/core/components/navigation/BottomNavigation";
 import { Home } from "@/src/features/home/pages/Home";
 import { TransactionsList } from "@/src/features/timeline/pages/TransactionsList";
 import { AddTransaction } from "@/src/features/timeline/pages/AddTransaction";
 import { Settings } from "@/src/features/settings/pages/Settings";
 import { NotificationSettings } from "@/src/features/settings/pages/NotificationSettings";
+import { SecuritySettings } from "@/src/features/settings/pages/SecuritySettings";
+import { SetupAppLock } from "@/src/features/settings/pages/SetupAppLock";
 import { BackupSettings } from "@/src/features/settings/pages/BackupSettings";
 import { Profile } from "@/src/features/settings/pages/Profile";
 import { People } from "@/src/features/people/pages/People";
 import { PersonLedger } from "@/src/features/people/pages/PersonLedger";
 import { GroupDetails } from "@/src/features/people/pages/GroupDetails";
+import { ArchivedPeople } from "@/src/features/people/pages/ArchivedPeople";
 import { LoansList } from "@/src/features/loans/pages/Loans";
 import { RecurringList } from "@/src/features/recurring/pages/Recurring";
 import { AccountsList } from "@/src/features/accounts/pages/Accounts";
@@ -55,8 +68,8 @@ import { Onboarding } from "@/src/features/onboarding/pages/Onboarding";
 import { PWAInstallPrompt } from "@/src/features/core/components/PWAInstallPrompt";
 import { SplashScreen } from "@/src/features/core/components/SplashScreen";
 
-const AiImport = lazy(() =>
-  import("@/src/features/import/pages/AiImport").then((module) => ({ default: module.AiImport })),
+const ImportTransactions = lazy(() =>
+  import("@/src/features/import/pages/ImportTransactions").then((module) => ({ default: module.ImportTransactions })),
 );
 const Analytics = lazy(() =>
   import("@/src/features/analytics/pages/Analytics").then((module) => ({ default: module.Analytics })),
@@ -157,8 +170,11 @@ function AnimatedRoutes() {
           <Route path="/search" element={withTransition(GlobalSearch)} />
           <Route path="/settings" element={withTransition(Settings, true)} />
           <Route path="/settings/backup" element={withTransition(BackupSettings)} />
+          <Route path="/settings/security" element={withTransition(SecuritySettings)} />
+          <Route path="/settings/security/setup" element={withTransition(SetupAppLock)} />
+          <Route path="/settings/archived-accounts" element={withTransition(ArchivedPeople)} />
           <Route path="/calendar" element={withTransition(FinancialCalendar)} />
-          <Route path="/import" element={withTransition(AiImport)} />
+          <Route path="/import" element={withTransition(ImportTransactions)} />
           <Route path="/add" element={withTransition(AddTransaction)} />
           <Route path="/edit/:id" element={withTransition(AddTransaction)} />
           <Route path="/person/:id" element={withTransition(PersonLedger)} />
@@ -173,7 +189,7 @@ function AnimatedRoutes() {
         </AnimatePresence>
       </div>
       <AnimatePresence>
-        {showBottomNav && <BottomNav />}
+        {showBottomNav && <BottomNavigation />}
       </AnimatePresence>
     </div>
   );
@@ -189,7 +205,24 @@ export default function App() {
   const [showOnboarding, setShowOnboarding] = useState<boolean | null>(null);
 
   useEffect(() => {
-    // Splash timer removed here, will hide after init
+    import("@/src/native").then(({ initializeAppLifecycle }) => {
+      initializeAppLifecycle(
+        () => console.log('FinLens native app resumed'),
+        () => console.log('FinLens native app paused')
+      );
+    });
+    
+    const handleSync = () => {
+      WidgetSnapshotService.triggerSnapshotUpdate();
+    };
+    window.addEventListener('trigger-sync', handleSync);
+    
+    // Initial load
+    WidgetSnapshotService.triggerSnapshotUpdate();
+    
+    return () => {
+      window.removeEventListener('trigger-sync', handleSync);
+    };
   }, []);
 
   useEffect(() => {
@@ -279,48 +312,64 @@ export default function App() {
     };
     init();
   }, []);
+  
   return (
     <MotionConfig reducedMotion="user" transition={{ type: "spring", stiffness: 360, damping: 32, mass: 0.7 }}>
+    <CurrencyProvider>
     <ThemeProvider defaultTheme="light">
       <ToastProvider>
       <AuthProvider>
         <NotificationSettingsProvider>
         <NotificationProvider>
         <AppLockProvider>
-        <BrowserRouter>
-          <NavigationProvider>
-          <SheetProvider>
-            <div className="fixed inset-0 w-full h-full sm:bg-zinc-900 sm:flex sm:items-center sm:justify-center">
-              <div className="app-viewport transform w-full h-full bg-background relative selection:bg-primary/20">
-                <Toaster position="top-center" containerStyle={{ top: 'calc(env(safe-area-inset-top, 0px) + 20px)', zIndex: 999999 }} />
-                <GlobalErrorBoundary>
-                  <NotificationPopupHandler />
-                  <PaymentNotificationDeepLinkHandler />
-                  {showOnboarding === false && <AnimatedRoutes />}
-                  <AnimatePresence>
-                    {showOnboarding === true && (
-                      <Onboarding onComplete={() => {
-                        localStorage.setItem("finlens_onboarding_completed", "true");
-                        setShowOnboarding(false);
-                      }} />
-                    )}
-                  </AnimatePresence>
-                </GlobalErrorBoundary>
-                <NotificationCenter />
-                <PWAInstallPrompt />
-                <LockScreen />
-                <AnimatePresence>{showSplash && <SplashScreen />}</AnimatePresence>
-              </div>
-            </div>
-          </SheetProvider>
-        </NavigationProvider>
-        </BrowserRouter>
+          <AppLockWrapper>
+            <BrowserRouter>
+              <NavigationProvider>
+              <SheetProvider>
+                <div className="fixed inset-0 w-full h-full sm:bg-zinc-900 sm:flex sm:items-center sm:justify-center">
+                  <CurrencyReactiveContainer>
+                    <div className="app-viewport transform w-full h-full bg-background relative selection:bg-primary/20">
+                      <Toaster position="top-center" containerStyle={{ top: 'calc(env(safe-area-inset-top, 0px) + 20px)', zIndex: 999999 }} />
+                      <GlobalErrorBoundary>
+                        <NativeActionProcessor />
+                        <NotificationPopupHandler />
+                        <PaymentNotificationDeepLinkHandler />
+                        {showOnboarding === false && <AnimatedRoutes />}
+                        <AnimatePresence>
+                          {showOnboarding === true && (
+                            <Onboarding onComplete={() => {
+                              localStorage.setItem("finlens_onboarding_completed", "true");
+                              setShowOnboarding(false);
+                            }} />
+                          )}
+                        </AnimatePresence>
+                      </GlobalErrorBoundary>
+                      <NotificationCenter />
+                      <PWAInstallPrompt />
+                      <LockScreen />
+                      <AnimatePresence>{showSplash && <SplashScreen />}</AnimatePresence>
+                    </div>
+                  </CurrencyReactiveContainer>
+                </div>
+              </SheetProvider>
+            </NavigationProvider>
+            </BrowserRouter>
+          </AppLockWrapper>
         </AppLockProvider>
         </NotificationProvider>
         </NotificationSettingsProvider>
       </AuthProvider>
       </ToastProvider>
     </ThemeProvider>
+    </CurrencyProvider>
     </MotionConfig>
   );
+}
+
+function AppLockWrapper({ children }: { children: React.ReactNode }) {
+  const { isChecking } = useAppLock();
+  if (isChecking) {
+    return <SplashScreen />; // Render splash while checking lock status
+  }
+  return <>{children}</>;
 }

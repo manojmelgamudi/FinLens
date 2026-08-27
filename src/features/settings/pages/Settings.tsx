@@ -4,6 +4,8 @@ import React, { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/src/features/auth/context/AuthContext";
 import { useTheme } from "@/src/features/core/context/ThemeContext";
+import { useCurrencySettings } from "@/src/features/core/context/CurrencyContext";
+import { CURRENCIES } from "@/src/features/core/utils/CurrencyRegistry";
 import { db } from "@/src/features/core/db/db";
 import {
   ChevronLeft,
@@ -42,6 +44,7 @@ import { AppLayout } from "@/src/features/core/components/AppLayout";
 import { PWAInstallPrompt } from "@/src/features/core/components/PWAInstallPrompt";
 import { FeedbackSuggestionsForm } from "../components/FeedbackSuggestionsForm";
 import { UserGuide } from "../components/UserGuide";
+import { GlobalStatementSheet } from "../components/GlobalStatementSheet";
 import {
   downloadFinLensBackup,
   downloadFinLensBackupCSV,
@@ -57,6 +60,8 @@ export function Settings() {
   /* Mock states for toggles */ const [_pinEnabled, _setPinEnabled] =
     useState(false);
     const backupInputRef = useRef<HTMLInputElement>(null);
+    const [showCurrencySheet, setShowCurrencySheet] = useState(false);
+    const { currencyConfig, setCurrency } = useCurrencySettings();
 
   const handleRestoreBackup = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -152,6 +157,7 @@ export function Settings() {
   const [showAbout, setShowAbout] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [showManageData, setShowManageData] = useState(false);
+  const [showStatementSheet, setShowStatementSheet] = useState(false);
   const [showFeedbackForm, setShowFeedbackForm] = useState(false);
   const [showUserGuide, setShowUserGuide] = useState(false);
   const [actionDialog, setActionDialog] = useState<{title: string; message: string} | null>(null);
@@ -507,12 +513,6 @@ export function Settings() {
               <div className="p-6 space-y-6">
                 <div className="flex justify-between items-center">
                   <h2 className="text-xl font-bold text-text-primary">Export Format</h2>
-                  <button
-                    onClick={() => setShowExportOptions(false)}
-                    className="p-2 bg-border rounded-full text-text-secondary active:scale-95 transition-transform"
-                  >
-                    <X size={20} />
-                  </button>
                 </div>
 
                 <div className="space-y-3">
@@ -546,6 +546,66 @@ export function Settings() {
             </motion.div>
           </motion.div>
         )}
+
+        {showCurrencySheet && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex flex-col justify-end"
+          >
+            <div 
+              className="absolute inset-0 bg-black/60 backdrop-blur-sm" 
+              onClick={() => setShowCurrencySheet(false)}
+            />
+            <motion.div
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ type: "spring", damping: 25, stiffness: 200 }}
+              className="relative bg-surface rounded-t-[32px] shadow-2xl pb-safe z-50 max-h-[85vh] flex flex-col"
+            >
+              <div className="p-6 pb-2 flex justify-between items-center shrink-0">
+                <h2 className="text-xl font-bold text-text-primary">Currency</h2>
+              </div>
+              <div className="p-6 pt-2 overflow-y-auto no-scrollbar space-y-2">
+                {CURRENCIES.map((c) => (
+                  <button
+                    key={c.code}
+                    onClick={() => {
+                      setCurrency(c.code);
+                      setShowCurrencySheet(false);
+                    }}
+                    className={`w-full flex items-center justify-between p-4 rounded-[20px] border transition-colors text-left ${
+                      currencyConfig.code === c.code 
+                        ? 'bg-primary/10 border-primary text-primary' 
+                        : 'bg-background border-border hover:bg-background/80 text-text-primary'
+                    }`}
+                  >
+                    <div className="flex items-center space-x-4">
+                      <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-[18px] ${
+                        currencyConfig.code === c.code ? 'bg-primary text-white' : 'bg-surface border border-border'
+                      }`}>
+                        {c.symbol}
+                      </div>
+                      <div>
+                        <div className="font-bold">{c.name}</div>
+                        <div className={`text-[13px] ${currencyConfig.code === c.code ? 'text-primary/80' : 'text-text-secondary'}`}>
+                          {c.code}
+                        </div>
+                      </div>
+                    </div>
+                    {currencyConfig.code === c.code && (
+                      <CheckCircle2 size={24} className="text-primary" />
+                    )}
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+
+        <GlobalStatementSheet isOpen={showStatementSheet} onClose={() => setShowStatementSheet(false)} />
       </AnimatePresence>
       <AppLayout hideBottomNav={false} header={null} className="bg-surface p-0">
         <div className="relative w-full">
@@ -653,11 +713,29 @@ export function Settings() {
                       <span className="text-[16px] font-bold text-text-primary">Investments</span>
                       <ChevronRight size={18} className="text-text-secondary" />
                     </Link>
+                    <Link to="/settings/archived-accounts" className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
+                      <span className="text-[16px] font-bold text-text-primary">Archived Accounts</span>
+                      <ChevronRight size={18} className="text-text-secondary" />
+                    </Link>
                   </div>
                 </section>
 
                 <section>
-                  <h3 className="text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2">Appearance</h3>
+                  <h3 className="text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2">Preferences</h3>
+                  
+                  <div className="flex flex-col mb-4">
+                    <button onClick={() => setShowCurrencySheet(true)} className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
+                      <div className="flex flex-col items-start text-left">
+                         <span className="text-[16px] font-bold text-text-primary">Currency</span>
+                         <span className="text-[13px] text-text-secondary mt-0.5">{currencyConfig.name} ({currencyConfig.symbol})</span>
+                      </div>
+                      <ChevronRight size={18} className="text-text-secondary" />
+                    </button>
+                  </div>
+
+                  <div className="mb-2">
+                    <span className="text-[16px] font-bold text-text-primary">Theme</span>
+                  </div>
                   <div className="flex space-x-2 py-2">
                     <button
                       onClick={() => setTheme("light")}
@@ -694,15 +772,25 @@ export function Settings() {
                 </section>
 
                 <section>
+                  <h3 className="text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2">Security</h3>
+                  <div className="flex flex-col">
+                    <Link to="/settings/security" className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
+                      <span className="text-[16px] font-bold text-text-primary">App Lock</span>
+                      <ChevronRight size={18} className="text-text-secondary" />
+                    </Link>
+                  </div>
+                </section>
+
+                <section>
                   <h3 className="text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2">Data & Sync</h3>
                   <div className="flex flex-col">
-                    <button onClick={() => setShowManageData(true)} className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
-                      <span className="text-[16px] font-bold text-text-primary">Manage Data</span>
+                    <button onClick={() => setShowStatementSheet(true)} className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
+                      <span className="text-[16px] font-bold text-text-primary">Statements & Reports</span>
                       <ChevronRight size={18} className="text-text-secondary" />
                     </button>
-                    <button onClick={handleResetData} className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
-                      <span className="text-[16px] font-bold text-red-500">Reset All Data</span>
-                      <ChevronRight size={18} className="text-red-300" />
+                    <button onClick={() => setShowManageData(true)} className="flex items-center justify-between py-4 hover:opacity-70 transition-opacity">
+                      <span className="text-[16px] font-bold text-text-primary">Manage Data</span>
+                      <ChevronRight size={18} className="text-text-secondary" />
                     </button>
                   </div>
                 </section>

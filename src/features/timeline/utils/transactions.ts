@@ -7,6 +7,7 @@ import {
   validateTransactionBalance,
 } from "@/src/features/accounts/utils/balances";
 import { EventBus } from "@/src/features/core/services/EventBus";
+import { validateCompletedTransactionDate } from "@/src/features/core/utils/date-policy";
 
 export const TransactionEngine = {
   async getDefaultCashAccountId(): Promise<string> {
@@ -37,6 +38,9 @@ export const TransactionEngine = {
     if (!accountId && ["expense", "income", "bill_payment", "subscription", "investment_buy", "investment_sell", "loan_given", "loan_received", "loan_payment", "interest"].includes(data.type)) {
       accountId = await this.getDefaultCashAccountId();
     }
+    
+    // Global Date Validation for completed transactions
+    validateCompletedTransactionDate(data.date);
 
     const newTx = {
       ...data,
@@ -81,6 +85,11 @@ export const TransactionEngine = {
       accountId = await this.getDefaultCashAccountId();
     } else if (!accountId && !data.type && ["expense", "income", "bill_payment", "subscription", "investment_buy", "investment_sell", "loan_given", "loan_received", "loan_payment", "interest"].includes(original.type)) {
       accountId = await this.getDefaultCashAccountId();
+    }
+
+    // Global Date Validation for completed transactions
+    if (data.date) {
+      validateCompletedTransactionDate(data.date);
     }
 
     const updatedData = { ...data, accountId };

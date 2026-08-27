@@ -1,5 +1,6 @@
 import { AnalyticsPeriod, DateRange, getPreviousPeriodRange } from "./periodUtils";
 import { SavingsGoal, Person } from "@/src/features/core/types/types";
+import { getCurrencyConfig } from "@/src/features/core/utils/utils";
 
 export interface CategoryChange {
   name: string;
@@ -141,15 +142,16 @@ export function generateFinancialReview(
   });
 
   const savingsChangeAmt = analytics.cashFlow.netCashFlow - analytics.cashFlow.previousNetCashFlow;
-  if (Math.abs(savingsChangeAmt) > 0) {
-    const formattedAmt = `₹${Math.abs(savingsChangeAmt).toLocaleString()}`;
-    if (savingsChangeAmt > 0) keyChanges.unshift(`Savings increased ${formattedAmt}`);
+  if (Math.abs(savingsChangeAmt) > 1000) {
+    const formattedAmt = `${getCurrencyConfig().symbol}${Math.abs(savingsChangeAmt).toLocaleString()}`;
+    if (savingsChangeAmt > 0) keyChanges.push(`You saved ${formattedAmt} more than last month! 👏`);
     else keyChanges.unshift(`Savings decreased ${formattedAmt}`);
   }
 
   // Wealth Change proxy (Net worth change ~ Net cash flow for the period)
   const wealthChange = analytics.cashFlow.netCashFlow; 
-  if (wealthChange > 0) keyChanges.push(`Net Worth increased ₹${wealthChange.toLocaleString()}`);
+  if (wealthChange > 0) keyChanges.push(`Net Worth increased ${getCurrencyConfig().symbol}${wealthChange.toLocaleString()}`);
+  else if (wealthChange < 0) keyChanges.push(`Net Worth decreased ${getCurrencyConfig().symbol}${Math.abs(wealthChange).toLocaleString()}`);
 
   const topCategories = [...analytics.spending.categories].sort((a: any, b: any) => b.amount - a.amount).slice(0, 3);
 

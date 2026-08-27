@@ -82,7 +82,7 @@ export function NotificationRouter({ type }: { type: string }) {
   if (!entity || entity.isDeleted) {
     return (
       <div className="flex-1 w-full h-full bg-background relative flex flex-col">
- <header className="px-5 pb-4 pt-safe-top-16 glass-header sticky top-0 z-10 flex items-center">
+ <header className="px-5 pb-4 pt-safe-top-32 glass-header sticky top-0 z-10 flex items-center">
           <button
             onClick={() => navigate(parentRoute, { replace: true })}
             className="p-2 -ml-2 mr-2 text-text-primary hover:bg-surface rounded-full transition-colors"
@@ -255,7 +255,7 @@ export function NotificationRouter({ type }: { type: string }) {
 
   return (
     <div className="flex-1 w-full h-full bg-background relative overflow-y-auto overflow-x-hidden">
- <header className="px-5 pb-4 pt-safe-top-16 glass-header sticky top-0 z-10 flex items-center">
+ <header className="px-5 pb-4 pt-safe-top-32 glass-header sticky top-0 z-10 flex items-center">
         <button
           onClick={() => navigate(parentRoute, { replace: true })}
           className="p-2 -ml-2 mr-2 text-text-primary hover:bg-surface rounded-full transition-colors"

@@ -51,9 +51,9 @@ const GUIDE_SECTIONS = [
   },
   {
     id: "ai-import",
-    title: "8. AI Import",
+    title: "8. Import Transactions",
     icon: Sparkles,
-    content: "AI Import helps turn supported financial information into FinLens data. You can import information from screenshots, PDFs, spreadsheets, or text. Always review the extracted information before saving it."
+    content: "Import Transactions helps turn supported financial information into FinLens data. You can import information from screenshots, PDFs, spreadsheets, or text. Always review the extracted information before saving it."
   },
   {
     id: "ask-finlens",
@@ -117,7 +117,7 @@ export function UserGuide({ onClose }: { onClose: () => void }) {
         </div>
       </header>
 
-      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-6 bg-background">
+      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 pt-6 pb-6 pb-safe-offset-6 bg-background">
         <AnimatePresence mode="wait">
           {!selectedSection ? (
             <motion.div

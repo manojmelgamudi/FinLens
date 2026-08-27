@@ -1,0 +1,774 @@
+Testing 111 images...
+
+--- Testing UPI Candidate: media_1787082494145.png ---
+================ OCR RAW TEXT ================
+Something went wrong
+
+‘We encountered an unexpected error.
+
+ReferenceError: require is not defined
+
+ReferenceError: require is not defined
+at Le (https://myfinlensapp.web.app/assets/Investments-CpmlFq50. js:1:521)
+at tx (https://myfinlensapp.web.app/assets/index-dkIRFiEz.js:49:48838)
+at n$ (https://myfinlensapp.web.app/assets/index-dkIRFiEz.js:49:71843)
+at Tte (https://myfinlensapp.web.app/assets/index-dkIRFiEz.js:49:82333)
+at une (https://myfinlensapp.web.app/assets/index-dkIRFiEz.js:49:118443)
+at Qge (https://myfinlensapp.web.app/assets/index-dkIRFiEz.js:49:117464)
+at C$ (https://myfinlensapp.web.app/assets/index-dkIRFiEz. js:49:117291)
+at ane (https://myfinlensapp.web.app/assets/index-dkIRFiEz. js:49:114030)
+at Cne (https://myfinlensapp.web.app/assets/index-dkIRFiEz.js:49:126221)
+at Bx (https://myfinlensapp.web.app/assets/index-dkIRFiEz. j5:49:124747)
+
+Reload App
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1787173772927.png ---
+================ OCR RAW TEXT ================
+Something went wrong
+
+We encountered an unexpected error.
+
+ReferenceError: Can't find variable: isInstallPromptSupported
+
+tyt@https://myfinlensapp.web.app/assets/index-1q-S@gzb.js:13448:92671
+tx@https://myfinlensapp.web.app/assets/index-1q-S@gzb 48839
+
+n$@https://myfinlensapp.web.app/assets/index-1q-S@gzb
+une@https://myfinlensapp.web.app/assets/index-1q-S@gzb.j
+Qge@https://myfinlensapp.web.app/assets/index-1q-S@gzb.js:49:117467
+C$@https://myfinlensapp.web.app/assets/index-1q-S@gzb.js:49:117294
+ane@https://myfinlensapp.web.app/assets/index-1q-S@gzb.js:49:114032
+bne@https://myfinlensapp.web.app/assets/index-1q-S8gzb.js:49:126099
+Tehttps://myfinlensapp.web.app/assets/index-1q-S0gzb.js:26:1647
+
+Reload App
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1787254758852.png ---
+================ OCR RAW TEXT ================
+[plugin:vite: import-analysis] Failed to resolve import “@capacitor/filesystem" from
+“src/App.tsx". Does the file exist?
+
+32 | import { loadDefaultCategories } from "@/src/features/core/utils/defaults";
+33 | import { App as CapacitorApp } from “@capacitor/app’
+
+|
+|
+34 | import { Filesystem } from “@capacitor/filesysten";
+| ~
+|
+|
+
+35
+36
+
+import { SharedContentBridge } from "@/src/features/inport/utils/SharedContentBridg:
+try {
+
+at TransfornPluginContext._formatLog (/Users/saikiranmediga/Desktop/MorkingVersio IDE App/Finlens Working- Vers
+at TransfornPluginContext.error (/Users/saikirannediga/Desktop/WorkingVersio IDE App/Finlens Working- Version/n
+at normalizeUrl (/Users/saikirannediga/Desktop/MorkingVersio IDE App/Finlens Working- Version/node modules/vite
+at process. processTicksAndRejections (node: internal/process/task_queues:104:5)
+
+at async <anonymous> (/Users/saikiranmediga/Desktop/MorkingVersio IDE App/FinLens Working= Version/node modules
+at async Promise.all (index 24)
+
+at async TransfornPluginContext. transform (/Users/saikirannediga/Desktop/WorkingVersio IDE App/Finlens Working-
+at async EnvironmentPluginContainer. transfor (/Users/saikirannediga/Desktop/WorkingVersio IDE App/Fintens Work
+at async loadAndTransforn (/Users/saikiranmediga/Desktop/MorkingVersio IDE App/Finlens Working- Version/node mo
+at async viteTransformiddleware (/Users/saikirannediga/Desktop/WorkingVersio IDE App/FinLens Working- Version/
+
+Click outside, press [Esc key, or fix the code to dismiss.
+You can also disable this overlay by setting server.har.overlay to false in vite. config. ts.
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1787336571899.png ---
+================ OCR RAW TEXT ================
+msTALMENTS | 6 0ct10, 2025
+
+7 iciCl Loan
+
+51,292.10
+
+£9 TIMELINE
+
+EMI Timeline
+
+oer #2 BRETT
+
+324,640.40
+
+2 %0.00
+
+PAY LUMPSUM
+
+Lumpsum
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1787336687864.png ---
+================ OCR RAW TEXT ================
+# Payments ~
+B Cash N
+
+£5 08/11/2026, 07:52 [=]
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1787336707146.png ---
+================ OCR RAW TEXT ================
+# Payments
+© select Account
+
+£5 08/11/2026, 07:34
+
+@ Pub
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1787336754209.png ---
+================ OCR RAW TEXT ================
+# Groceries ~
+
+6B cash “
+
+£ 08/09/2026, 15:54 [=]
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1787490770936.png ---
+================ OCR RAW TEXT ================
+PERSON
+
+2 Lent ~ Borrow Repayment
+
+SETTLEMENT PLAN
+
+rstament Stendardent
+
+TRANSACTION DATE
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1787490889415.png ---
+================ OCR RAW TEXT ================
+Frequency
+
+Daily
+
+Quarterly
+Next Due Date
+
+08/23/2026, 09:14
+
+£3 Reminders.
+
+Transaction Label / Notes (Optional)
+
+Weekly
+
+Yearly
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1787491109850.png ---
+================ OCR RAW TEXT ================
+GROUP EXPENSE
+
+Attach Receipt
+
+PAID BY SPLIT METHOD
+
+You Equally
+
+PAID FROM ACCOUNT (OPTIONAL)
+
+None Coan
+
+Split Summary
+
+Split equally among 2 people. You will be owed for their shares.
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1787491515653.png ---
+================ OCR RAW TEXT ================
+Account Name (e.g. HDFC)
+
+¥ Initial Balance (Optional)
+
+Account Type
+Cash Bank UPI Credit Card Wallet Loan
+
+Investment
+
+Color Code
+
+¢& Save Account
+
+==============================================
+Is text usable?  false
+
+--- Testing UPI Candidate: media_1787584838604.png ---
+================ OCR RAW TEXT ================
+® Capabilities
+
+0)
+&
+
+(ca)
+
+i
+JA)
+
+Accessory Transport Security
+
+Account Creation Requires Pho...
+
+App Attest Opt-In
+
+App Groups
+
+App Identifier for OS Data Tran...
+
+App Transport Security Excepti...
+
+Apple Pay
+
+Associated Domains
+
+Error Loading Capabilities
+
+App Groups
+
+Allows access to group containers that are shared among
+multiple related apps, and allows certain additional
+interprocess communication between the apps.
+
+No development team is set. Select a team in the Signing & Capabilities editor.
+
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1787585382704.png ---
+================ OCR RAW TEXT ================
+YX) 1 App Ofotensshus ) 0 Prob Besuecssdad S10 A & @
+
+GERRERIEED = < = a> s + CEES
+CORED © orn - bye
+
+> pus re
+9 capactorcontip eon BE preps >
+8 config Containing directory
+Bip debug Destination ox [ry t—
+i = fret
+- en L wd Worknaersio OE Avofos!
+> 8 FinLensShare pea ios e—— ©
+Rr os
+Package Dependencies. [RSS es 2 Project Document
+Co ema © ork von sans for Pa os Se .
+> ® capacitor-swift-pm 4.50 =
+Be es de 8 imi Prot bres
+os zs ®) + Cr
+[Ee— B
+pp— was 43 4g
+[IR ‘
+Bude dtr como Frere 5
+Varin 10 ‘
+wa 1 >
+mer
+ame ented
+
+rT———
+
+evelopment Assets.
+
++ © iter 00 wm» o
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1787585598165.png ---
+================ OCR RAW TEXT ================
+3 © Fitoashare 0 rane 179
+
+v8 ree 0 @Fiomstars © Signing & Capablties ©
+> pm punt
+£9 capacitorconig json + cootity (fl) osha Release
+8 conte
+Fos © sgn
+> hoo Fyre————
+
+> 8 FinLensShare
+
+Package Dependencies Team Sol Kian Mediga (Personal Team)
+
+> © CapApp-SPM local Bundle dentir comfinens.app FinLensshra
+> ® capacitor-swift-pm 550
+
+Provisioning role Xcode Managed Profle
+Signing Coricate Appla Development.
+
+Status 4 Communication with Appl fied
+Your team has no dvics rom wich genre
+roratanng prfte Commas devi 1 cee ar
+Mariaty ad dove 3 nCorfcte, deniers
+A retls hips deeper aol comisccoun]
+
+Try Agsin
+
+& No profes for ‘com fens pp FinLensShare”
+were fount
+
++ App Groups ©
+
+Apo Groups.
+[rEe——
+
++e
+
++ ©@Fiter 00 m»
+
+(ui)
+come lo
+me
+
+®
+
+[— BN
+Containing diectory
+Full pan fUserssakranmaciga/
+Desicop)
+WerkingVersio_IDE_Appfos]
+ApoiApp scodeprol
+Project Document
+Prefect armat Xcode 80 0
+[Er—
+Clos protic
+Encoding Minimize Project References
+
+Text Settings
+
+Inder Using Spaces
+wine .
+ES Indore
+
+ob
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1787586121725.png ---
+================ OCR RAW TEXT ================
+vB rep u
+Fo debug
+
+> App. -
+
+> 8 FinLenshare A
+
+Package Dependencies
+> CapacitorApp local
+
+> ® CapacitorFilesystem focal
+
+> & CapacitorfirebaseAuthentication Io
+> ® Capacitorkeyboard focal
+
+> & CapacitorLocalNotifications oc!
+
+> ® CapacitorShare loca!
+
+> & CapacitorSplashScreen loc:
+
+> ® CapacitorStatusBar loca
+
+> CapApp-SPM local "
+> absell 120240722000
+
+> © Apphuth 2.1.0
+
+> & AppCheck 11.3.1
+
+> & capacitor-swift-pm 25.0
+
+> @ Facebook 12.1.0
+
+> Firebase 1218.0
+
+> & GoogleAdsOnDeviceConversion 3.6.1
+> & GoogleAppMeasurement 12.150
+
+> ® GoogleDataTransport 10.11
+
+> & Googlesignin 5.2.0
+
+> ® GoogleUtiities 512
+
+> @ gRPC 169.1
+
+> & GTMAppAuth 50.0
+
+> ® GTMSessionFetcher 2.5.0
+
+> ® InteropForGoogle 101.0.
+
+> IONFilesystomLib 11.2
+
+> @ leveldb 1.22.5
+
+© Fintensshare ) (iPhone 17 Pro
+
+aon
+
+Signing & Capabil
+
+oes reese
+
+@ Automatica manage signing
+
+Team Sai Kian Mediga (Personal Tear)
+
+Bundle identifier com finians.app
+
+Provisioning rofl Xcode Managed Profle
+Signing Cortfcate Apple Development
+
+Status 4 Communication with Apple aed
+
+PT ea ———]
+Xcode could fnd any 105 App Develooment
+Drovisionng profs malehig com mans app.
+
+App Groups
+
+Jrp———
+
++¢
+
+<a>
+
+5
+
+Indoing | Pocessivg fies 4 & (
+
+~@Bl eo
+ae 109
+pr
+
+Containing directory
+Full pan Users/sakianmedigal
+Desktop!
+WorkingVersio_IDE App)
+FinLens_ Working-_ Version!
+ios/AppiApp.scodepro)
+Project Document
+Project Format Xcode 80
+organization
+Class profi
+
+Encoding Minimize Project Referer
+Text Settings
+
+indent Using Spaces.
+wns ag 4
+ES Ind
+
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1787587680600.png ---
+================ OCR RAW TEXT ================
+The project ‘App’ is damaged and
+cannot be opened. Examine the
+project file for invalid edits or
+unresolved source control
+conflicts.
+
+Path: [Users/saikiranmediga/
+Desktop/
+WorkingVersio_IDE_App/
+FinLens_Working-_Versionfios/
+App/App.xcodeproj
+
+Exception: -[__NSDictionaryM
+group]: unrecognized selector
+sent to instance 0x790bbach80
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1787771400270.png ---
+================ OCR RAW TEXT ================
+Something went wrong
+
+We encountered an unexpected error.
+
+ReferenceError: isSettled is not defined
+
+ReferenceError: isSettled is not defined
+
+at
+at
+at
+at
+at
+at
+at
+at
+at
+at
+
+PersonLedger (http://localhost:3000/src/features/peop
+Object. react_stack_bottom_frame (http://localhost:300
+renderWithHooks (http://localhost:3000/node_modules/.
+updateFunctionComponent (http://localhost:3000/node_m
+beginWork (http://localhost:3000/node_modules/.vite/d
+runWithFiberInDEV (http://localhost:3000/node_modules
+performUnitOfWork (http://localhost:3000/node_modules
+workLoopSync (http://localhost:3000/node_modules/.vit
+renderRootSync (http://localhost:3000/node_modules/.v
+performWorkOnRoot (http://localhost:3000/node_modules
+
+Reload App
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1787773023627.png ---
+================ OCR RAW TEXT ================
+# Utilities
+
+Cash
+
+£9 08/05/2026, 18:07
+
+Water
+
+© Tags (comma separated)
+
+DUE (OPT) mm/dd/yyyy, --:--
+
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1786972965710.png ---
+================ OCR RAW TEXT ================
+Add New
+
+Person
+
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1786972978544.png ---
+================ OCR RAW TEXT ================
+New Transaction
+
+Enter person's name
+
+08/17/2026, 09:22
+
+What was this for? (Required) *
+
+Save Person
+
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1786972991798.png ---
+================ OCR RAW TEXT ================
+New Transaction
+
+John Doe
+
+2+ Create "John Doe"
+
+08/17/2026, 09:22
+
+What was this for? (Required) *
+
+Save Person
+
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1786973004442.png ---
+================ OCR RAW TEXT ================
+New Transaction
+
+John Doe
+
++91 (IN) Phone
+
+Email
+
+Relationship
+
+Save Person
+
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1786973021928.png ---
+================ OCR RAW TEXT ================
+New Transaction
+
+A Lent
+
+0.00
+
+08/17/2026, 09:22
+
+What was this for? (Required) *
+
+Select Category
+
+Save Person
+
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1787335838343.png ---
+================ OCR RAW TEXT ================
+0 \Z
+
+Expense Income Recurring
+
+Upcoming
+
+You have 5 upcoming payments
+
+R N T E
+Receive EMI ... National Grid Pay Taxes Edu Loan
+Overdue Overdue Overdue Overdue 3 days remain
+2,665.17 60.00 %1,020.00 350.00 240.00
+
+This Month
+
+Spent this month Earned this month
+
+4,784.48 1,820.00
+
+€
+I
+
+(@ Home 0) jo
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1787336061795.png ---
+================ OCR RAW TEXT ================
+EEE
+
+7 WW X
+INSTALLMENTS Jan 25, 2026
+« Borrowed from Edu Loan
+PRINCIPAL OUTSTANDING
+%19,37,000.00 ¥3,52,362.00
+
+27 PAYMENTS 82% SETTLED
+
+7 80 0 0.00
+PAID PENDING OVERDUE INTEREST
+= TIMELINE PAY LUMPSUM
+EMI Timeline Lumpsum
+
+Jun ¥%1,37,500.00
+24 Lump Sum « © Paid © 7
+
+Jan ¥35,000.00
+16 Lump Sum « & Paid ©) 7
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1787336078788.png ---
+================ OCR RAW TEXT ================
+EEE
+
+7 WW X
+INSTALLMENTS Jan 25, 2026
+« Borrowed from Edu Loan
+PRINCIPAL OUTSTANDING
+%19,37,000.00 ¥3,52,362.00
+
+27 PAYMENTS 82% SETTLED
+
+7 80 0 0.00
+PAID PENDING OVERDUE INTEREST
+= TIMELINE PAY LUMPSUM
+EMI Timeline Lumpsum
+
+Jun ¥%1,37,500.00
+24 Lump Sum « © Paid © 7
+
+Jan ¥35,000.00
+16 Lump Sum « & Paid ©) 7
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1787336463333.png ---
+================ OCR RAW TEXT ================
+# Select Category
+Select Account
+
+£9 08/21/2026, 14:20
+
+0
+
+Recurring Transaction?
+
+@
+
+©
+
+DUE (OPT) mm/dd/yyyy, --:--
+
+==============================================
+Is text usable?  true
+
+--- Testing UPI Candidate: media_1787336486525.png ---
+================ OCR RAW TEXT ================
+# Select Category
+Select Account
+
+£9 08/21/2026, 14:20
+
+0
+
+Recurring Transaction?
+
+@
+
+©
+
+DUE (OPT) mm/dd/yyyy, --:--
+
+==============================================
+Is text usable?  true
+Done.

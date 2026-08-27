@@ -1,8 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 
 import { useToast } from "@/src/features/core/context/ToastContext";
 
 import { EventBus } from "@/src/features/core/services/EventBus";
+import { Transaction } from "@/src/features/core/types/types";
+import { getCurrencyConfig } from "@/src/features/core/utils/utils";
 
 export function NotificationPopupHandler() {
   const { toast } = useToast();
@@ -17,10 +19,10 @@ export function NotificationPopupHandler() {
       toast("Cloud sync failed.", "error");
     });
     EventBus.subscribe("ai_import_failed", () => {
-      toast("AI import failed.", "error");
+      toast("Import failed.", "error");
     });
-    EventBus.subscribe("large_expense_detected", (tx) => {
-      toast("Large expense detected: ₹" + tx.amount, "info");
+    EventBus.subscribe("large_expense_detected", (tx: Transaction) => {
+      toast(`Large expense detected: ${getCurrencyConfig().symbol}${tx.amount}`, "info");
     });
 
     

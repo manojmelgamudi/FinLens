@@ -6,8 +6,11 @@ import { Investment } from "@/src/features/core/types/types";
 import { v4 as uuidv4 } from "uuid";
 import { db } from "@/src/features/core/db/db";
 import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
+import { ReceiptSourcePicker } from "@/src/features/core/components/ReceiptSourcePicker";
+import { FieldLabel } from "@/src/features/core/components/FieldLabel";
 import { DateUtils } from "@/src/features/core/utils/dateUtils";
 import { useLiveQuery } from "dexie-react-hooks";
+import { useToast } from "@/src/features/core/context/ToastContext";
 interface RetirementFormProps {
   onClose: () => void;
   onBack: () => void;
@@ -18,11 +21,13 @@ export function RetirementForm({ onClose, onBack, editingInvestment }: Retiremen
   const [name, setName] = useState(editingInvestment?.name || "");
   const [investmentDate, setInvestmentDate] = useState(() => DateUtils.todayCalendarDate());
   const [note, setNote] = useState("");
+  const { toast } = useToast();
   const [subtype, setSubtype] = useState(editingInvestment?.subtype || "EPF");
   const [investedAmount, setInvestedAmount] = useState(editingInvestment?.investedAmount?.toString() || "");
   const [currentValue, setCurrentValue] = useState(editingInvestment?.currentValue?.toString() || "");
   const [notes, setNotes] = useState(editingInvestment?.notes || "");
   const [receiptUrl, setReceiptUrl] = useState(editingInvestment?.receiptUrl || "");
+  const [showReceiptPicker, setShowReceiptPicker] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("");
 
   const categories: any[] = useLiveQuery(() => db.categories.toArray()) || [];
@@ -84,6 +89,7 @@ export function RetirementForm({ onClose, onBack, editingInvestment }: Retiremen
         note: note || `Initial investment in ${name}`,
       });
     }
+    toast(editingInvestment ? "Retirement Fund updated" : "Retirement Fund added", "success");
     onClose();
   };
 
@@ -92,11 +98,11 @@ export function RetirementForm({ onClose, onBack, editingInvestment }: Retiremen
       title={
         <div className="flex items-center space-x-2">
           {!editingInvestment && (
-            <button onClick={onBack} className="p-1 -ml-2 text-text-secondary hover:text-text-primary rounded-lg hover:bg-surface">
+            <button onClick={onBack} className="p-1 -ml-2 text-white/80 hover:text-white rounded-lg hover:bg-white/10">
               <ChevronLeft size={20} />
             </button>
           )}
-          <span>{editingInvestment ? "Edit Retirement Fund" : "Add Retirement Fund"}</span>
+          <span>{editingInvestment ? "Edit Retirement Account" : "Add Retirement Account"}</span>
         </div>
       }
       onClose={onClose}
@@ -166,20 +172,11 @@ export function RetirementForm({ onClose, onBack, editingInvestment }: Retiremen
           <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">
             Attachment
           </label>
-          <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative">
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) {
-                  const reader = new FileReader();
-                  reader.onloadend = () => setReceiptUrl(reader.result as string);
-                  reader.readAsDataURL(file);
-                }
-              }}
-            />
+          <button
+            type="button"
+            onClick={() => setShowReceiptPicker(true)}
+            className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative"
+          >
             {receiptUrl ? (
               <img src={receiptUrl} alt="Receipt" className="max-h-full object-contain" />
             ) : (
@@ -188,7 +185,7 @@ export function RetirementForm({ onClose, onBack, editingInvestment }: Retiremen
                 <span className="text-[14px] font-semibold text-text-secondary">Attach Receipt</span>
               </>
             )}
-          </label>
+          </button>
         </div>
 
         <div>
@@ -204,9 +201,9 @@ export function RetirementForm({ onClose, onBack, editingInvestment }: Retiremen
 
         {!editingInvestment && (
           <div className="mb-4">
-            <label className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1">
-              Category <span className="text-red-500">*</span>
-            </label>
+              <FieldLabel className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1" required>
+                Category
+              </FieldLabel>
             <select
               required
               value={selectedCategory}
@@ -221,6 +218,20 @@ export function RetirementForm({ onClose, onBack, editingInvestment }: Retiremen
           </div>
         )}
       </div>
+
+      {showReceiptPicker && (
+        <ReceiptSourcePicker
+          onClose={() => setShowReceiptPicker(false)}
+          onFileSelected={(file) => {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              setReceiptUrl(reader.result as string);
+              setShowReceiptPicker(false);
+            };
+            reader.readAsDataURL(file);
+          }}
+        />
+      )}
     </SafeSheetLayout>
   );
 }

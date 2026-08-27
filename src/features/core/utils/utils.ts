@@ -5,11 +5,19 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+import { getCurrencyConfig } from "./CurrencyRegistry";
+export { getCurrencyConfig };
+
 export function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("en-IN", {
+  const config = getCurrencyConfig();
+  
+  // Some currencies like JPY don't use decimal digits
+  const minDigits = config.decimalDigits;
+  
+  return new Intl.NumberFormat(config.locale, {
     style: "currency",
-    currency: "INR",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    currency: config.code,
+    minimumFractionDigits: minDigits,
+    maximumFractionDigits: minDigits,
   }).format(amount);
 }

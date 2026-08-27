@@ -1,4 +1,3 @@
-import toast from "react-hot-toast";
 import { useToast } from "@/src/features/core/context/ToastContext";
 import React, { useState, useMemo, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -20,13 +19,16 @@ import {
   Activity,
   Edit2,
   Trash2,
+  Archive,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { ReceiptViewer } from "@/src/features/core/components/ReceiptViewer";
+
+import { FieldLabel } from "@/src/features/core/components/FieldLabel";
 import { SafeSheetLayout } from "@/src/features/core/components/SafeSheetLayout";
 import { AppLayout } from "@/src/features/core/components/AppLayout";
 import { db } from "@/src/features/core/db/db";
-import { formatCurrency } from "@/src/features/core/utils/utils";
+import { formatCurrency, getCurrencyConfig } from "@/src/features/core/utils/utils";
 import { getTransactionStyling } from "@/src/features/timeline/utils/iconMapping";
 import { TransactionDisplayIcon } from "@/src/features/timeline/components/TransactionDisplayIcon";
 import { resolveTransactionDisplay } from "@/src/features/timeline/utils/transactionDisplay";
@@ -40,12 +42,13 @@ import {
   Transaction,
 } from "@/src/features/core/types/types";
 import { DateUtils } from "@/src/features/core/utils/dateUtils";
+import { getLocalTodayDate } from "@/src/features/core/utils/date-policy";
+import { ReceiptSourcePicker } from "@/src/features/core/components/ReceiptSourcePicker";
 
 export function LoansList() {
-  const { toast } = useToast();
   const navigate = useNavigate();
   const loans =
-    useLiveQuery(() => db.loans.orderBy("createdAt").reverse().toArray()) || [];
+    useLiveQuery(() => db.loans.orderBy("createdAt").reverse().filter(l => !l.isArchived).toArray()) || [];
   const transactions =
     useLiveQuery(() =>
       db.transactions
@@ -91,7 +94,7 @@ export function LoansList() {
   return (
     <div className="flex flex-col absolute inset-0 w-full min-h-0 bg-background overflow-hidden">
       <div className="bg-background">
-        <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
+        <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] rounded-b-[32px] shadow-sm dark:shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
           <div className="px-6 pt-28 pb-6 flex items-center justify-between">
             <div className="flex items-center">
               <button
@@ -106,7 +109,7 @@ export function LoansList() {
             </div>
             <button
               onClick={() => setIsAddOpen(true)}
-              className="w-10 h-10 rounded-full bg-surface/20 text-white flex items-center justify-center hover:bg-surface/30 transition-colors"
+              className="w-10 h-10 rounded-full bg-surface/20 dark:bg-[#0F1728]/72 border border-transparent dark:border-white/10 text-white flex items-center justify-center hover:bg-surface/30 dark:hover:bg-white/10 transition-colors"
             >
               <Plus size={20} />
             </button>
@@ -260,11 +263,14 @@ export function AddLoanSheet({
   onClose: () => void;
   personId?: string;
 }) {
+  const { toast } = useToast();
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(() => DateUtils.getLocalDatetimeInput(new Date().toISOString()));
-  const [note, setNote] = useState("");
+  const [linkedAssetId, setLinkedAssetId] = useState("");
   const [receiptUrl, setReceiptUrl] = useState("");
+  const [showReceiptPicker, setShowReceiptPicker] = useState(false);
+  const [note, setNote] = useState("");
   const [repaymentType, setRepaymentType] = useState<"one-time" | "installments" | "standard-emi">("one-time");
   const [dueDate, setDueDate] = useState("");
   const [splitMethod, setSplitMethod] = useState<"months" | "amount">("months");
@@ -350,7 +356,7 @@ export function AddLoanSheet({
       onClose();
     } catch (err: any) {
       console.error(err);
-      toast.error(err.message || "An error occurred");
+      toast(err.message || "An error occurred", "error");
     }
   };
 
@@ -389,7 +395,7 @@ export function AddLoanSheet({
 
           <div className="relative">
             <span className="absolute left-5 top-1/2 -translate-y-1/2 text-text-secondary font-bold text-xl">
-              ₹
+              {getCurrencyConfig().symbol}
             </span>
             <input
               type="number"
@@ -439,6 +445,7 @@ export function AddLoanSheet({
               <input
                 type="datetime-local"
                 required
+                max={DateUtils.getLocalDatetimeInput(new Date().toISOString())}
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}
@@ -447,7 +454,7 @@ export function AddLoanSheet({
             </div>
             <div>
               <label className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1">
-                Transaction Label / Notes (Required) *
+                Transaction Label / Notes *
               </label>
               <input
                 type="text"
@@ -459,9 +466,9 @@ export function AddLoanSheet({
             </div>
 
             <div className="mb-4">
-              <label className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1">
-                Category <span className="text-red-500">*</span>
-              </label>
+              <FieldLabel className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1" required>
+                Category
+              </FieldLabel>
               <select
                 required
                 value={selectedCategory}
@@ -541,7 +548,7 @@ export function AddLoanSheet({
                       onChange={(e) => setEmiAmount(e.target.value)}
                       readOnly={splitMethod === "months"}
                       className={`w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px] ${splitMethod === "months" ? "opacity-50" : ""} max-w-full`}
-                      placeholder="₹ 0.00"
+                      placeholder={`${getCurrencyConfig().symbol} 0.00`}
                     />
                   </div>
                 </div>
@@ -617,7 +624,7 @@ export function AddLoanSheet({
                       Calculated EMI:
                     </span>
                     <span className="text-[16px] font-bold text-text-primary">
-                      ₹{emiAmount}
+                      {getCurrencyConfig().symbol}{emiAmount}
                     </span>
                   </div>
                 )}
@@ -639,20 +646,11 @@ export function AddLoanSheet({
               <label className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest block ml-1 mb-2">
                 Attachment
               </label>
-              <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative">
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) {
-                      const reader = new FileReader();
-                      reader.onloadend = () => setReceiptUrl(reader.result as string);
-                      reader.readAsDataURL(file);
-                    }
-                  }}
-                />
+              <button
+                type="button"
+                onClick={() => setShowReceiptPicker(true)}
+                className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative"
+              >
                 {receiptUrl ? (
                   <img src={receiptUrl} alt="Receipt" className="max-h-full object-contain" />
                 ) : (
@@ -661,11 +659,25 @@ export function AddLoanSheet({
                     <span className="text-[14px] font-semibold text-text-secondary">Attach Receipt</span>
                   </>
                 )}
-              </label>
+              </button>
             </div>
           </div>
         </form>
       </SafeSheetLayout>
+      
+      {showReceiptPicker && (
+        <ReceiptSourcePicker
+          onClose={() => setShowReceiptPicker(false)}
+          onFileSelected={(file) => {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              setReceiptUrl(reader.result as string);
+              setShowReceiptPicker(false);
+            };
+            reader.readAsDataURL(file);
+          }}
+        />
+      )}
     </>
   );
 }
@@ -679,6 +691,7 @@ export function LoanDetailSheet({
   onClose: () => void;
 }) {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const displayContext = useTransactionDisplayContext();
   const [activeTab, setActiveTab] = useState<"overview" | "schedule" | "documents">("overview");
 
@@ -756,7 +769,7 @@ export function LoanDetailSheet({
           allocatedPrincipal = Number(customPrincipal) || 0;
           allocatedInterest = Number(customInterest) || 0;
           if (allocatedPrincipal + allocatedInterest !== amt) {
-            toast.error("Custom allocation must sum up to total payment amount.");
+            toast("Custom allocation must sum up to total payment amount.", "error");
             return;
           }
         }
@@ -775,7 +788,7 @@ export function LoanDetailSheet({
       setPaymentAmount("");
     } catch (err: any) {
       console.error(err);
-      toast.error(err.message || "An error occurred");
+      toast(err.message || "An error occurred", "error");
     }
   };
   const handleCloseLoan = async () => {
@@ -842,12 +855,6 @@ export function LoanDetailSheet({
                 {loan.type === "given" ? "Lent Money" : "Borrowed Money"}
               </span>
             </div>
-            <button
-              onClick={onClose}
-              className="p-2 bg-background rounded-full text-text-secondary self-start active:scale-95 transition-transform"
-            >
-              <X size={20} />
-            </button>
           </div>
         }
       >
@@ -888,7 +895,7 @@ export function LoanDetailSheet({
                 </div>{" "}
               </div>{" "}
             </div>{" "}
-            {loan.status === "active" && (
+            {loan.status === "active" ? (
               <div className="grid grid-cols-2 gap-3 mt-4">
                 {" "}
                 <button
@@ -917,6 +924,26 @@ export function LoanDetailSheet({
                   <ArrowUpRight size={24} className="mb-1 text-danger" /> Add
                   Interest{" "}
                 </button>{" "}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-3 mt-4">
+                <button
+                  onClick={async () => {
+                    if (window.confirm("Are you sure you want to archive this debt? It will be moved to Archived Accounts.")) {
+                      try {
+                        await db.loans.update(loan.id!, { isArchived: true });
+                        toast.success("Debt archived successfully");
+                        onClose();
+                      } catch (err: any) {
+                        toast.error(err.message);
+                      }
+                    }
+                  }}
+                  className="flex flex-col items-center justify-center p-4 bg-surface border border-border text-text-primary rounded-[20px] font-bold transition-transform active:scale-95"
+                >
+                  <Archive size={24} className="mb-1 text-text-secondary" />
+                  Archive Debt
+                </button>
               </div>
             )}{" "}
           </div>{" "}
@@ -1163,7 +1190,7 @@ export function LoanDetailSheet({
                 <div className="relative">
                   {" "}
                   <span className="absolute left-5 top-1/2 -translate-y-1/2 text-text-secondary font-bold text-xl">
-                    ₹
+                    {getCurrencyConfig().symbol}
                   </span>{" "}
                   <input
                     type="number"
@@ -1256,7 +1283,7 @@ export function LoanDetailSheet({
 
                 <div className="space-y-1">
                   <label className="text-[13px] font-semibold text-text-secondary ml-1">
-                    Transaction Label / Notes (Required) *
+                    Transaction Label / Notes *
                   </label>
                   <input
                     type="text"
@@ -1276,6 +1303,7 @@ export function LoanDetailSheet({
                   <input
                     type="datetime-local"
                     required
+                    max={DateUtils.getLocalDatetimeInput(new Date().toISOString())}
                     value={paymentDate}
                     onChange={(e) => setPaymentDate(e.target.value)}
                     onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}
@@ -1284,9 +1312,9 @@ export function LoanDetailSheet({
                 </div>{" "}
                 {paymentType === "loan_payment" && (
                   <div className="mb-4">
-                    <label className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1">
-                      Category <span className="text-red-500">*</span>
-                    </label>
+                    <FieldLabel className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1" required>
+                      Category
+                    </FieldLabel>
                     <select
                       required
                       value={selectedCategory}

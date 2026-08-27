@@ -6,8 +6,11 @@ import { Investment, InvestmentType, InvestmentCategory } from "@/src/features/c
 import { v4 as uuidv4 } from "uuid";
 import { db } from "@/src/features/core/db/db";
 import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
+import { ReceiptSourcePicker } from "@/src/features/core/components/ReceiptSourcePicker";
+import { FieldLabel } from "@/src/features/core/components/FieldLabel";
 import { DateUtils } from "@/src/features/core/utils/dateUtils";
 import { useLiveQuery } from "dexie-react-hooks";
+import { useToast } from "@/src/features/core/context/ToastContext";
 interface MarketInvestmentFormProps {
   onClose: () => void;
   onBack?: () => void;
@@ -31,7 +34,10 @@ export function MarketInvestmentForm({
 }: MarketInvestmentFormProps) {
   const [name, setName] = useState(editingInvestment?.name || "");
   const [investmentDate, setInvestmentDate] = useState(() => DateUtils.todayCalendarDate());
-  const [note, setNote] = useState("");
+  const [notes, setNotes] = useState(editingInvestment?.notes || "");
+  const [receiptUrl, setReceiptUrl] = useState(editingInvestment?.receiptUrl || "");
+  const [showReceiptPicker, setShowReceiptPicker] = useState(false);
+  const { toast } = useToast();
 
   const [selectedCategory, setSelectedCategory] = useState("");
 
@@ -57,8 +63,6 @@ export function MarketInvestmentForm({
   const [currentValue, setCurrentValue] = useState(
     editingInvestment?.currentValue?.toString() || ""
   );
-  const [notes, setNotes] = useState(editingInvestment?.notes || "");
-  const [receiptUrl, setReceiptUrl] = useState(editingInvestment?.receiptUrl || "");
 
   const handleUnitsChange = (val: string) => {
     setUnits(val);
@@ -138,7 +142,7 @@ export function MarketInvestmentForm({
           investmentId: editingInvestment.id,
           units: numUnits,
           date: investmentDate,
-          note: note || `Initial investment in ${name}`,
+          note: notes || `Initial investment in ${name}`,
         });
       }
     } else {
@@ -158,11 +162,12 @@ export function MarketInvestmentForm({
           investmentId: newId,
           units: numUnits,
           date: investmentDate,
-          note: note || `Initial investment in ${name}`,
+          note: notes || `Initial investment in ${name}`,
         });
       }
     }
 
+    toast(editingInvestment ? "Asset updated successfully" : "Asset added successfully", "success");
     onClose();
   };
 
@@ -170,22 +175,19 @@ export function MarketInvestmentForm({
     <SafeSheetLayout
       title={
         <div className="flex items-center space-x-2">
-          {onBack && !editingInvestment && (
-            <button
-              onClick={onBack}
-              className="p-1 -ml-2 text-text-secondary hover:text-text-primary rounded-lg hover:bg-surface"
-            >
+          {!editingInvestment && (
+            <button onClick={onBack} className="p-1 -ml-2 text-white/80 hover:text-white rounded-lg hover:bg-white/10">
               <ChevronLeft size={20} />
             </button>
           )}
-          <span>{editingInvestment ? "Edit Asset" : "Add Market Asset"}</span>
+          <span>{editingInvestment ? "Edit Investment" : "Add Market Investment"}</span>
         </div>
       }
       onClose={onClose}
       footer={
         <button
           onClick={handleSave}
-          disabled={!name || !investmentDate || !note}
+          disabled={!name}
           className="w-full py-4 bg-brand-gradient text-black font-bold border-0 text-[17px] rounded-2xl shadow-sm hover:opacity-90 active:scale-95 transition-all disabled:opacity-50"
         >
           {editingInvestment ? "Update Asset" : "Save Asset"}
@@ -305,20 +307,11 @@ export function MarketInvestmentForm({
           <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">
             Attachment
           </label>
-          <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative">
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) {
-                  const reader = new FileReader();
-                  reader.onloadend = () => setReceiptUrl(reader.result as string);
-                  reader.readAsDataURL(file);
-                }
-              }}
-            />
+          <button
+            type="button"
+            onClick={() => setShowReceiptPicker(true)}
+            className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative"
+          >
             {receiptUrl ? (
               <img src={receiptUrl} alt="Receipt" className="max-h-full object-contain" />
             ) : (
@@ -327,9 +320,10 @@ export function MarketInvestmentForm({
                 <span className="text-[14px] font-semibold text-text-secondary">Attach Receipt</span>
               </>
             )}
-          </label>
+          </button>
         </div>
-                {/* Notes */}
+        
+        {/* Notes */}
         <div>
           <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">
             Transaction Label / Notes (Optional)
@@ -345,28 +339,9 @@ export function MarketInvestmentForm({
       
         {!editingInvestment && (
           <div className="mb-4">
-            <label className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1">
-              Category <span className="text-red-500">*</span>
-            </label>
-            <select
-              required
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px]"
-            >
-              <option value="" disabled>Select Category</option>
-              {sortedCategories.map((c: any) => (
-                <option key={c.id} value={c.name}>{c.name}</option>
-              ))}
-            </select>
-          </div>
-        )}
-      
-        {!editingInvestment && (
-          <div className="mb-4">
-            <label className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1">
-              Category <span className="text-red-500">*</span>
-            </label>
+            <FieldLabel className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1" required>
+              Category
+            </FieldLabel>
             <select
               required
               value={selectedCategory}
@@ -381,6 +356,20 @@ export function MarketInvestmentForm({
           </div>
         )}
       </div>
+
+      {showReceiptPicker && (
+        <ReceiptSourcePicker
+          onClose={() => setShowReceiptPicker(false)}
+          onFileSelected={(file) => {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              setReceiptUrl(reader.result as string);
+              setShowReceiptPicker(false);
+            };
+            reader.readAsDataURL(file);
+          }}
+        />
+      )}
     </SafeSheetLayout>
   );
 }

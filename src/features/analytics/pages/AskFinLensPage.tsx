@@ -128,7 +128,7 @@ export function AskFinLensPage() {
   };
 
   const header = (
- <header className="px-5 pb-4 pt-safe-top-16 glass-header sticky top-0 z-20 flex items-center space-x-3">
+ <header className="px-5 pb-4 pt-safe-top-32 glass-header sticky top-0 z-20 flex items-center space-x-3">
       <button
         onClick={() => navigate(-1)}
         className="p-2 -ml-2 rounded-full hover:bg-surface text-text-secondary transition-colors"

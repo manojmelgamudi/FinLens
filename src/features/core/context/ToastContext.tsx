@@ -38,18 +38,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               initial={{ opacity: 0, y: -50, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -20, scale: 0.9 }}
-              className={`pointer-events-auto flex items-center space-x-3 px-4 py-3 rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.12)] border backdrop-blur-md ${
-                t.type === "success"
-                  ? "bg-success-bg/95 border-success/30 text-success"
-                  : t.type === "error"
-                  ? "bg-danger-bg/95 border-danger/30 text-danger"
-                  : "bg-surface/95 border-border text-text-primary"
-              }`}
+              className="pointer-events-auto flex items-center space-x-3 px-4 py-3 rounded-full shadow-[0_8px_24px_rgba(0,0,0,0.18)] border border-white/10 bg-[#123B72] text-white"
             >
-              {t.type === "success" && <CheckCircle2 size={20} />}
-              {t.type === "error" && <AlertCircle size={20} />}
-              {t.type === "info" && <Info size={20} />}
-              <span className="text-[14px] font-medium">{t.message}</span>
+              {t.type === "success" && <CheckCircle2 size={20} color="#53D89A" />}
+              {t.type === "error" && <AlertCircle size={20} color="#FF6B78" />}
+              {t.type === "info" && <Info size={20} color="#72A9FF" />}
+              <span className="text-[14px] font-medium text-white">{t.message}</span>
             </motion.div>
           ))}
         </AnimatePresence>

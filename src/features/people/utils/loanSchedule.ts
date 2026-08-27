@@ -49,9 +49,20 @@ export function generatePersonLoanSchedule(
     let remainingPrincipal = p;
     const baseDateStr = rp.emiStartDate || transaction.date;
     let date = new Date((baseDateStr || "").includes("T") ? baseDateStr : `${baseDateStr || ""}T00:00:00`);
+    const initialDay = date.getDate();
+    
     for (let i = 1; i <= t; i++) {
       const currentDate = new Date(date);
-      date.setMonth(date.getMonth() + 1);
+      
+      // Advance by 1 month safely
+      const nextMonth = date.getMonth() + 1;
+      date.setMonth(nextMonth, 1); // Set to 1st of next month temporarily
+      
+      // Calculate last day of the new month
+      const lastDayOfNextMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+      
+      // Set to the initial day, or the last day of the month if it's shorter
+      date.setDate(Math.min(initialDay, lastDayOfNextMonth));
 
       let targetAmount = emi;
       if (i === t) {
@@ -134,9 +145,17 @@ export function generatePersonLoanSchedule(
       tDue = p + tInterest;
       const emi = tDue / t;
 
-      for (let i = 1; i <= t; i++) {
-        const currentDate = new Date(date);
-        date.setMonth(date.getMonth() + 1);
+    let date = new Date((baseDateStr || "").includes("T") ? baseDateStr : `${baseDateStr || ""}T00:00:00`);
+    const initialDay = date.getDate();
+
+    for (let i = 1; i <= t; i++) {
+      const currentDate = new Date(date);
+      
+      // Advance by 1 month safely
+      const nextMonth = date.getMonth() + 1;
+      date.setMonth(nextMonth, 1);
+      const lastDayOfNextMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+      date.setDate(Math.min(initialDay, lastDayOfNextMonth));
 
         let targetAmount = emi;
         if (i === t) {

@@ -21,7 +21,8 @@ import { SafeSheetLayout } from "@/src/features/core/components/SafeSheetLayout"
 import { SegmentedControl } from "@/src/features/core/components/SegmentedControl";
 import { AppLayout } from "@/src/features/core/components/AppLayout";
 import { db } from "@/src/features/core/db/db";
-import { formatCurrency } from "@/src/features/core/utils/utils";
+import { useToast } from "@/src/features/core/context/ToastContext";
+import { formatCurrency, getCurrencyConfig } from "@/src/features/core/utils/utils";
 import {
   Budget,
   BudgetPeriod,
@@ -97,7 +98,7 @@ export function BudgetsList() {
   return (
     <div className="flex flex-col absolute inset-0 w-full min-h-0 bg-background overflow-hidden">
       <div className="bg-background">
-        <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
+        <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] rounded-b-[32px] shadow-sm dark:shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
           <div className="px-6 pt-28 pb-6 flex items-center justify-between">
             <div className="flex items-center">
               <button
@@ -112,7 +113,7 @@ export function BudgetsList() {
             </div>
             <button
               onClick={() => setIsAddOpen(true)}
-              className="w-10 h-10 rounded-full bg-surface/20 text-white flex items-center justify-center hover:bg-surface/30 transition-colors"
+              className="w-10 h-10 rounded-full bg-surface/20 dark:bg-[#0F1728]/72 border border-transparent dark:border-white/10 text-white flex items-center justify-center hover:bg-surface/30 dark:hover:bg-white/10 transition-colors"
             >
               <Plus size={20} />
             </button>
@@ -244,6 +245,7 @@ function AddBudgetSheet({
   onClose: () => void;
   initialBudget?: Budget;
 }) {
+  const { toast } = useToast();
   const [name, setName] = useState(initialBudget?.name || "");
   const [amount, setAmount] = useState(initialBudget?.amount?.toString() || "");
   const [period, setPeriod] = useState<BudgetPeriod>(
@@ -285,6 +287,7 @@ function AddBudgetSheet({
         updatedAt: Date.now(),
       });
     }
+    toast(initialBudget?.id ? "Budget updated" : "Budget created", "success");
     onClose();
   };
   return (
@@ -319,10 +322,10 @@ function AddBudgetSheet({
                 onChange={(e) => setName(e.target.value)}
                 className="w-full px-5 py-4 bg-background border border-border rounded-2xl text-[17px] focus:outline-none focus:ring-2 focus:ring-primary/20"
               />{" "}
-              <div className="relative">
+              <div className="relative mt-2">
                 {" "}
-                <span className="absolute left-5 top-1/2 -translate-y-1/2 text-text-secondary font-bold">
-                  ₹
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-text-primary text-[24px] font-bold">
+                  {getCurrencyConfig().symbol}
                 </span>{" "}
                 <input
                   type="number"
@@ -406,11 +409,13 @@ function BudgetDetailSheet({
   onClose: () => void;
   spent: number;
 }) {
+  const { toast } = useToast();
   const [isEditing, setIsEditing] = React.useState(false);
   const [showConfirm, setShowConfirm] = React.useState(false);
 
   const deleteBudget = async () => {
     await db.budgets.update(budget.id, { isDeleted: true, updatedAt: Date.now() });
+    toast("Budget deleted", "success");
     onClose();
   };
 
@@ -445,12 +450,6 @@ function BudgetDetailSheet({
                 </span>
               </div>
             </div>
-            <button
-              onClick={onClose}
-              className="p-2 bg-background rounded-full text-text-secondary self-start"
-            >
-              <X size={20} />
-            </button>
           </div>
         }
       >

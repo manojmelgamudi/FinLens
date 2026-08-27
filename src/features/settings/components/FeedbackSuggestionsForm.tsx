@@ -5,7 +5,7 @@ import { FilterChip } from "@/src/features/core/components/FilterChip";
 import { feedbackService } from "../services/feedbackService";
 import { useAuth } from "@/src/features/auth/context/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
-import toast from "react-hot-toast";
+import { useToast } from "@/src/features/core/context/ToastContext";
 
 interface FeedbackSuggestionsFormProps {
   onClose: () => void;
@@ -39,6 +39,7 @@ const AREAS = [
 
 export function FeedbackSuggestionsForm({ onClose }: FeedbackSuggestionsFormProps) {
   const { user } = useAuth();
+  const { toast } = useToast();
   
   const [feedbackType, setFeedbackType] = useState<string>("");
   const [area, setArea] = useState<string>("General");
@@ -52,23 +53,23 @@ export function FeedbackSuggestionsForm({ onClose }: FeedbackSuggestionsFormProp
 
   const handleSubmit = async () => {
     if (!feedbackType) {
-      toast.error("Please select a feedback type");
+      toast("Please select a feedback type", "error");
       return;
     }
     
     if (!message.trim() || message.length < 5) {
-      toast.error("Please enter a meaningful feedback message");
+      toast("Please enter a meaningful feedback message", "error");
       return;
     }
     
     if (allowContact && !email.trim()) {
-      toast.error("Please enter an email address");
+      toast("Please enter an email address", "error");
       return;
     }
     
     // Basic email validation if provided and allowed
     if (allowContact && email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      toast.error("Please enter a valid email address");
+      toast("Please enter a valid email address", "error");
       return;
     }
 
@@ -92,7 +93,7 @@ export function FeedbackSuggestionsForm({ onClose }: FeedbackSuggestionsFormProp
       
       setIsSuccess(true);
     } catch (error: any) {
-      toast.error(error.message || "We couldn't send your feedback right now.");
+      toast(error.message || "We couldn't send your feedback right now.", "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -109,7 +110,7 @@ export function FeedbackSuggestionsForm({ onClose }: FeedbackSuggestionsFormProp
       header={
         <div className="bg-background">
           <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
-            <div className="px-6 pt-28 pb-6 flex items-center">
+            <div className="px-6 pt-safe-top-32 pb-6 flex items-center">
               <button
                 onClick={onClose}
                 className="p-2 -ml-2 mr-2 text-white hover:bg-surface/20 rounded-full transition-colors"

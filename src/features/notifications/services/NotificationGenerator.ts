@@ -8,7 +8,7 @@ export class NotificationGenerator {
     EventBus.subscribe("ai_import_completed", async (result) => {
       await NotificationService.createNotification({
         id: `ai_import_completed_${Date.now()}`,
-        title: "AI Import Completed",
+        title: "Import Completed",
         description: `Successfully imported ${result?.count || 0} transactions`,
         type: "ai",
         priority: "success",
@@ -19,7 +19,7 @@ export class NotificationGenerator {
     EventBus.subscribe("ai_imports_requiring_review", async (count) => {
       await NotificationService.createNotification({
         id: `ai_review_${Date.now()}`,
-        title: "AI Imports Requiring Review",
+        title: "Imports Requiring Review",
         description: `${count} imported transactions need your review.`,
         type: "ai",
         priority: "important",
@@ -30,7 +30,7 @@ export class NotificationGenerator {
     EventBus.subscribe("ai_import_failed", async () => {
       await NotificationService.createNotification({
         id: `ai_fail_${Date.now()}`,
-        title: "AI Import Failed",
+        title: "Import Failed",
         description: `Could not import transactions via AI.`,
         type: "ai",
         priority: "critical",

@@ -1,6 +1,6 @@
-import toast from "react-hot-toast";
+import { useToast } from "@/src/features/core/context/ToastContext";
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { Capacitor } from "@capacitor/core";
+import { isNativeApp, signInWithNativeGoogle, signOutNativeGoogle } from "@/src/native";
 import { type UserProfile } from "@/src/features/core/types/types";
 import { auth, googleProvider } from "@/src/features/core/db/firebase";
 import { 
@@ -24,6 +24,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const { toast } = useToast();
 
   useEffect(() => {
     // Playwright E2E Bypass
@@ -74,14 +75,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signInWithGoogle = async () => {
     setIsLoading(true);
 
-    if (Capacitor.isNativePlatform()) {
+    if (isNativeApp()) {
       try {
-        const { FirebaseAuthentication } = await import('@capacitor-firebase/authentication');
-        await FirebaseAuthentication.signInWithGoogle();
+        await signInWithNativeGoogle();
         return;
       } catch (nativeError: any) {
         console.error("Native Google Sign-In failed:", nativeError);
-        alert("Native Sign-In failed: " + (nativeError?.message || "Please check GoogleService-Info.plist configuration."));
+        toast("Native Sign-In failed: " + (nativeError?.message || "Please check GoogleService-Info.plist configuration."), "error");
         setIsLoading(false);
         return;
       }
@@ -122,7 +122,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           window.open(window.location.href, '_blank');
         }
       } else if (error?.code !== 'auth/popup-closed-by-user') {
-        alert("Sign in issue: " + (error?.message || "Please open the app in a new tab to sign in with Google."));
+        toast("Sign in issue: " + (error?.message || "Please open the app in a new tab to sign in with Google."), "error");
       }
     }
   };
@@ -130,9 +130,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = async () => {
     setIsLoading(true);
     try {
-      if (Capacitor.isNativePlatform()) {
-        const { FirebaseAuthentication } = await import('@capacitor-firebase/authentication');
-        await FirebaseAuthentication.signOut();
+      if (isNativeApp()) {
+        await signOutNativeGoogle();
       }
       await firebaseSignOut(auth);
     } catch (error) {

@@ -31,7 +31,7 @@ export function NotificationCenter() {
         >
           <div className="w-full h-full sm:max-h-[85vh] max-w-2xl mx-auto flex flex-col bg-surface/50 sm:rounded-[32px] sm:shadow-2xl sm:border sm:border-border overflow-hidden">
             {/* Header */}
-            <div className="relative w-full z-20 overflow-visible shadow-sm pt-safe-top-16 pb-16 px-6 flex items-center justify-between shrink-0 sm:rounded-t-[32px]">
+            <div className="relative w-full z-20 overflow-visible shadow-sm pt-safe-top-32 pb-16 px-6 flex items-center justify-between shrink-0 sm:rounded-t-[32px]">
               <div className="absolute top-0 left-0 right-0 bottom-0 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 pointer-events-none -z-10" />
               <div className="relative z-10 flex items-center gap-3 text-white">
                 <h1 className="text-2xl font-bold tracking-tight">Upcoming Payments</h1>

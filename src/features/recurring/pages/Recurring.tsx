@@ -34,10 +34,11 @@ import { TransactionDisplayIcon } from "@/src/features/timeline/components/Trans
 import { AppLayout } from "@/src/features/core/components/AppLayout";
 import { ReceiptViewer } from "@/src/features/core/components/ReceiptViewer";
 import { SafeSheetLayout } from "@/src/features/core/components/SafeSheetLayout";
+import { ReceiptSourcePicker } from "@/src/features/core/components/ReceiptSourcePicker";
 import { SegmentedControl } from "@/src/features/core/components/SegmentedControl";
 import { db } from "@/src/features/core/db/db";
 import { auth } from "@/src/features/core/db/firebase";
-import { formatCurrency } from "@/src/features/core/utils/utils";
+import { formatCurrency, getCurrencyConfig } from "@/src/features/core/utils/utils";
 import {
   RecurringItem,
   RecurringType,
@@ -127,7 +128,7 @@ export function RecurringList() {
   return (
     <div className="flex flex-col absolute inset-0 w-full min-h-0 bg-background overflow-hidden">
       <div className="bg-background">
-        <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
+        <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] rounded-b-[32px] shadow-sm dark:shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
           <div className="px-6 pt-28 pb-6 flex flex-col w-full">
             <div className="flex items-center justify-between w-full">
               <div className="flex items-center min-w-0 flex-1">
@@ -143,13 +144,13 @@ export function RecurringList() {
               </div>
               <button
                 onClick={() => setIsAddOpen(true)}
-                className="w-10 h-10 rounded-full bg-surface/20 text-white flex items-center justify-center hover:bg-surface/30 transition-colors shrink-0"
+                className="w-10 h-10 rounded-full bg-surface/20 dark:bg-[#0F1728]/72 border border-transparent dark:border-white/10 text-white flex items-center justify-center hover:bg-surface/30 dark:hover:bg-white/10 transition-colors shrink-0"
               >
                 <Plus size={20} />
               </button>
             </div>
             
-            <div className="flex bg-surface/20 rounded-[20px] p-[4px] backdrop-blur-md mt-6">
+            <div className="flex bg-surface/20 dark:bg-[#0F1728]/72 border border-transparent dark:border-white/10 rounded-[20px] p-[4px] backdrop-blur-md mt-6">
               {[
                 { id: "expense", label: "Expense" },
                 { id: "income", label: "Income" }
@@ -401,6 +402,7 @@ export function AddRecurringSheet({
   );
   const [notes, setNotes] = useState(initialItem?.notes || "");
   const [receiptUrl, setReceiptUrl] = useState(initialItem?.receiptUrl || "");
+  const [showReceiptPicker, setShowReceiptPicker] = useState(false);
   const categories = useLiveQuery(() => db.categories.toArray()) || [];
 
   const handleCategoryChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -491,10 +493,10 @@ export function AddRecurringSheet({
       await db.recurringItems.add(newItem as any);
       EventBus.emit("bill_created", newItem);
     }
-    toast("Payment created", "success");
+    toast(initialItem?.id ? "Recurring payment updated" : "Recurring payment added", "success");
     onClose(true);
   };
-  return (
+  return createPortal(
     <motion.div
       initial={{ opacity: 0, y: "100%" }}
       animate={{ opacity: 1, y: 0 }}
@@ -503,28 +505,35 @@ export function AddRecurringSheet({
       className="fixed inset-0 z-[100] flex flex-col h-full bg-background pb-[0px]"
     >
       {/* Fixed Blue Background */}
-      <div className="absolute top-0 left-0 right-0 h-[45vh] bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 z-0" />
+      <div className="absolute top-0 left-0 right-0 h-[45vh] bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] z-0" />
 
-      <header className="flex items-center justify-between px-4 pt-safe-top-16 pb-4 z-20 absolute top-0 bg-transparent text-white w-full">
-        <motion.button
-          whileTap={{ scale: 0.9 }}
-          onClick={() => onClose(false)}
-          className="p-2 -ml-2 rounded-full hover:bg-surface/10 transition-colors"
-        >
-          <ChevronLeft size={28} strokeWidth={2.5} />
-        </motion.button>
+      <header className="flex items-center justify-between px-4 pt-safe-top-16 pb-4 z-20 w-full relative">
+        <div className="w-[44px] flex-shrink-0">
+          <motion.button
+            whileTap={{ scale: 0.9 }}
+            onClick={() => onClose(false)}
+            className="p-2 -ml-2 rounded-full hover:bg-surface/10 dark:hover:bg-white/10 transition-colors text-white/90 hover:text-white"
+          >
+            <ChevronLeft size={28} strokeWidth={2.5} />
+          </motion.button>
+        </div>
+        
+        <div className="flex-1 flex justify-center">
+          <span className="inline-block text-[11px] font-bold text-white uppercase tracking-widest bg-surface/20 dark:bg-[#0F1728]/72 px-3 py-1.5 rounded-full border border-white/20 dark:border-white/10 shadow-sm backdrop-blur-sm">
+            RECURRING
+          </span>
+        </div>
+
+        <div className="w-[44px] flex justify-end flex-shrink-0"></div>
       </header>
 
-      <main className="flex-1 overflow-y-auto overflow-x-hidden z-10 flex flex-col relative pt-[calc(env(safe-area-inset-top,0px)+64px)]">
+      <main className="flex-1 overflow-y-auto overflow-x-hidden z-10 flex flex-col relative">
         <form id="add-recurring-form" onSubmit={handleSave} className="flex flex-col flex-1">
           {/* Big Amount Area */}
           <div className="pb-8 px-6 flex flex-col items-center text-white">
-            <span className="text-[13px] font-bold text-white uppercase tracking-widest bg-surface/20 px-4 py-2 rounded-xl border border-white/20 shadow-sm backdrop-blur-sm">
-              RECURRING
-            </span>
-            <div className="mt-8 flex items-center justify-center">
+            <div className="mt-2 flex items-center justify-center">
               <span className="text-3xl font-semibold mr-1 text-white/90">
-                ₹
+                {getCurrencyConfig().symbol}
               </span>
               <input
                 type="number"
@@ -532,7 +541,8 @@ export function AddRecurringSheet({
                 required
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-[200px] bg-transparent text-5xl font-bold focus:outline-none text-white text-center placeholder:text-white/50"
+                style={{ width: `${Math.max(4, (amount?.toString() || "").length + 1.5)}ch` }}
+                className="bg-transparent text-[clamp(2.5rem,10vw,4rem)] font-bold focus:outline-none text-white text-center placeholder:text-white/50 border-none appearance-none shadow-none"
                 placeholder="0.00"
               />
             </div>
@@ -559,7 +569,7 @@ export function AddRecurringSheet({
                         onClick={() => setType(v.id === "income" ? "recurring_income" : "subscription")}
                         className={`flex-1 py-2 text-[14px] font-bold rounded-xl transition-all ${
                           isActive
-                            ? "bg-surface text-primary shadow-sm border border-black/[0.04]"
+                            ? "bg-surface dark:bg-white/15 text-text-primary dark:text-white shadow-sm border border-black/[0.04]"
                             : "text-text-secondary hover:bg-black/5"
                         }`}
                       >
@@ -606,20 +616,11 @@ export function AddRecurringSheet({
                 <label className="block text-[14px] font-semibold text-text-secondary mb-2 ml-1">
                   Attachment
                 </label>
-                <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) {
-                        const reader = new FileReader();
-                        reader.onloadend = () => setReceiptUrl(reader.result as string);
-                        reader.readAsDataURL(file);
-                      }
-                    }}
-                  />
+                <button
+                  type="button"
+                  onClick={() => setShowReceiptPicker(true)}
+                  className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative"
+                >
                   {receiptUrl ? (
                     <img src={receiptUrl} alt="Receipt" className="max-h-full object-contain" />
                   ) : (
@@ -628,7 +629,7 @@ export function AddRecurringSheet({
                       <span className="text-[14px] font-semibold text-text-secondary">Attach Receipt</span>
                     </>
                   )}
-                </label>
+                </button>
               </div>{" "}
               {/* Amount is now in the header */}
               <div>
@@ -718,10 +719,10 @@ export function AddRecurringSheet({
                 </button>{" "}
               </div>{" "}
               <textarea
-                placeholder="Transaction Label / Notes (Optional)"
+                placeholder="Notes"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full min-w-0 px-5 py-4 bg-background border border-border rounded-2xl text-[17px] focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[100px]"
+                className="w-full min-w-0 px-5 py-4 bg-background border border-border rounded-2xl text-[16px] placeholder:text-text-secondary/70 focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[100px]"
               />{" "}
               
               <motion.button
@@ -776,8 +777,22 @@ export function AddRecurringSheet({
         </div>,
         document.body
       )}
-    
-    </motion.div>
+
+      {showReceiptPicker && (
+        <ReceiptSourcePicker
+          onClose={() => setShowReceiptPicker(false)}
+          onFileSelected={(file) => {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              setReceiptUrl(reader.result as string);
+              setShowReceiptPicker(false);
+            };
+            reader.readAsDataURL(file);
+          }}
+        />
+      )}
+    </motion.div>,
+    document.body
   );
 }
 function RecurringDetailSheet({
@@ -813,7 +828,7 @@ function RecurringDetailSheet({
     try {
       await db.recurringItems.update(item.id!, { isDeleted: true, updatedAt: Date.now() });
     EventBus.emit("bill_deleted", item);
-    toast("Successfully deleted", "success");
+    toast("Recurring payment deleted", "success");
     } catch (e) { toast("Failed to delete", "error"); }
     onClose();
   };
@@ -877,14 +892,6 @@ function RecurringDetailSheet({
                 </h2>
               </div>
             </div>
-            <div className="flex items-center space-x-2">
-              <button
-                onClick={onClose}
-                className="p-2 bg-surface rounded-full text-text-secondary border border-border"
-              >
-                <X size={18} />
-              </button>
-            </div>
           </div>
         }
       >
@@ -902,9 +909,9 @@ function RecurringDetailSheet({
               {formatCurrency(item.amount)}{" "}
             </h3>{" "}
           </div>{" "}
-          <div className="bg-background rounded-[24px] p-5 border border-border space-y-4">
+          <div className="bg-background rounded-[24px] p-5 border border-border flex flex-col [&>div]:py-3 [&>div:first-child]:pt-0 [&>div:last-child]:pb-0 divide-y divide-border/50">
             {" "}
-            <div className="flex justify-between items-center border-b border-border pb-3">
+            <div className="flex justify-between items-center">
               {" "}
               <span className="text-[15px] text-text-secondary flex items-center">
                 <CalendarClock size={16} className="mr-2" /> Next Due Date
@@ -919,7 +926,7 @@ function RecurringDetailSheet({
                 })}
               </span>{" "}
             </div>{" "}
-            <div className="flex justify-between items-center border-b border-border pb-3">
+            <div className="flex justify-between items-center">
               {" "}
               <span className="text-[15px] text-text-secondary flex items-center">
                 <CheckCircle2 size={16} className="mr-2" /> Status

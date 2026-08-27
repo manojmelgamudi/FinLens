@@ -6,8 +6,13 @@ import { Investment } from "@/src/features/core/types/types";
 import { v4 as uuidv4 } from "uuid";
 import { db } from "@/src/features/core/db/db";
 import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
+import { ReceiptSourcePicker } from "@/src/features/core/components/ReceiptSourcePicker";
+import { FieldLabel } from "@/src/features/core/components/FieldLabel";
 import { DateUtils } from "@/src/features/core/utils/dateUtils";
+import { getLocalTodayDate } from "@/src/features/core/utils/date-policy";
 import { useLiveQuery } from "dexie-react-hooks";
+import { useToast } from "@/src/features/core/context/ToastContext";
+
 interface RealEstateFormProps {
   onClose: () => void;
   onBack: () => void;
@@ -18,6 +23,7 @@ export function RealEstateForm({ onClose, onBack, editingInvestment }: RealEstat
   const [name, setName] = useState(editingInvestment?.name || "");
   const [investmentDate, setInvestmentDate] = useState(() => DateUtils.todayCalendarDate());
   const [note, setNote] = useState("");
+  const { toast } = useToast();
 
   const [selectedCategory, setSelectedCategory] = useState("");
 
@@ -30,6 +36,7 @@ export function RealEstateForm({ onClose, onBack, editingInvestment }: RealEstat
   );
 
   const [subtype, setSubtype] = useState(editingInvestment?.subtype || "Residential");
+  const [showReceiptPicker, setShowReceiptPicker] = useState(false);
   const [investedAmount, setInvestedAmount] = useState(editingInvestment?.investedAmount?.toString() || "");
   const [currentValue, setCurrentValue] = useState(editingInvestment?.currentValue?.toString() || "");
   const [ownershipPercentage, setOwnershipPercentage] = useState(editingInvestment?.typeSpecificData?.ownershipPercentage?.toString() || "100");
@@ -90,6 +97,7 @@ export function RealEstateForm({ onClose, onBack, editingInvestment }: RealEstat
         note: note || `Initial investment in ${name}`,
       });
     }
+    toast(editingInvestment ? "Real Estate updated" : "Real Estate added", "success");
     onClose();
   };
 
@@ -98,7 +106,7 @@ export function RealEstateForm({ onClose, onBack, editingInvestment }: RealEstat
       title={
         <div className="flex items-center space-x-2">
           {!editingInvestment && (
-            <button onClick={onBack} className="p-1 -ml-2 text-text-secondary hover:text-text-primary rounded-lg hover:bg-surface">
+            <button onClick={onBack} className="p-1 -ml-2 text-white/80 hover:text-white rounded-lg hover:bg-white/10">
               <ChevronLeft size={20} />
             </button>
           )}
@@ -134,16 +142,17 @@ export function RealEstateForm({ onClose, onBack, editingInvestment }: RealEstat
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Investment Date (Required) *</label>
+            <FieldLabel required>Investment Date</FieldLabel>
             <input
               type="date"
+              max={getLocalTodayDate()}
               value={investmentDate}
               onChange={(e) => setInvestmentDate(e.target.value)}
               className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
             />
           </div>
           <div>
-            <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Transaction Label / Notes (Required) *</label>
+            <FieldLabel required>Transaction Label / Notes</FieldLabel>
             <input
               type="text"
               value={note}
@@ -206,20 +215,11 @@ export function RealEstateForm({ onClose, onBack, editingInvestment }: RealEstat
           <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">
             Attachment
           </label>
-          <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative">
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) {
-                  const reader = new FileReader();
-                  reader.onloadend = () => setReceiptUrl(reader.result as string);
-                  reader.readAsDataURL(file);
-                }
-              }}
-            />
+          <button
+            type="button"
+            onClick={() => setShowReceiptPicker(true)}
+            className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative"
+          >
             {receiptUrl ? (
               <img src={receiptUrl} alt="Receipt" className="max-h-full object-contain" />
             ) : (
@@ -228,7 +228,7 @@ export function RealEstateForm({ onClose, onBack, editingInvestment }: RealEstat
                 <span className="text-[14px] font-semibold text-text-secondary">Attach Receipt</span>
               </>
             )}
-          </label>
+          </button>
         </div>
 
         <div>
@@ -244,9 +244,9 @@ export function RealEstateForm({ onClose, onBack, editingInvestment }: RealEstat
       
         {!editingInvestment && (
           <div className="mb-4">
-            <label className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1">
-              Category <span className="text-red-500">*</span>
-            </label>
+            <FieldLabel className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1" required>
+              Category
+            </FieldLabel>
             <select
               required
               value={selectedCategory}
@@ -260,12 +260,11 @@ export function RealEstateForm({ onClose, onBack, editingInvestment }: RealEstat
             </select>
           </div>
         )}
-      
         {!editingInvestment && (
           <div className="mb-4">
-            <label className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1">
-              Category <span className="text-red-500">*</span>
-            </label>
+            <FieldLabel className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1" required>
+              Category
+            </FieldLabel>
             <select
               required
               value={selectedCategory}
@@ -280,6 +279,20 @@ export function RealEstateForm({ onClose, onBack, editingInvestment }: RealEstat
           </div>
         )}
       </div>
+
+      {showReceiptPicker && (
+        <ReceiptSourcePicker
+          onClose={() => setShowReceiptPicker(false)}
+          onFileSelected={(file) => {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              setReceiptUrl(reader.result as string);
+              setShowReceiptPicker(false);
+            };
+            reader.readAsDataURL(file);
+          }}
+        />
+      )}
     </SafeSheetLayout>
   );
 }

@@ -8,6 +8,16 @@ const config: CapacitorConfig = {
     StatusBar: {
       overlaysWebView: true,
     },
+    SplashScreen: {
+      launchShowDuration: 0,
+      launchAutoHide: true,
+      backgroundColor: "#ffffffff",
+      showSpinner: false,
+      androidSplashResourceName: "splash",
+      androidScaleType: "CENTER_CROP",
+      splashFullScreen: true,
+      splashImmersive: true,
+    },
   },
 };
 

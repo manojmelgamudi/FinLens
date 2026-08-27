@@ -1,5 +1,4 @@
 import { v4 as uuidv4 } from "uuid";
-import toast from "react-hot-toast";
 import { useToast } from "@/src/features/core/context/ToastContext";
 import React, { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
@@ -18,8 +17,11 @@ import { Person,
   Transaction,
   RepaymentPlan,
 } from "@/src/features/core/types/types";
+import { TransactionDisplayIcon } from "@/src/features/timeline/components/TransactionDisplayIcon";
+import { ReceiptSourcePicker } from "@/src/features/core/components/ReceiptSourcePicker";
 import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
-import { formatCurrency } from "@/src/features/core/utils/utils";
+import { FieldLabel } from "@/src/features/core/components/FieldLabel";
+import { formatCurrency, getCurrencyConfig } from "@/src/features/core/utils/utils";
 import { DateUtils } from "@/src/features/core/utils/dateUtils";
 interface Props {
   isOpen: boolean;
@@ -36,6 +38,7 @@ export function PeopleTransactionSheet({
   initialPersonId,
   editingTx,
 }: Props) {
+  const { toast } = useToast();
   const allPeople = useLiveQuery(() => db.people.toArray()) || [];
   /* Person State */ const [searchTerm, setSearchTerm] = useState("");
   const [selectedPerson, setSelectedPerson] = useState<Person | null>(null);
@@ -64,6 +67,7 @@ export function PeopleTransactionSheet({
   const categories = useLiveQuery(() => db.categories.toArray()) || [];
   
   const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const [showReceiptPicker, setShowReceiptPicker] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   /* New/Edit Person State */ const [personPhone, setPersonPhone] =
     useState("");
@@ -233,13 +237,13 @@ export function PeopleTransactionSheet({
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!searchTerm.trim()) {
-      toast.error("Person name is required");
+      toast("Person name is required", "error");
       return;
     }
     const parsedAmount = Number(amount);
     const hasAmount = amount !== "" && !isNaN(parsedAmount);
     if (editingTx && !hasAmount) {
-      toast.error("Valid amount is required to update the transaction.");
+      toast("Valid amount is required to update the transaction.", "error");
       return;
     }
     let pId = selectedPerson?.id;
@@ -312,9 +316,11 @@ export function PeopleTransactionSheet({
         await TransactionEngine.add(txData);
       }
     }
+    toast(editingTx ? "Transaction updated" : hasAmount ? "Transaction added" : "Person saved", "success");
     onClose();
   };
   return createPortal(
+    <>
     <AnimatePresence>
       {" "}
       {isOpen && (
@@ -578,8 +584,8 @@ export function PeopleTransactionSheet({
               {/* Amount */}{" "}
               <div className="relative">
                 {" "}
-                <span className="absolute left-5 top-1/2 -translate-y-1/2 text-text-secondary font-bold text-xl">
-                  ₹
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-text-primary text-[24px] font-bold">
+                  {getCurrencyConfig().symbol}
                 </span>{" "}
                 <input
                   type="number"
@@ -633,6 +639,7 @@ export function PeopleTransactionSheet({
                   <input
                     type="datetime-local"
                     required
+                    max={DateUtils.getLocalDatetimeInput(new Date().toISOString())}
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
                     onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}
@@ -642,22 +649,22 @@ export function PeopleTransactionSheet({
                 <div>
                   {" "}
                   <label className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1">
-                    Transaction Label / Notes (Optional)
+                    Transaction Label / Notes
                   </label>{" "}
                   <input
                     type="text"
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    placeholder="What was this for? (Required) *"
+                    placeholder="What was this for? *"
                     className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px]"
                   />{" "}
                 </div>{" "}
               </div>{" "}
               
               <div className="mb-4">
-                <label className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1">
-                  Category <span className="text-red-500">*</span>
-                </label>
+                <FieldLabel className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1" required>
+                  Category
+                </FieldLabel>
                 <select
                   required
                   value={selectedCategory}
@@ -675,20 +682,11 @@ export function PeopleTransactionSheet({
                 <label className="text-[12px] font-semibold text-text-secondary uppercase tracking-widest mb-2 block">
                   Attachment
                 </label>
-                <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) {
-                        const reader = new FileReader();
-                        reader.onloadend = () => setReceiptUrl(reader.result as string);
-                        reader.readAsDataURL(file);
-                      }
-                    }}
-                  />
+                <button
+                  type="button"
+                  onClick={() => setShowReceiptPicker(true)}
+                  className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative"
+                >
                   {receiptUrl ? (
                     <img src={receiptUrl} alt="Receipt" className="max-h-full object-contain" />
                   ) : (
@@ -697,7 +695,7 @@ export function PeopleTransactionSheet({
                       <span className="text-[14px] font-semibold text-text-secondary">Attach Receipt</span>
                     </>
                   )}
-                </label>
+                </button>
               </div>
               {txType !== "repayment" && (
                 <div className="space-y-4">
@@ -769,12 +767,11 @@ export function PeopleTransactionSheet({
                           </label>{" "}
                           <input
                             type="number"
-                            required
+                            placeholder={`${getCurrencyConfig().symbol} 0.00`}
                             value={emiAmount}
                             onChange={(e) => setEmiAmount(e.target.value)}
                             readOnly={splitMethod === "months"}
                             className={`w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px] ${splitMethod === "months" ? "opacity-50" : ""} max-w-full`}
-                            placeholder="₹ 0.00"
                           />{" "}
                         </div>{" "}
                       </div>{" "}
@@ -872,7 +869,7 @@ export function PeopleTransactionSheet({
                             Calculated EMI:
                           </span>{" "}
                           <span className="text-[16px] font-bold text-text-primary">
-                            ₹{emiAmount}
+                            {getCurrencyConfig().symbol}{emiAmount}
                           </span>{" "}
                         </div>
                       )}{" "}
@@ -884,7 +881,22 @@ export function PeopleTransactionSheet({
           </SafeSheetLayout>
         </>
       )}{" "}
-    </AnimatePresence>,
+    </AnimatePresence>
+
+      {showReceiptPicker && (
+        <ReceiptSourcePicker
+          onClose={() => setShowReceiptPicker(false)}
+          onFileSelected={(file) => {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              setReceiptUrl(reader.result as string);
+              setShowReceiptPicker(false);
+            };
+            reader.readAsDataURL(file);
+          }}
+        />
+      )}
+    </>,
     document.body
   );
 }

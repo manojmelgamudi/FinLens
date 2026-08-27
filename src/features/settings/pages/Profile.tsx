@@ -2,6 +2,7 @@ import React from "react";
 import { ChevronLeft, LogOut, User as UserIcon, ShieldCheck, Bell } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/src/features/auth/context/AuthContext";
+import { useToast } from "@/src/features/core/context/ToastContext";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/src/features/core/db/db";
 import { APP_LOGO } from "@/src/features/core/constants/branding";
@@ -11,6 +12,7 @@ import { getCroppedImg } from "@/src/features/core/utils/cropUtils";
 export function Profile() {
   const navigate = useNavigate();
   const { user, signInWithGoogle, signOut, isLoading } = useAuth();
+  const { toast } = useToast();
   
   const txCount = useLiveQuery(() => db.transactions.count(), []) || 0;
   const accCount = useLiveQuery(() => db.accounts.count(), []) || 0;
@@ -24,6 +26,7 @@ export function Profile() {
   const [croppedAreaPixels, setCroppedAreaPixels] = React.useState(null);
   const [isCropModalOpen, setIsCropModalOpen] = React.useState(false);
   const [imageToCrop, setImageToCrop] = React.useState<string | null>(null);
+  const [showConfirmReset, setShowConfirmReset] = React.useState(false);
 
   const onCropComplete = React.useCallback((croppedArea: any, croppedAreaPixels: any) => {
     setCroppedAreaPixels(croppedAreaPixels);
@@ -58,14 +61,14 @@ export function Profile() {
   const handleSaveLocalProfile = () => {
     localStorage.setItem("preferredLocalName", localName);
     localStorage.setItem("preferredLocalAvatar", localAvatar);
-    alert("Local profile saved!");
+    toast("Local profile saved!", "success");
   };
 
   return (
     <div className="flex flex-col absolute inset-0 w-full bg-background overflow-hidden">
       <div className="bg-background">
         <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
-          <div className="px-6 pt-28 pb-6 flex items-center">
+          <div className="px-6 pt-safe-top-32 pb-6 flex items-center">
             <button
               onClick={() => navigate(-1)}
               className="p-2 -ml-2 mr-2 text-white hover:bg-surface/20 rounded-full transition-colors"
@@ -154,6 +157,12 @@ export function Profile() {
                       </button>
                     </div>
                   </div>
+                  <button
+                    onClick={() => setShowConfirmReset(true)}
+                    className="w-full py-3 mt-8 bg-red-500/10 text-red-500 rounded-[14px] font-bold transition-colors flex items-center justify-center hover:bg-red-500/20 text-[15px]"
+                  >
+                    Delete Account
+                  </button>
                 </div>
               </div>
             ) : (
@@ -182,9 +191,16 @@ export function Profile() {
                   <h2 className="text-[22px] font-bold text-text-primary text-center">
                     {user.displayName || "User"}
                   </h2>
-                  <p className="text-[15px] font-medium text-text-secondary text-center mb-6">
+                  <p className="text-[15px] font-medium text-text-secondary text-center mb-4">
                     {user.email}
                   </p>
+                  
+                  <button
+                    onClick={() => setShowConfirmReset(true)}
+                    className="w-full py-2.5 mb-6 bg-red-500/10 text-red-500 rounded-[14px] font-bold transition-colors flex items-center justify-center hover:bg-red-500/20 text-[15px]"
+                  >
+                    Delete Account
+                  </button>
                   
                   <div className="w-full grid grid-cols-3 gap-4 mb-2">
                     <div className="flex flex-col items-center p-3 bg-border rounded-2xl border border-border">
@@ -228,9 +244,9 @@ export function Profile() {
                         const { PushNotificationService } = await import("@/src/features/notifications/services/PushNotificationService");
                         const token = await PushNotificationService.requestPermissionAndGetToken();
                         if (token) {
-                          alert("Push notifications enabled!");
+                          toast("Push notifications enabled!", "success");
                         } else {
-                          alert("Failed to enable push notifications. Please check your browser permissions.");
+                          toast("Failed to enable push notifications. Please check your browser permissions.", "error");
                         }
                       }}
                       className="px-3 py-1.5 bg-border text-text-primary text-sm font-bold rounded-lg hover:bg-surface-hover transition-colors"
@@ -296,6 +312,35 @@ export function Profile() {
                 className="flex-1 py-3 bg-gradient-to-r from-blue-600 via-cyan-500 to-emerald-400 text-white rounded-xl font-bold"
               >
                 Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showConfirmReset && (
+        <div className="absolute inset-0 z-[100] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowConfirmReset(false)} />
+          <div className="relative w-full max-w-sm bg-surface rounded-[28px] p-6 shadow-xl border border-border">
+            <h3 className="text-xl font-bold text-text-primary mb-3">Delete Account?</h3>
+            <p className="text-[15px] text-text-secondary leading-relaxed mb-6">
+              This will permanently delete all your transactions, accounts, and settings from this device. This action cannot be undone.
+            </p>
+            <div className="flex space-x-3">
+              <button
+                onClick={() => setShowConfirmReset(false)}
+                className="flex-1 py-3.5 bg-border text-text-primary rounded-xl font-bold active:scale-95 transition-transform"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={async () => {
+                  await db.delete();
+                  window.location.reload();
+                }}
+                className="flex-1 py-3.5 bg-red-500 text-white rounded-xl font-bold active:scale-95 transition-transform"
+              >
+                Delete
               </button>
             </div>
           </div>

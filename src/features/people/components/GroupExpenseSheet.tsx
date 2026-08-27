@@ -5,10 +5,13 @@ import { X, Calendar, User, ReceiptIndianRupee, SplitSquareHorizontal, Check, Fo
 import { Button } from "@/src/features/core/components/Button";
 import { Person, Group, Account, Transaction } from "@/src/features/core/types/types";
 import { db } from "@/src/features/core/db/db";
+import { FieldLabel } from "@/src/features/core/components/FieldLabel";
 import { useLiveQuery } from "dexie-react-hooks";
 import { v4 as uuidv4 } from "uuid";
 import { splitEqual, splitPercentage, splitShares, validateExactSplit, SplitResult } from "../utils/groupBalances";
-
+import { getCurrencyConfig } from "@/src/features/core/utils/utils";
+import { ReceiptSourcePicker } from "@/src/features/core/components/ReceiptSourcePicker";
+import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
 interface GroupExpenseSheetProps {
   isOpen: boolean;
   onClose: () => void;
@@ -85,6 +88,7 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
   // Here we'll implement equal split logic fully, and placeholders for others
   const accounts = useLiveQuery(() => db.accounts.toArray()) || [];
   const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
+  const [showReceiptPicker, setShowReceiptPicker] = useState(false);
 
   const handleSave = async () => {
     const numAmount = parseFloat(amount);
@@ -131,8 +135,6 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
       ? (selectedAccountId === "none" ? undefined : selectedAccountId || undefined)
       : undefined;
 
-    const { TransactionEngine } = await import("@/src/features/timeline/utils/transactions");
-    
     const matchedCategoryObj = categories.find(c => c.name === selectedCategory);
 
     const transactionData = {
@@ -185,25 +187,25 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
         className="w-full sm:w-[500px] h-full sm:h-[85vh] sm:rounded-[32px] bg-background shadow-2xl relative z-10 flex flex-col overflow-hidden"
       >
-        <div className="flex-none pt-[max(env(safe-area-inset-top,0px),16px)] pb-8 px-5 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 flex items-center justify-between text-white rounded-b-[40px] relative overflow-hidden shadow-sm">
-          <h2 className="text-xl font-bold relative z-10 text-white">{transactionToEdit ? "Edit" : "Add"} Group Expense</h2>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 rounded-full bg-surface/20 border border-white/20 backdrop-blur-sm flex items-center justify-center text-white active:scale-95 transition-transform relative z-10"
-          >
-            <X size={18} />
-          </button>
+        <div className="flex-none pt-safe-top-32 pb-6 px-5 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] flex flex-col items-center justify-center text-white rounded-b-[32px] relative shadow-sm">
+          <h2 className="text-xl font-bold relative z-10 text-white text-center">{transactionToEdit ? "Edit" : "Add"} Group Expense</h2>
         </div>
         
         <div className="flex-1 overflow-y-auto p-5 space-y-6 pb-[0px]">
           <div className="text-center mb-6">
-            <input
-              type="number"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              placeholder="0.00"
-              className="w-full text-center text-5xl font-bold bg-transparent border-none focus:outline-none text-text-primary mb-2"
-            />
+            <div className="mt-2 flex items-center justify-center text-text-primary">
+              <span className="text-3xl font-semibold mr-1 opacity-90">
+                {getCurrencyConfig().symbol}
+              </span>
+              <input
+                type="number"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                style={{ width: `${Math.max(4, (amount?.toString() || "").length + 1.5)}ch` }}
+                placeholder="0.00"
+                className="bg-transparent text-[clamp(2.5rem,10vw,4rem)] font-bold border-none focus:outline-none text-center mb-2 appearance-none shadow-none"
+              />
+            </div>
             <p className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest">
               Total Amount
             </p>
@@ -219,23 +221,23 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
                 type="text"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Dinner, Groceries, Cab... (Required) *"
-                className="w-full pl-10 pr-4 py-3 bg-surface border-none rounded-xl text-[16px] focus:outline-none text-text-primary placeholder:text-text-secondary"
+                placeholder="Dinner, Groceries, Cab... *"
+                className="w-full pl-10 pr-4 py-3 bg-background border border-border rounded-xl text-[16px] focus:outline-none text-text-primary placeholder:text-text-secondary"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[13px] font-semibold text-text-secondary uppercase tracking-wider mb-2">
-              Category <span className="text-red-500">*</span>
-            </label>
+              <FieldLabel className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1" required>
+                Category
+              </FieldLabel>
             <div className="relative">
               <Folder size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none z-10" />
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
                 required
-                className="w-full pl-10 pr-8 py-3 bg-surface border-none rounded-xl text-[15px] focus:outline-none text-text-primary appearance-none cursor-pointer"
+                className="w-full pl-10 pr-8 py-3 bg-background border border-border rounded-xl text-[15px] focus:outline-none text-text-primary appearance-none cursor-pointer"
               >
                 <option value="" disabled>Select Category</option>
                 {sortedCategories.map((c) => (
@@ -251,20 +253,11 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
             <label className="text-[12px] font-semibold text-text-secondary uppercase tracking-widest mb-2 block">
               Attachment
             </label>
-            <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative">
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) {
-                    const reader = new FileReader();
-                    reader.onloadend = () => setReceiptUrl(reader.result as string);
-                    reader.readAsDataURL(file);
-                  }
-                }}
-              />
+            <button
+              type="button"
+              onClick={() => setShowReceiptPicker(true)}
+              className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative"
+            >
               {receiptUrl ? (
                 <img src={receiptUrl} alt="Receipt" className="max-h-full object-contain" />
               ) : (
@@ -273,7 +266,7 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
                   <span className="text-[14px] font-semibold text-text-secondary">Attach Receipt</span>
                 </>
               )}
-            </label>
+            </button>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -284,7 +277,7 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
               <select
                 value={payerId}
                 onChange={(e) => setPayerId(e.target.value)}
-                className="w-full pl-3 pr-8 py-3 bg-surface border-none rounded-xl text-[15px] focus:outline-none text-text-primary appearance-none"
+                className="w-full pl-3 pr-8 py-3 bg-background border border-border rounded-xl text-[15px] focus:outline-none text-text-primary appearance-none"
               >
                 <option value="you">You</option>
                 {group.memberIds.filter(id => id !== "you").map(id => {
@@ -301,7 +294,7 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
               <select
                 value={splitMethod}
                 onChange={(e) => handleMethodChange(e.target.value as SplitMethod)}
-                className="w-full pl-3 pr-8 py-3 bg-surface border-none rounded-xl text-[15px] focus:outline-none text-text-primary appearance-none"
+                className="w-full pl-3 pr-8 py-3 bg-background border border-border rounded-xl text-[15px] focus:outline-none text-text-primary appearance-none"
               >
                 <option value="equal">Equally</option>
                 <option value="exact">Exact Amounts</option>
@@ -331,8 +324,8 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
                           placeholder="0"
                           className="w-24 text-right bg-background border border-border rounded-lg py-1.5 px-3 text-[15px] focus:outline-none text-text-primary placeholder:text-text-secondary"
                         />
-                        <span className="text-[14px] text-text-secondary font-medium w-6">
-                          {splitMethod === "percentage" ? "%" : splitMethod === "shares" ? "sh" : "₹"}
+                        <span className="text-text-secondary text-[14px]">
+                          {splitMethod === "percentage" ? "%" : splitMethod === "shares" ? "sh" : getCurrencyConfig().symbol}
                         </span>
                       </div>
                     </div>
@@ -352,8 +345,8 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
                   onClick={() => setSelectedAccountId("none")}
                   className={`px-4 py-2 rounded-xl text-[14px] font-medium transition-colors shrink-0 ${
                     selectedAccountId === "none" || (!selectedAccountId && accounts.length === 0)
-                      ? "bg-brand-gradient text-black"
-                      : "bg-surface text-text-primary hover:bg-surface/80"
+                      ? "bg-brand-gradient text-black border border-transparent"
+                      : "bg-background border border-border text-text-primary hover:bg-surface/80"
                   }`}
                 >
                   None
@@ -364,8 +357,8 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
                     onClick={() => setSelectedAccountId(acc.id)}
                     className={`px-4 py-2 rounded-xl text-[14px] font-medium transition-colors shrink-0 ${
                       selectedAccountId === acc.id || (!selectedAccountId && accounts[0]?.id === acc.id)
-                        ? "bg-brand-gradient text-black"
-                        : "bg-surface text-text-primary hover:bg-surface/80"
+                        ? "bg-brand-gradient text-black border border-transparent"
+                        : "bg-background border border-border text-text-primary hover:bg-surface/80"
                     }`}
                   >
                     {acc.name}
@@ -400,6 +393,20 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
           </Button>
         </div>
       </motion.div>
+
+      {showReceiptPicker && (
+        <ReceiptSourcePicker
+          onClose={() => setShowReceiptPicker(false)}
+          onFileSelected={(file) => {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              setReceiptUrl(reader.result as string);
+              setShowReceiptPicker(false);
+            };
+            reader.readAsDataURL(file);
+          }}
+        />
+      )}
     </div>,
     document.body
   );

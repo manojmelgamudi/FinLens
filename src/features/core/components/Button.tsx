@@ -38,7 +38,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         break;
       case "secondary":
         variantStyles =
-          "bg-surface border border-border text-text-primary font-semibold hover:bg-black/5 dark:hover:bg-surface/5";
+          "bg-surface dark:bg-[#161E30]/75 border border-border dark:border-white/10 text-text-primary font-semibold hover:bg-black/5 dark:hover:bg-white/5";
         break;
       case "destructive":
         variantStyles =
@@ -46,7 +46,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         break;
       case "ghost":
         variantStyles =
-          "bg-transparent text-text-secondary font-semibold hover:bg-black/5 dark:hover:bg-surface/5 hover:text-text-primary";
+          "bg-transparent text-text-secondary font-semibold hover:bg-black/5 dark:hover:bg-white/5 hover:text-text-primary";
         break;
     }
 

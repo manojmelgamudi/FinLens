@@ -4,8 +4,11 @@ import { useLiveQuery } from "dexie-react-hooks";
 import {
   X,
   ChevronLeft,
-  Trash2,
+  Search,
+  MoreVertical,
   Phone,
+  Archive,
+  RefreshCw,
   MessageCircle,
   FileText,
   Check,
@@ -13,7 +16,7 @@ import {
   ArrowDownRight,
   ArrowRight,
   Edit2,
-  MoreVertical,
+  Trash2,
   Download,
   Printer,
   Share2,
@@ -37,6 +40,7 @@ import { PeopleTransactionSheet } from "@/src/features/people/components/PeopleT
 import { EditPersonSheet } from "@/src/features/people/components/EditPersonSheet";
 import { PersonStatementSheet } from "@/src/features/people/components/PersonStatementSheet";
 import { PersonLoanDetailsSheet } from "@/src/features/people/components/PersonLoanDetailsSheet";
+import { RepaymentOverviewSheet } from "@/src/features/people/components/RepaymentOverviewSheet";
 import { generatePersonLoanSchedule } from "../utils/loanSchedule";
 export function PersonLedger() {
   const { id } = useParams<{ id: string }>();
@@ -63,6 +67,7 @@ export function PersonLedger() {
 
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [selectedEmiTx, setSelectedEmiTx] = useState<Transaction | null>(null);
+  const [selectedRepaymentTx, setSelectedRepaymentTx] = useState<Transaction | null>(null);
   const [filterPlan, setFilterPlan] = useState<"all" | "one-time" | "emi">(
     "all",
   );
@@ -156,7 +161,7 @@ export function PersonLedger() {
   }, [personTransactions, filterPlan]);
 
   const timelineTransactions = useMemo(() => {
-    let txs = filteredTransactions;
+    let txs = filteredTransactions.filter(t => !t.loanId);
     if (timelineFilter === "all") return txs;
     
     if (timelineFilter === "overdue") {
@@ -185,7 +190,6 @@ export function PersonLedger() {
     return txs.filter((t) => {
       if (timelineFilter === "lent") return t.type === "loan_given";
       if (timelineFilter === "borrow") return t.type === "loan_received";
-      if (timelineFilter === "repayments") return t.type === "loan_payment" || t.type === "refund" || t.type === "adjustment" || t.type === "income";
       
       if (timelineFilter === "settled") {
         if (t.type === "loan_given" || t.type === "loan_received") {
@@ -227,12 +231,13 @@ export function PersonLedger() {
     return groups;
   }, [timelineTransactions]);
 
-  const { totalLoans, totalBorrowings, totalPayments, overallBalance } =
+  const { totalLoans, totalBorrowings, totalPayments, overallBalance, isSettled } =
     useMemo(() => {
       let loans = 0;
       let borrowings = 0;
       let payments = 0;
       let balance = 0;
+      const isSettled = false; // We will determine this after the loop
       (personTransactions || []).forEach((t) => {
         if (t.type === "loan_given") {
           loans += t.amount;
@@ -259,6 +264,7 @@ export function PersonLedger() {
         totalBorrowings: borrowings,
         totalPayments: payments,
         overallBalance: balance,
+        isSettled: balance === 0,
       };
     }, [personTransactions]);
   const handleDeleteTx = async () => {
@@ -281,7 +287,7 @@ export function PersonLedger() {
 
   const header = (
     <div className="sticky top-0 z-30 w-full">
-      <header className="pt-[calc(env(safe-area-inset-top,0px)+14px)] pb-3 px-4 bg-gradient-to-r from-blue-600 via-cyan-500 to-emerald-500 flex flex-col w-full text-white relative z-20">
+      <header className="pt-safe-top-32 pb-3 px-4 bg-gradient-to-r from-blue-600 via-cyan-500 to-emerald-500 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] flex flex-col w-full text-white relative z-20">
         <div className="flex items-center justify-between relative z-10">
           <div className="flex items-center">
             <button
@@ -291,7 +297,7 @@ export function PersonLedger() {
               <ChevronLeft size={28} strokeWidth={2.5} />
             </button>
             <div className="flex items-center ml-1 space-x-3">
-              <div className="w-10 h-10 bg-surface/20 border border-white/20 shadow-sm rounded-full flex items-center justify-center font-bold text-lg overflow-hidden shrink-0">
+              <div className="w-10 h-10 bg-surface/20 dark:bg-[#0F1728]/72 border border-white/20 dark:border-white/10 shadow-sm rounded-full flex items-center justify-center font-bold text-lg overflow-hidden shrink-0">
                 {person.avatarUrl ? (
                   <img
                     src={person.avatarUrl}
@@ -319,13 +325,13 @@ export function PersonLedger() {
               <>
                 <button
                   onClick={() => window.open(`tel:${person.phone}`, "_system")}
-                  className="w-10 h-10 rounded-full bg-surface/20 flex items-center justify-center backdrop-blur-sm border border-white/20 shadow-sm active:scale-95 transition-transform"
+                  className="w-10 h-10 rounded-full bg-surface/20 dark:bg-[#0F1728]/72 flex items-center justify-center backdrop-blur-sm border border-white/20 dark:border-white/10 shadow-sm active:scale-95 transition-transform dark:hover:bg-white/10"
                 >
                   <Phone size={18} className="text-white" />
                 </button>
                 <button
                   onClick={() => window.open(`https://wa.me/${person.phone.replace(/\D/g, "")}`, "_system")}
-                  className="w-10 h-10 rounded-full bg-surface/20 flex items-center justify-center backdrop-blur-sm border border-white/20 shadow-sm active:scale-95 transition-transform"
+                  className="w-10 h-10 rounded-full bg-surface/20 dark:bg-[#0F1728]/72 flex items-center justify-center backdrop-blur-sm border border-white/20 dark:border-white/10 shadow-sm active:scale-95 transition-transform dark:hover:bg-white/10"
                 >
                   <svg viewBox="0 0 24 24" className="w-[18px] h-[18px] text-white fill-current">
                     <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.885-.788-1.482-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.82 9.82 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
@@ -336,7 +342,7 @@ export function PersonLedger() {
             <div className="relative">
               <button
                 onClick={() => setIsMoreMenuOpen(!isMoreMenuOpen)}
-                className="w-10 h-10 rounded-full bg-surface/20 flex items-center justify-center backdrop-blur-sm border border-white/20 shadow-sm active:scale-95 transition-transform"
+                className="w-10 h-10 rounded-full bg-surface/20 dark:bg-[#0F1728]/72 flex items-center justify-center backdrop-blur-sm border border-white/20 dark:border-white/10 shadow-sm active:scale-95 transition-transform dark:hover:bg-white/10"
               >
                 <MoreVertical size={20} className="text-white" />
               </button>
@@ -374,6 +380,35 @@ export function PersonLedger() {
                       >
                         <FileText size={16} className="mr-3 text-text-secondary" /> Account Statement
                       </button>
+                      
+                      {isSettled && !person.isArchived && (
+                        <button
+                          onClick={async () => {
+                            setIsMoreMenuOpen(false);
+                            if (window.confirm("This account is fully settled. Archiving it will remove it from your active People accounts, but its transaction history and timeline will remain available in Archived Accounts.")) {
+                              await db.people.update(person.id, { isArchived: true, archivedAt: new Date().toISOString() });
+                              navigate(-1);
+                            }
+                          }}
+                          className="w-full flex items-center px-4 py-3 text-sm hover:bg-background transition-colors text-orange-500 font-medium"
+                        >
+                          <Archive size={16} className="mr-3" /> Archive Account
+                        </button>
+                      )}
+
+                      {person.isArchived && (
+                        <button
+                          onClick={async () => {
+                            setIsMoreMenuOpen(false);
+                            await db.people.update(person.id, { isArchived: false, archivedAt: undefined });
+                            navigate(-1);
+                          }}
+                          className="w-full flex items-center px-4 py-3 text-sm hover:bg-background transition-colors text-green-500 font-medium"
+                        >
+                          <RefreshCw size={16} className="mr-3" /> Restore Account
+                        </button>
+                      )}
+
                       <div className="border-t border-border/50 my-1"></div>
                       <button
                         onClick={handleDeletePerson}
@@ -395,10 +430,10 @@ export function PersonLedger() {
   return (
     <AppLayout header={header} hideBottomNav className="px-4 py-4 space-y-6 bg-background">
         {/* Outstanding Balance Hero Card - seamlessly merged with header gradient */}
-        <div className="-mx-4 -mt-4 px-4 pt-2 pb-8 mb-6 bg-gradient-to-r from-blue-600 via-cyan-500 to-emerald-500 rounded-b-[36px] relative overflow-hidden flex flex-col items-center">
+        <div className="-mx-4 -mt-4 px-4 pt-2 pb-8 mb-6 bg-gradient-to-r from-blue-600 via-cyan-500 to-emerald-500 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] rounded-b-[36px] dark:shadow-[0_12px_32px_rgba(0,0,0,0.18)] relative overflow-hidden flex flex-col items-center">
           
           <div className="flex flex-col items-center relative z-10 w-full">
-            <p className="text-[12px] font-bold text-white uppercase tracking-widest mb-2 bg-surface/20 px-3.5 py-1.5 rounded-full border border-white/25 shadow-sm backdrop-blur-md">
+            <p className="text-[12px] font-bold text-white uppercase tracking-widest mb-2 bg-surface/20 dark:bg-[#0F1728]/72 px-3.5 py-1.5 rounded-full border border-white/25 dark:border-white/10 shadow-sm backdrop-blur-md">
               Outstanding Balance
             </p>
             <p className="text-[38px] font-extrabold tracking-tight text-white drop-shadow-sm leading-tight">
@@ -411,19 +446,19 @@ export function PersonLedger() {
             </p>
             
             <div className="grid grid-cols-3 gap-2 mt-6 w-full text-center">
-              <div className="bg-surface/10 backdrop-blur-sm rounded-2xl py-2.5 px-1.5 border border-white/15 flex flex-col justify-center min-w-0">
+              <div className="bg-surface/10 dark:bg-[#0F1728]/72 backdrop-blur-sm rounded-2xl py-2.5 px-1.5 border border-white/15 dark:border-white/10 flex flex-col justify-center min-w-0">
                 <p className="text-[10px] font-bold text-white/80 uppercase tracking-wider mb-0.5">Lent</p>
                 <p className="text-[13px] sm:text-[14px] font-extrabold text-white tracking-tight whitespace-nowrap overflow-x-auto no-scrollbar">
                   {formatCurrency(totalLoans)}
                 </p>
               </div>
-              <div className="bg-surface/10 backdrop-blur-sm rounded-2xl py-2.5 px-1.5 border border-white/15 flex flex-col justify-center min-w-0">
+              <div className="bg-surface/10 dark:bg-[#0F1728]/72 backdrop-blur-sm rounded-2xl py-2.5 px-1.5 border border-white/15 dark:border-white/10 flex flex-col justify-center min-w-0">
                 <p className="text-[10px] font-bold text-white/80 uppercase tracking-wider mb-0.5">Borrowings</p>
                 <p className="text-[13px] sm:text-[14px] font-extrabold text-white tracking-tight whitespace-nowrap overflow-x-auto no-scrollbar">
                   {formatCurrency(totalBorrowings)}
                 </p>
               </div>
-              <div className="bg-surface/10 backdrop-blur-sm rounded-2xl py-2.5 px-1.5 border border-white/15 flex flex-col justify-center min-w-0">
+              <div className="bg-surface/10 dark:bg-[#0F1728]/72 backdrop-blur-sm rounded-2xl py-2.5 px-1.5 border border-white/15 dark:border-white/10 flex flex-col justify-center min-w-0">
                 <p className="text-[10px] font-bold text-white/80 uppercase tracking-wider mb-0.5">Payments</p>
                 <p className="text-[13px] sm:text-[14px] font-extrabold text-white tracking-tight whitespace-nowrap overflow-x-auto no-scrollbar">
                   {formatCurrency(totalPayments)}
@@ -471,15 +506,18 @@ export function PersonLedger() {
           {" "}
           <div className="grid grid-cols-2 gap-2 mb-6">
             {" "}
-            <button
-              onClick={() => {
-                setEditingTx(null);
-                setIsAddingDebt(true);
-              }}
-              className="col-span-2 bg-brand-gradient py-3 rounded-xl flex items-center justify-center text-[15px] font-bold text-text-primary shadow-md"
-            >
-              <ArrowUpRight size={18} className="mr-1.5" /> Add Transaction
-            </button>{" "}
+            {!person.isArchived && (
+              <button
+                onClick={() => {
+                  setEditingTx(null);
+                  setIsAddingDebt(true);
+                }}
+                className="col-span-2 bg-brand-gradient py-3 rounded-xl flex items-center justify-center text-[15px] font-bold text-text-primary shadow-md"
+              >
+                <ArrowUpRight size={18} className="mr-1.5" /> Add Transaction
+              </button>
+            )}
+            {" "}
           </div>{" "}
           <div className="mt-8 mb-4">
             {" "}
@@ -535,7 +573,6 @@ export function PersonLedger() {
                 { id: "borrow", label: "Borrowed" },
                 { id: "overdue", label: "Overdue" },
                 { id: "settled", label: "Settled" },
-                { id: "repayments", label: "Repayments" },
               ].map((filter) => (
                 <FilterChip
                   key={filter.id}
@@ -589,6 +626,18 @@ export function PersonLedger() {
                             const timeStr = t.date.includes("T") ? DateUtils.formatLocalTimestamp(t.date, { hour: "numeric", minute: "2-digit" }) : "";
                             const displaySecondary = [secondaryLabel, timeStr].filter(Boolean).join(" · ");
 
+                            let isSettled = false;
+                            if (t.type === "loan_given" || t.type === "loan_received") {
+                              const payments = (personTransactions || []).filter(
+                                (pt) => pt.loanId === t.id && !pt.isDeleted,
+                              );
+                              const totalDue = Math.abs(t.amount);
+                              const totalPaid = payments.reduce((sum, p) => sum + p.amount, 0);
+                              if (totalPaid >= totalDue) {
+                                isSettled = true;
+                              }
+                            }
+
                             return (
                               <motion.div
                                 key={t.id || idx}
@@ -604,6 +653,7 @@ export function PersonLedger() {
                                   primaryLabel={primaryLabel}
                                   secondaryLabel={displaySecondary}
                                   amount={t.amount}
+                                  amountOverride={isSettled ? <span className="text-[14px] text-text-primary">Settled Up</span> : undefined}
                                   category={t.category}
                                   subcategory={t.note}
                                   isOverdue={isOverdue}
@@ -616,16 +666,16 @@ export function PersonLedger() {
                                       actualT = (personTransactions || []).find((pt) => pt.id === originalId) || t;
                                     }
 
-                                    const isEmiLoan = (tx: Transaction) => 
-                                      (tx.type === "loan_given" || tx.type === "loan_received") && 
-                                      tx.repaymentPlan && 
-                                      tx.repaymentPlan.type !== "one-time";
+                                    const isAnyLoan = (tx: Transaction) => 
+                                      (tx.type === "loan_given" || tx.type === "loan_received");
 
-                                    if (isEmiLoan(actualT)) {
+                                    if (actualT.type === "loan_payment" || actualT.type === "refund") {
+                                      setSelectedRepaymentTx(actualT);
+                                    } else if (isAnyLoan(actualT)) {
                                       setSelectedEmiTx(actualT);
                                     } else if (actualT.loanId) {
                                       const parentLoan = (personTransactions || []).find((pt) => pt.id === actualT.loanId);
-                                      if (parentLoan && isEmiLoan(parentLoan)) {
+                                      if (parentLoan && isAnyLoan(parentLoan)) {
                                         setSelectedEmiTx(parentLoan);
                                       } else {
                                         setSelectedTx(actualT);
@@ -698,6 +748,19 @@ export function PersonLedger() {
               setIsAddingDebt(true);
             }}
             onDelete={() => setSelectedEmiTx(null)}
+          />
+        )}{" "}
+      </AnimatePresence>{" "}
+      <AnimatePresence>
+        {" "}
+        {selectedRepaymentTx && (
+          <RepaymentOverviewSheet
+            transaction={selectedRepaymentTx}
+            parentLoan={(personTransactions || []).find(pt => pt.id === selectedRepaymentTx.loanId)!}
+            person={person!}
+            personTransactions={personTransactions || []}
+            onClose={() => setSelectedRepaymentTx(null)}
+            onDelete={() => setSelectedRepaymentTx(null)}
           />
         )}{" "}
       </AnimatePresence>{" "}

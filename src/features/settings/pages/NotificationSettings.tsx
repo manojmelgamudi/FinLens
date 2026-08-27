@@ -24,11 +24,12 @@ import { useDynamicNotifications } from "@/src/features/notifications/hooks/useD
 import { useAuth } from "@/src/features/auth/context/AuthContext";
 import { WebPushManager, PushPermissionStatus } from "@/src/features/notifications/services/WebPushManager";
 import { PaymentReminderSync } from "@/src/features/notifications/services/PaymentReminderSync";
-import toast from "react-hot-toast";
+import { useToast } from "@/src/features/core/context/ToastContext";
 
 export function NotificationSettings() {
   const { settings, updateSettings } = useNotificationSettings();
   const { markAllAsRead, clearAllNotifications } = useDynamicNotifications();
+  const { toast } = useToast();
 
   const [showConfirmClear, setShowConfirmClear] = useState(false);
 
@@ -38,20 +39,20 @@ export function NotificationSettings() {
 
   const handleClearAll = async () => {
     await clearAllNotifications();
-    toast.success("All notifications cleared");
+    toast("All notifications cleared", "success");
     setShowConfirmClear(false);
   };
 
   const handleMarkAllRead = async () => {
     await markAllAsRead();
-    toast.success("All notifications marked as read");
+    toast("All notifications marked as read", "success");
   };
 
   return (
     <div className="flex flex-col absolute inset-0 w-full bg-background overflow-hidden">
       <div className="bg-background">
         <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
-          <div className="px-6 pt-28 pb-6 flex items-center">
+          <div className="px-6 pt-safe-top-32 pb-6 flex items-center">
             <Link
               to="/settings"
               className="p-2 -ml-2 mr-2 text-white hover:bg-surface/20 rounded-full transition-colors"
@@ -280,6 +281,7 @@ export function NotificationSettings() {
 function LockScreenPushSection() {
   const { settings, updateSettings } = useNotificationSettings();
   const { user } = useAuth();
+  const { toast } = useToast();
   const [status, setStatus] = useState<PushPermissionStatus>("disabled");
   const [isBusy, setIsBusy] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -299,17 +301,17 @@ function LockScreenPushSection() {
     if (settings.pushNotifications) {
       await WebPushManager.disablePushNotifications();
       updateSettings({ pushNotifications: false });
-      toast.success("Push notifications disabled");
+      toast("Push notifications disabled", "success");
       await checkStatus();
     } else {
       const res = await WebPushManager.enablePushNotifications(user?.uid);
       if (res.success) {
         updateSettings({ pushNotifications: true, enableNotifications: true });
-        toast.success("Push notifications enabled!");
+        toast("Push notifications enabled!", "success");
         await PaymentReminderSync.syncUpcomingPaymentReminders(user?.uid);
         await checkStatus();
       } else {
-        toast.error(res.message || "Failed enabling push notifications.");
+        toast(res.message || "Failed enabling push notifications.", "error");
         await checkStatus();
       }
     }
@@ -320,9 +322,9 @@ function LockScreenPushSection() {
     setTesting(true);
     const res = await WebPushManager.sendTestPush();
     if (res.success) {
-      toast.success(res.message);
+      toast(res.message, "success");
     } else {
-      toast.error(res.message);
+      toast(res.message, "error");
     }
     setTesting(false);
   };

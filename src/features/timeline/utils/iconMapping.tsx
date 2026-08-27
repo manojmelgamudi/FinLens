@@ -120,104 +120,60 @@ export const getCategoryIcon = (
   return <IndianRupee size={size} strokeWidth={strokeWidth} className={className} />;
 };
 
-export const getTransactionStyling = (type: string) => {
+import { getFinancialMovementColor, FinancialMovementType } from "@/src/features/core/utils/financialColors";
+
+export const getTransactionStyling = (type: string, status: string = "completed") => {
   const t = type?.toLowerCase() || "";
   
-  if (t === "income") {
-    return {
-      colorClass: "text-success",
-      bgClass: "bg-success-bg text-success",
-      sign: "+",
-    };
-  }
-  
-  if (t === "expense") {
-    return {
-      colorClass: "text-danger",
-      bgClass: "bg-danger-bg text-danger",
-      sign: "-",
-    };
-  }
-  
-  if (t === "transfer") {
-    return {
-      colorClass: "text-text-secondary",
-      bgClass: "bg-surface border border-border text-text-secondary",
-      sign: "",
-    };
-  }
+  let financialType: FinancialMovementType = "neutral";
+  let direction: "in" | "out" | "internal" = "internal";
+  let sign = "";
 
-  if (t === "investment_buy" || t === "investment_sell" || t.includes("investment")) {
-    return {
-      colorClass: "text-blue-500",
-      bgClass: "bg-blue-500/10 text-blue-500",
-      sign: t.includes("sell") ? "+" : "-",
-    };
-  }
-  
-  if (t === "saving") {
-    return {
-      colorClass: "text-purple-500",
-      bgClass: "bg-purple-500/10 text-purple-500",
-      sign: "-",
-    };
-  }
-
-  if (t === "refund") {
-    return {
-      colorClass: "text-success",
-      bgClass: "bg-success-bg text-success",
-      sign: "+",
-    };
-  }
-  
-  if (t === "loan_given" || t === "lend") {
-    return {
-      colorClass: "text-orange-500",
-      bgClass: "bg-orange-500/10 text-orange-500",
-      sign: "-",
-    };
-  }
-  
-  if (t === "loan_received" || t === "borrow") {
-    return {
-      colorClass: "text-yellow-500",
-      bgClass: "bg-yellow-500/10 text-yellow-500",
-      sign: "+",
-    };
-  }
-  
-  if (t === "loan_payment") {
-    return {
-      colorClass: "text-danger",
-      bgClass: "bg-danger-bg text-danger",
-      sign: "-",
-    };
-  }
-  
-  if (t === "interest") {
-    return {
-      colorClass: "text-success",
-      bgClass: "bg-success-bg text-success",
-      sign: "+",
-    };
-  }
-  
-  if (t === "adjustment") {
-    return {
-      colorClass: "text-text-primary",
-      bgClass: "bg-surface border border-border text-text-primary",
-      sign: "+",
-    };
-  }
-
-  // Fallback
-  const isIncomeLike = ["income", "refund", "adjustment", "loan_received"].includes(t);
+  const isDebtLike = ["emi"].includes(t);
+  const isIncomeLike = ["income", "refund", "adjustment", "loan_received", "borrow", "interest", "group_settlement_received"].includes(t);
+  const isExpenseLike = ["expense", "loan_payment", "loan_given", "lend", "group_expense", "group_settlement_paid"].includes(t);
   const isTransferLike = ["transfer"].includes(t);
-  
+
+  if (isDebtLike) {
+    financialType = "debt";
+    direction = "out";
+    sign = "-";
+  } else if (isIncomeLike) {
+    financialType = "income";
+    direction = "in";
+    sign = "+";
+  } else if (isExpenseLike) {
+    financialType = "expense";
+    direction = "out";
+    sign = "-";
+  } else if (isTransferLike) {
+    financialType = "transfer";
+    direction = "internal";
+    sign = "";
+  } else if (t.includes("investment")) {
+    financialType = "investment";
+    direction = t.includes("sell") ? "in" : "out";
+    sign = t.includes("sell") ? "+" : "-";
+  } else if (t === "saving") {
+    financialType = "savings";
+    direction = "out";
+    sign = "-";
+  } else {
+    // Fallback
+    financialType = "neutral";
+    direction = "internal";
+    sign = "";
+  }
+
+  const { textClass, bgClass } = getFinancialMovementColor({
+    type: financialType,
+    status: status as any,
+    direction
+  });
+
   return {
-    colorClass: isIncomeLike ? "text-success" : (isTransferLike ? "text-text-secondary" : "text-text-primary"),
-    bgClass: isIncomeLike ? "bg-success-bg text-success" : (isTransferLike ? "bg-surface border border-border text-text-secondary" : "bg-surface border border-border text-text-secondary"),
-    sign: isTransferLike ? "" : (isIncomeLike ? "+" : "-"),
+    colorClass: textClass,
+    bgClass: bgClass + " " + textClass,
+    sign,
   };
 };

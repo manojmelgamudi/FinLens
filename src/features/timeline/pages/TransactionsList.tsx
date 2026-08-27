@@ -203,8 +203,8 @@ export function TransactionsList() {
   return (
     <div className="flex flex-col absolute inset-0 w-full bg-background overflow-hidden">
       {" "}
-      <header className="sticky top-0 z-30 flex flex-col pb-16 pt-safe-top-16">
-        <div className="absolute top-0 left-0 right-0 bottom-0 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 -z-10 pointer-events-none" />
+      <header className="sticky top-0 z-30 flex flex-col pb-16 pt-safe-top-32">
+        <div className="absolute top-0 left-0 right-0 bottom-0 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] -z-10 pointer-events-none" />
         <div className="px-6 pb-2 flex items-center justify-between">
           <h1 className="text-[28px] font-bold text-white tracking-wide">
             Timeline
@@ -215,14 +215,14 @@ export function TransactionsList() {
           <div className="relative">
             <Search
               size={20}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary"
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 z-10 pointer-events-none"
             />
             <input
               type="text"
               placeholder="Search activities..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 bg-surface border-none rounded-2xl text-[15px] focus:outline-none focus:ring-2 focus:ring-white/50 transition-all text-text-primary placeholder:text-text-secondary shadow-sm"
+              className="w-full pl-11 pr-4 py-3 bg-white/20 dark:bg-black/20 backdrop-blur-md border border-transparent dark:border-white/10 rounded-full text-[16px] focus:outline-none focus:ring-1 focus:ring-white transition-all text-white placeholder:text-white/70 shadow-sm"
             />
           </div>
         <div 
@@ -236,6 +236,8 @@ export function TransactionsList() {
                 <FilterChip
                   label={type}
                   isActive={filterType === type && !state?.filterType}
+                  activeClassName="bg-white/30 dark:bg-white/20 text-black dark:text-white font-bold shadow-sm border-none"
+                  inactiveClassName="bg-white/20 dark:bg-black/20 backdrop-blur-md text-white/90 hover:text-white hover:bg-white/30 dark:hover:bg-white/10 border border-transparent dark:border-white/10"
                   onClick={() => {
                      setFilterType(type);
                      if (hasAdvancedFilters) {
@@ -248,32 +250,32 @@ export function TransactionsList() {
             
             {hasAdvancedFilters && (
                <>
-                 <div className="w-px h-6 bg-border mx-1 self-center" />
+                 <div className="w-px h-6 bg-white/20 mx-1 self-center" />
                  {state?.filterCategory && (
-                   <div className="flex items-center space-x-1 px-3 py-1.5 bg-brand-gradient/10 border border-brand-gradient/20 rounded-full text-[13px] font-medium text-brand-gradient whitespace-nowrap">
+                   <div className="flex items-center space-x-1 px-3 py-1.5 bg-white/20 backdrop-blur-md rounded-full text-[13px] font-medium text-white whitespace-nowrap">
                      <span>{state.filterCategory}</span>
-                     <button onClick={() => navigate("/transactions", { replace: true, state: { ...state, filterCategory: undefined } })} className="p-0.5 hover:bg-brand-gradient/10 rounded-full ml-1">
+                     <button onClick={() => navigate("/transactions", { replace: true, state: { ...state, filterCategory: undefined } })} className="p-0.5 hover:bg-white/30 text-white/80 hover:text-white rounded-full ml-1">
                        <X size={12} />
                      </button>
                    </div>
                  )}
                  {state?.filterMerchant && (
-                   <div className="flex items-center space-x-1 px-3 py-1.5 bg-brand-gradient/10 border border-brand-gradient/20 rounded-full text-[13px] font-medium text-brand-gradient whitespace-nowrap">
+                   <div className="flex items-center space-x-1 px-3 py-1.5 bg-white/20 backdrop-blur-md rounded-full text-[13px] font-medium text-white whitespace-nowrap">
                      <span>{state.filterMerchant}</span>
-                     <button onClick={() => navigate("/transactions", { replace: true, state: { ...state, filterMerchant: undefined } })} className="p-0.5 hover:bg-brand-gradient/10 rounded-full ml-1">
+                     <button onClick={() => navigate("/transactions", { replace: true, state: { ...state, filterMerchant: undefined } })} className="p-0.5 hover:bg-white/30 text-white/80 hover:text-white rounded-full ml-1">
                        <X size={12} />
                      </button>
                    </div>
                  )}
                  {state?.filterPeriod && (
-                   <div className="flex items-center space-x-1 px-3 py-1.5 bg-brand-gradient/10 border border-brand-gradient/20 rounded-full text-[13px] font-medium text-brand-gradient whitespace-nowrap">
+                   <div className="flex items-center space-x-1 px-3 py-1.5 bg-white/20 backdrop-blur-md rounded-full text-[13px] font-medium text-white whitespace-nowrap">
                      <span>{state.filterPeriod}</span>
-                     <button onClick={() => navigate("/transactions", { replace: true, state: { ...state, filterPeriod: undefined, filterDateRange: undefined } })} className="p-0.5 hover:bg-brand-gradient/10 rounded-full ml-1">
+                     <button onClick={() => navigate("/transactions", { replace: true, state: { ...state, filterPeriod: undefined, filterDateRange: undefined } })} className="p-0.5 hover:bg-white/30 text-white/80 hover:text-white rounded-full ml-1">
                        <X size={12} />
                      </button>
                    </div>
                  )}
-                 <button onClick={clearAdvancedFilters} className="text-[13px] font-medium text-text-secondary hover:text-text-primary px-2 whitespace-nowrap">
+                 <button onClick={clearAdvancedFilters} className="text-[13px] font-medium text-white/80 hover:text-white px-2 whitespace-nowrap">
                    Clear All
                  </button>
                </>
@@ -282,7 +284,14 @@ export function TransactionsList() {
           </div>
         </div>
       </header>
-      <main className="flex-1 min-h-0 overflow-y-auto no-scrollbar bg-surface z-40 relative rounded-t-[40px] -mt-12 pt-4 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] !pb-6">
+      <main 
+        className="flex-1 min-h-0 overflow-y-auto no-scrollbar bg-surface z-40 relative rounded-t-[40px] -mt-12 pt-4 shadow-[0_-8px_30px_rgba(0,0,0,0.08)]"
+        style={{ paddingBottom: "calc(72px + env(safe-area-inset-bottom, 0px) / 2)" }}
+        onScroll={(e) => {
+          const target = e.target as HTMLElement;
+          window.dispatchEvent(new CustomEvent("finlens-scroll", { detail: { scrollTop: target.scrollTop } }));
+        }}
+      >
         {" "}
         {filteredTransactions.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center bg-background rounded-[32px] mx-4 mt-4 border border-border">

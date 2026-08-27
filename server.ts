@@ -140,15 +140,15 @@ async function startServer() {
     try {
       const aiClient = getGenAIClient();
       await aiClient.models.generateContent({
-        model: "gemini-3.6-flash",
+        model: "gemini-2.5-flash",
         contents: [{ text: "ping" }],
       });
       res.json({ configured: true, status: "ready", message: "Gemini API connected successfully." });
     } catch (err: any) {
       if (err.code === "API_KEY_MISSING") {
-        res.status(200).json({ configured: false, status: "unconfigured", message: "GEMINI_API_KEY environment variable is missing." });
+        res.status(200).json({ configured: false, status: "unconfigured", message: "FinLens AI is temporarily unavailable. Please try again." });
       } else {
-        res.status(200).json({ configured: false, status: "error", message: err.message || "Failed to reach Gemini API." });
+        res.status(200).json({ configured: false, status: "error", message: "FinLens AI is temporarily unavailable. Please try again." });
       }
     }
   });
@@ -208,7 +208,7 @@ VERIFIED FINLENS CONTEXT:
 ${JSON.stringify(financialContext, null, 2)}`;
 
       const response = await aiClient.models.generateContent({
-        model: "gemini-3.6-flash",
+        model: "gemini-2.5-flash",
         contents: [{ text: prompt }],
         config: {
           systemInstruction,
@@ -223,175 +223,20 @@ ${JSON.stringify(financialContext, null, 2)}`;
     } catch (error: any) {
       console.error("Ask FinLens AI Error:", error);
       if (error.code === "API_KEY_MISSING" || error.message?.includes("API_KEY_INVALID") || (error.status === 400 && error.message?.includes("key"))) {
-        res.status(401).json({ error: "API_KEY_INVALID", message: "Gemini API key is missing or invalid on the server." });
+        res.status(401).json({ error: "API_KEY_INVALID", message: "FinLens AI is temporarily unavailable. Please try again." });
       } else if (error.status === 429) {
         res.status(429).json({ error: "RATE_LIMIT", message: "AI service rate limit reached. Please wait a few seconds and try again." });
       } else {
-        res.status(500).json({ error: "AI_SERVER_ERROR", message: error.message || "Failed to process question." });
+        res.status(500).json({ error: "AI_SERVER_ERROR", message: "FinLens AI is temporarily unavailable. Please try again." });
       }
     }
   });
 
-  app.post("/api/ai/import", async (req, res) => {
-    try {
-      const { prompt, imageBase64, fileBase64, mimeType, fileName, learningContext } = req.body;
-      const aiClient = getGenAIClient();
-      const rawBase64 = fileBase64 || imageBase64;
-      const effectiveMime = mimeType || "image/jpeg";
-
-      const contents: any[] = [];
-      let systemPrompt = `You are FinLens's core AI extraction engine. You convert raw unstructured inputs (UPI screenshots, receipts, invoices, bank statements, PDFs, spreadsheets, and natural language prompts) into clean, structured, verified FinLens financial transaction models.
-
-CLASSIFICATION & CONTEXT GUIDELINES:
-1. Document Identification: First classify the input type.
-2. Transaction Types:
-   - Expense: Money paid to stores, vendors, merchants, or online services.
-   - Income: Salary, interest, dividend, cashback, or incoming business credit.
-   - Loan Given: Money lent to a person or friend (e.g. "Lent 500 to Rahul").
-   - Loan Received: Money borrowed from a person or lender (e.g. "Borrowed 2000 from Priya").
-   - Loan Payment: Repaying a loan, paying an EMI, or receiving a repayment from a person.
-   - Bill Payment: Utility bills (electricity, water, mobile recharge, internet, gas).
-   - Subscription: Recurring media/SaaS services (Netflix, Spotify, Google One).
-   - Refund: Reversal or refund for a cancelled transaction.
-   - Transfer: ONLY when transferring funds between the user's OWN bank accounts/wallets.
-3. Merchant & Person Identification:
-   - Clean up merchant name (e.g. "Swiggy" instead of "SWIGGY BANGALORE IN").
-   - If money is transferred to or received from a named individual (e.g. "Sent to Rahul Sharma", "Received from Amit"), extract personName = "Rahul Sharma".
-4. Status Tracking:
-   - Identify payment status explicitly. Is it SUCCESS, PENDING, FAILED, CANCELLED, or REVERSED?
-5. Reference & Account Extraction:
-   - Extract UPI Ref / UTR / Txn ID if visible.
-   - Extract Bank name or last 4 digits of source/destination account (e.g. 'HDFC Bank XX4321').
-6. Date & Time Preservation:
-   - Convert dates into YYYY-MM-DD. Convert relative terms like 'Today' or 'Yesterday' based on context.
-   - Extract 24-hour time (HH:MM) if present. Never invent missing dates or times.
-7. Amount Integrity:
-   - Must be strictly positive number. Never include currency symbols in the numeric amount.
-8. Multiple Transactions:
-   - In bank statements, PDFs, or CSV spreadsheets, extract every transaction entry independently as a separate item.
-9. Scoring:
-   - Assign realistic confidence scores (0-100) per field and overall.`;
-
-      if (learningContext && Array.isArray(learningContext) && learningContext.length > 0) {
-        systemPrompt += "\n\nUSER CORRECTIONS HISTORY (apply these mappings for categories and merchants):\n" + JSON.stringify(learningContext);
-      }
-
-      // Handle PDF inputs
-      if (rawBase64 && (effectiveMime.includes("pdf") || (fileName && fileName.endsWith(".pdf")))) {
-        try {
-          const buffer = Buffer.from(rawBase64, "base64");
-          const parsedPdf = await pdfParse(buffer);
-          if (parsedPdf && parsedPdf.text && parsedPdf.text.trim().length > 30) {
-            contents.push({
-              text: `EXTRACTED PDF DOCUMENT TEXT:\n${parsedPdf.text.slice(0, 50000)}`
-            });
-            if (prompt) contents.push({ text: `USER PROMPT / CONTEXT: ${prompt}` });
-          } else {
-            // PDF might be scanned or image-based; send inlineData directly
-            contents.push({
-              inlineData: {
-                data: rawBase64,
-                mimeType: "application/pdf"
-              }
-            });
-            if (prompt) contents.push({ text: `USER PROMPT / CONTEXT: ${prompt}` });
-          }
-        } catch (pdfErr) {
-          console.warn("pdf-parse fallback to inlineData:", pdfErr);
-          contents.push({
-            inlineData: {
-              data: rawBase64,
-              mimeType: "application/pdf"
-            }
-          });
-          if (prompt) contents.push({ text: `USER PROMPT / CONTEXT: ${prompt}` });
-        }
-      }
-      // Handle Excel / CSV inputs
-      else if (rawBase64 && (
-        effectiveMime.includes("csv") || 
-        effectiveMime.includes("spreadsheet") || 
-        effectiveMime.includes("excel") || 
-        (fileName && (fileName.endsWith(".csv") || fileName.endsWith(".xlsx") || fileName.endsWith(".xls")))
-      )) {
-        try {
-          const buffer = Buffer.from(rawBase64, "base64");
-          const workbook = XLSX.read(buffer, { type: "buffer" });
-          let spreadsheetText = "";
-          for (const sheetName of workbook.SheetNames) {
-            const worksheet = workbook.Sheets[sheetName];
-            const csvData = XLSX.utils.sheet_to_csv(worksheet);
-            spreadsheetText += `--- SHEET: ${sheetName} ---\n${csvData}\n\n`;
-          }
-          contents.push({
-            text: `EXTRACTED SPREADSHEET DATA:\n${spreadsheetText.slice(0, 60000)}`
-          });
-          if (prompt) contents.push({ text: `USER PROMPT / CONTEXT: ${prompt}` });
-        } catch (xlsxErr: any) {
-          console.error("Spreadsheet parse error:", xlsxErr);
-          return res.status(400).json({
-            error: "FILE_PARSE_ERROR",
-            message: "Unable to parse spreadsheet file structure. Please ensure it is a valid Excel or CSV file."
-          });
-        }
-      }
-      // Handle Image inputs
-      else if (rawBase64) {
-        contents.push({
-          inlineData: {
-            data: rawBase64,
-            mimeType: effectiveMime
-          }
-        });
-        if (prompt) contents.push({ text: prompt });
-      }
-      // Handle Pure Prompt (Natural Language / Voice transcript)
-      else if (prompt) {
-        contents.push({ text: prompt });
-      } else {
-        return res.status(400).json({
-          error: "MISSING_INPUT",
-          message: "Please provide a image, document, spreadsheet, or text description to import."
-        });
-      }
-
-      const response = await aiClient.models.generateContent({
-        model: "gemini-3.6-flash",
-        contents: contents,
-        config: {
-          systemInstruction: systemPrompt,
-          responseMimeType: "application/json",
-          responseSchema: aiSchema,
-          temperature: 0.1,
-        }
-      });
-
-      if (!response.text) {
-        throw new Error("No response content generated from AI model.");
-      }
-
-      const data = JSON.parse(response.text);
-      res.json(data);
-    } catch (error: any) {
-      console.error("AI Import Error:", error);
-      const errMsg = error.message || "";
-      if (errMsg.includes("API_KEY_INVALID") || error.status === 400 && errMsg.includes("key")) {
-        res.status(500).json({
-          error: "API_KEY_INVALID",
-          message: "The Gemini API key is missing or invalid. Please configure GEMINI_API_KEY in settings."
-        });
-      } else if (errMsg.includes("RESOURCE_EXHAUSTED") || error.status === 429) {
-        res.status(429).json({
-          error: "RATE_LIMIT",
-          message: "AI service rate limit reached. Please wait a few seconds and try again."
-        });
-      } else {
-        res.status(500).json({
-          error: "AI_EXTRACTION_FAILED",
-          message: `Failed to extract financial data: ${errMsg || "Unknown server error"}`
-        });
-      }
-    }
+  app.post("/api/ai/import", (_req, res) => {
+    res.status(410).json({ 
+      error: "GONE", 
+      message: "AI Import has been deprecated in favor of on-device OCR extraction." 
+    });
   });
 
   // Catch-all 404 for unhandled API routes before falling back to SPA

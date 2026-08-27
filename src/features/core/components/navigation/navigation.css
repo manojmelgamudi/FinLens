@@ -1,0 +1,164 @@
+/* Floating Bottom Navigation Styles */
+.finlens-nav-container {
+  /* Safe area handling */
+  --safe-bottom: env(safe-area-inset-bottom, 8px);
+  --nav-bottom-margin: max(4px, calc(var(--safe-bottom) - 16px));
+  
+  position: fixed;
+  bottom: var(--nav-bottom-margin);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  pointer-events: auto;
+  
+  /* Pill Shape */
+  border-radius: 9999px; /* Fully rounded */
+  padding: 6px;
+  
+  /* Dimensions & Layout */
+  width: calc(100% - 32px);
+  max-width: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  
+  /* Aesthetics */
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.8),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.05);
+  
+  /* Transitions */
+  transition: padding 300ms cubic-bezier(0.2, 0, 0, 1), 
+              height 300ms cubic-bezier(0.2, 0, 0, 1),
+              bottom 300ms cubic-bezier(0.2, 0, 0, 1),
+              max-width 300ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Dark Mode Overrides */
+.dark .finlens-nav-container {
+  background: rgba(15, 23, 42, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 
+    0 12px 40px rgba(0, 0, 0, 0.4),
+    inset 0 1px 1px rgba(255, 255, 255, 0.1),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.2);
+}
+
+/* Compact State */
+.finlens-nav-container.nav-compact {
+  padding: 4px 6px;
+  max-width: 320px;
+  bottom: max(4px, calc(var(--safe-bottom) - 16px));
+}
+
+/* Nav Item Styling */
+.finlens-nav-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  height: 48px;
+  transition: all 250ms cubic-bezier(0.2, 0, 0, 1);
+  color: var(--color-text-secondary, #7E8AA0);
+  gap: 6px;
+}
+
+.finlens-nav-item:active {
+  transform: scale(0.95);
+}
+
+.nav-compact .finlens-nav-item {
+  padding: 6px 12px;
+  height: 44px;
+}
+
+/* Active State */
+.finlens-nav-item.nav-active {
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--color-text-primary, #1A1A1A);
+}
+
+.dark .finlens-nav-item.nav-active {
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+}
+
+/* Icon Container */
+.finlens-nav-icon {
+  flex-shrink: 0;
+  transition: color 250ms ease;
+}
+
+/* Label Transitions */
+.finlens-nav-label {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  /* Animate width and opacity */
+  max-width: 80px; 
+  opacity: 1;
+  transition: max-width 300ms cubic-bezier(0.2, 0, 0, 1), 
+              opacity 200ms cubic-bezier(0.2, 0, 0, 1),
+              margin 300ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Hide label on inactive items */
+.finlens-nav-item:not(.nav-active) .finlens-nav-label {
+  max-width: 0;
+  opacity: 0;
+  margin-left: 0;
+}
+
+/* Hide ALL labels in compact mode */
+.nav-compact .finlens-nav-label {
+  max-width: 0 !important;
+  opacity: 0 !important;
+  margin-left: 0 !important;
+}
+
+/* Action Button */
+.finlens-nav-action {
+  height: 48px;
+  width: 48px;
+  border-radius: 9999px;
+  background: var(--color-primary-main, #000000);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 250ms cubic-bezier(0.2, 0, 0, 1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  flex-shrink: 0;
+}
+
+.dark .finlens-nav-action {
+  background: var(--color-primary-main, #FFFFFF);
+  color: #000000;
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1);
+}
+
+.finlens-nav-action:active {
+  transform: scale(0.92);
+}
+
+.nav-compact .finlens-nav-action {
+  height: 44px;
+  width: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .finlens-nav-container,
+  .finlens-nav-item,
+  .finlens-nav-label,
+  .finlens-nav-action {
+    transition: none !important;
+  }
+}

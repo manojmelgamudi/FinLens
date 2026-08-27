@@ -40,42 +40,28 @@ export function Analytics() {
   const analytics = useAnalyticsEngine(period);
 
   const header = (
-    <header className="relative w-full overflow-visible pt-safe-top-16 pb-16 px-5 flex flex-col space-y-4">
+    <header className="relative w-full overflow-visible pt-safe-top-32 pb-16 px-5 flex flex-col space-y-4">
       {/* Background Layer */}
       <div className="absolute inset-0 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 shadow-sm z-0" />
 
       {/* Top Row: Title */}
       <div className="relative z-10 flex items-center justify-between text-white">
         <div className="flex items-center space-x-2">
-          <button
-            onClick={() => navigate(-1)}
-            className="p-2 -ml-2 rounded-full hover:bg-surface/10 transition-colors"
-          >
-            <ChevronLeft size={26} strokeWidth={2.5} />
-          </button>
           <h1 className="text-[28px] font-extrabold tracking-tight">
             Analytics
           </h1>
         </div>
       </div>
 
-      {/* Middle Row: Ask FinLens & Period Selector */}
-      <div className="relative z-[60] flex items-center space-x-3 w-full">
-        <button
-          onClick={() => navigate("/search")}
-          className="flex-1 flex items-center justify-center space-x-1.5 bg-surface text-blue-600 px-4 py-2 rounded-full text-[13.5px] font-bold shadow-sm active:scale-95 transition-transform"
-        >
-          <Sparkles size={16} />
-          <span className="whitespace-nowrap">Ask FinLens</span>
-        </button>
-
+      {/* Bottom Row: Period Selector & Tabs */}
+      <div className="relative z-[60] flex items-center space-x-2 mb-1 overflow-x-auto no-scrollbar w-full rounded-full">
         {/* Period Selector */}
-        <div className="relative flex-1">
+        <div className="relative flex-shrink-0">
           <button 
             onClick={() => setShowPeriodMenu(!showPeriodMenu)}
-            className="flex items-center justify-center w-full space-x-2 bg-surface/20 hover:bg-surface/30 backdrop-blur-md px-4 py-2 rounded-2xl text-[14px] font-bold text-white active:scale-[0.98] transition-all border border-white/20"
+            className="relative flex items-center justify-center space-x-2 bg-white/20 dark:bg-black/20 hover:bg-white/30 dark:hover:bg-white/10 backdrop-blur-md h-[36px] px-4 rounded-full text-[13px] font-medium tracking-wide text-white active:scale-[0.96] transition-all duration-100 ease-out border border-transparent dark:border-white/10"
           >
-            <CalendarIcon size={16} strokeWidth={2.5} />
+            <CalendarIcon size={14} strokeWidth={2.5} />
             <span className="whitespace-nowrap">{period}</span>
             <ChevronDown size={14} strokeWidth={3} className="opacity-70 ml-1" />
           </button>
@@ -86,7 +72,7 @@ export function Analytics() {
                 className="fixed inset-0 z-40" 
                 onClick={() => setShowPeriodMenu(false)}
               />
-              <div className="absolute left-0 mt-2 w-full min-w-[12rem] bg-surface border border-border rounded-2xl shadow-xl z-50 overflow-hidden py-2 text-text-primary">
+              <div className="absolute left-0 mt-2 w-full min-w-[12rem] bg-surface border border-border rounded-3xl shadow-xl z-50 overflow-hidden py-2 text-text-primary">
                 {PERIODS.map(p => (
                   <button
                     key={p}
@@ -103,25 +89,24 @@ export function Analytics() {
             </>
           )}
         </div>
-      </div>
 
-      {/* Bottom Row: Tabs */}
-      <div className="relative z-50 flex items-center space-x-2 pb-1">
-        <div className="flex items-center space-x-2 overflow-x-auto no-scrollbar flex-1 min-w-0 rounded-2xl">
-          {TABS.map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-5 py-2 rounded-2xl text-[14px] font-bold whitespace-nowrap transition-colors flex-shrink-0 ${
-                activeTab === tab
-                  ? "bg-surface text-blue-600 shadow-md border-0"
-                  : "bg-surface/10 text-white/90 border border-white/20 hover:bg-surface/20 backdrop-blur-sm"
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
+        {/* Separator / Spacer */}
+        <div className="w-px h-6 bg-white/20 dark:bg-white/10 flex-shrink-0 mx-1"></div>
+
+        {/* Tabs */}
+        {TABS.map((tab) => (
+          <button
+            key={tab}
+            onClick={() => setActiveTab(tab)}
+            className={`relative flex items-center justify-center h-[36px] px-4 rounded-full text-[13px] tracking-wide transition-all duration-100 ease-out active:scale-[0.96] whitespace-nowrap flex-shrink-0 ${
+              activeTab === tab
+                ? "bg-white/30 dark:bg-white/20 text-black dark:text-white font-bold shadow-sm border-none"
+                : "bg-white/20 dark:bg-black/20 text-white/90 hover:text-white hover:bg-white/30 dark:hover:bg-white/10 backdrop-blur-md font-medium border border-transparent dark:border-white/10"
+            }`}
+          >
+            {tab}
+          </button>
+        ))}
       </div>
     </header>
   );

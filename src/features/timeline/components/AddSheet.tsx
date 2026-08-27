@@ -9,6 +9,7 @@ import {
   Sparkles,
   X,
   Users,
+  FileText,
 } from "lucide-react";
 import { SafeSheetLayout } from "@/src/features/core/components/SafeSheetLayout";
 import { useSheet } from "@/src/features/timeline/context/SheetContext";
@@ -19,7 +20,7 @@ const TYPES = [
   { id: "bill_payment", label: "Bill", icon: ReceiptIndianRupee, color: "text-purple-500", bg: "bg-purple-500/10" },
   { id: "subscription", label: "Subscription", icon: CalendarClock, color: "text-pink-500", bg: "bg-pink-500/10" },
   { id: "person_tx", label: "People", icon: Users, color: "text-orange-500", bg: "bg-orange-500/10", isAction: true },
-  { id: "import", label: "Smart Import", icon: Sparkles, color: "text-blue-500", bg: "bg-blue-500/10" },
+  { id: "import", label: "Import", icon: FileText, color: "text-blue-500", bg: "bg-blue-500/10" },
 ];
 
 export function AddSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {

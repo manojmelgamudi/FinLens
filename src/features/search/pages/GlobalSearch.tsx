@@ -39,8 +39,10 @@ interface ChatMessage {
 }
 
 import { usePageState } from "@/src/features/core/hooks/usePageState";
+import { FEATURES } from "@/src/config/features";
+import { FinLensGlobalSearchFeature } from "./FinLensGlobalSearchFeature";
 
-export function GlobalSearch() {
+export function AskFinLensFeature() {
   const navigate = useNavigate();
   const [{ query: savedQuery, mode: savedMode, messages: savedMessages }, setPageState] = usePageState({
     query: "",
@@ -194,7 +196,7 @@ export function GlobalSearch() {
   };
 
   const header = (
-    <header className="relative w-full z-20 shadow-sm pt-safe-top-16 pb-6 px-5 flex flex-col space-y-4 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 rounded-b-[40px]">
+    <header className="relative w-full z-20 shadow-sm pt-safe-top-16 pb-6 px-5 flex flex-col space-y-4 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] dark:shadow-[0_12px_32px_rgba(0,0,0,0.18)] rounded-b-[40px]">
       <div className="relative z-10 flex items-center space-x-3 text-white">
         <button
           onClick={() => navigate(-1)}
@@ -211,14 +213,13 @@ export function GlobalSearch() {
         const showActionButton = mode === "ASK" || detectQueryIntent(query) === "ASK" || (Boolean(query.trim()) && mode === "SEARCH");
         return (
           <form onSubmit={handleQuerySubmit} className="relative flex items-center z-10">
-            <Search size={18} className="absolute left-4 text-text-muted" />
+            <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 z-10 pointer-events-none" />
             <input
               type="text"
-              autoFocus={mode === "IDLE"}
               placeholder="Search or ask FinLens..."
               value={query}
               onChange={(e) => handleSetQuery(e.target.value)}
-              className={`w-full pl-11 ${showActionButton ? "pr-[130px]" : "pr-4"} py-3.5 bg-surface/95 backdrop-blur-md border border-white/20 rounded-2xl text-[16px] text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-white/50 shadow-sm`}
+              className={`w-full pl-11 ${showActionButton ? "pr-[130px]" : "pr-4"} py-3 bg-white/20 dark:bg-black/20 backdrop-blur-md border border-transparent dark:border-white/10 rounded-full text-[16px] focus:outline-none focus:ring-1 focus:ring-white transition-all text-white placeholder:text-white/70 shadow-sm`}
             />
             {showActionButton && (
               <button 
@@ -496,10 +497,21 @@ export function GlobalSearch() {
           <TransactionDetailSheet
             transaction={selectedTx}
             onClose={() => setSelectedTx(null)}
-            onDelete={handleDeleteTx}
+            onEdit={() => {
+              setSelectedTx(null);
+              navigate(`/edit/${selectedTx.id}`);
+            }}
+            onDelete={() => selectedTx.id && handleDeleteTx(selectedTx.id)}
           />
         )}
       </AnimatePresence>
     </AppLayout>
   );
+}
+
+export function GlobalSearch() {
+  if (FEATURES.ASK_FINLENS) {
+    return <AskFinLensFeature />;
+  }
+  return <FinLensGlobalSearchFeature />;
 }

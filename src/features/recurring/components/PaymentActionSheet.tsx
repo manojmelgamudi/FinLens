@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/src/features/core/db/db";
+import { ReceiptSourcePicker } from "@/src/features/core/components/ReceiptSourcePicker";
 import { SafeSheetLayout } from "@/src/features/core/components/SafeSheetLayout";
 import { Button } from "@/src/features/core/components/Button";
 import { formatCurrency } from "@/src/features/core/utils/utils";
@@ -8,6 +9,7 @@ import { RecurringOccurrenceService } from "../services/RecurringOccurrenceServi
 import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
 import { useToast } from "@/src/features/core/context/ToastContext";
 import { CheckCircle2, FastForward, Clock, FileText, Loader2, Edit3, X, Archive, ArchiveRestore, Camera, } from "lucide-react";
+import { getLocalTodayDate } from "@/src/features/core/utils/date-policy";
 import { motion, AnimatePresence } from "motion/react";
 import { EventBus } from "@/src/features/core/services/EventBus";
 import { DateUtils } from "@/src/features/core/utils/dateUtils";
@@ -40,6 +42,7 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
   const accounts = useLiveQuery(() => db.accounts.toArray()) || [];
   
   const [viewState, setViewState] = useState<"options" | "confirm" | "remind">(defaultViewState || "options");
+  const [showReceiptPicker, setShowReceiptPicker] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   // Edit states for confirmation
@@ -236,7 +239,7 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
       <div className="text-center space-y-2 mb-4">
         <h3 className="text-[22px] font-bold text-text-primary">{entityName}</h3>
         {entitySubtitle && <p className="text-[14px] font-medium text-text-secondary">{entitySubtitle}</p>}
-        <p className={`text-[28px] font-black ${isIncome ? "text-emerald-500" : "text-text-primary"}`}>
+        <p className={`text-[28px] font-black ${isIncome ? "text-financial-income" : "text-text-primary"}`}>
           {formatCurrency(entityAmount)}
         </p>
         <p className="text-[14px] font-semibold text-text-secondary uppercase tracking-widest">
@@ -353,6 +356,7 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
         </label>
         <input
           type="date"
+          max={getLocalTodayDate()}
           value={confirmDate}
           onChange={(e) => setConfirmDate(e.target.value)}
           className="w-full bg-background border border-border rounded-xl px-4 py-3 text-[17px] font-semibold text-text-primary focus:outline-none focus:border-primary"
@@ -363,20 +367,11 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
         <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">
           Attachment
         </label>
-        <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border bg-background rounded-xl cursor-pointer hover:bg-border transition-colors overflow-hidden relative">
-          <input
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) {
-                const reader = new FileReader();
-                reader.onloadend = () => setReceiptUrl(reader.result as string);
-                reader.readAsDataURL(file);
-              }
-            }}
-          />
+        <button
+          type="button"
+          onClick={() => setShowReceiptPicker(true)}
+          className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border bg-background rounded-xl cursor-pointer hover:bg-border transition-colors overflow-hidden relative"
+        >
           {receiptUrl ? (
             <img src={receiptUrl} alt="Receipt" className="max-h-full object-contain" />
           ) : (
@@ -385,7 +380,7 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
               <span className="text-[14px] font-semibold text-text-secondary">Attach Receipt</span>
             </>
           )}
-        </label>
+        </button>
       </div>
 
       {!hideAccountSelection && (
@@ -446,20 +441,36 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
   );
 
   return (
-    <SafeSheetLayout onClose={onClose} isDragEnabled={!isLoading}>
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={viewState}
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -20 }}
-          transition={{ duration: 0.2 }}
-        >
-          {viewState === "options" && renderOptions()}
-          {viewState === "confirm" && renderConfirm()}
-          {viewState === "remind" && renderRemind()}
-        </motion.div>
-      </AnimatePresence>
-    </SafeSheetLayout>
+    <>
+      <SafeSheetLayout onClose={onClose} isDragEnabled={!isLoading}>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={viewState}
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.2 }}
+          >
+            {viewState === "options" && renderOptions()}
+            {viewState === "confirm" && renderConfirm()}
+            {viewState === "remind" && renderRemind()}
+          </motion.div>
+        </AnimatePresence>
+      </SafeSheetLayout>
+
+      {showReceiptPicker && (
+        <ReceiptSourcePicker
+          onClose={() => setShowReceiptPicker(false)}
+          onFileSelected={(file) => {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              setReceiptUrl(reader.result as string);
+              setShowReceiptPicker(false);
+            };
+            reader.readAsDataURL(file);
+          }}
+        />
+      )}
+    </>
   );
 }

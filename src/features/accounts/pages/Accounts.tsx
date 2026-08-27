@@ -1,6 +1,7 @@
 import { v4 as uuidv4 } from "uuid";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { DateUtils } from "@/src/features/core/utils/dateUtils";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
   ChevronLeft,
@@ -26,7 +27,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { SafeSheetLayout } from "@/src/features/core/components/SafeSheetLayout";
 import { FilterChip } from "@/src/features/core/components/FilterChip";
 import { db } from "@/src/features/core/db/db";
-import { formatCurrency } from "@/src/features/core/utils/utils";
+import { formatCurrency, getCurrencyConfig } from "@/src/features/core/utils/utils";
 import { getTransactionStyling } from "@/src/features/timeline/utils/iconMapping";
 import { TransactionDisplayIcon } from "@/src/features/timeline/components/TransactionDisplayIcon";
 import { TransactionDetailSheet } from "@/src/features/timeline/components/TransactionDetailSheet";
@@ -98,7 +99,7 @@ export function AccountsList() {
   return (
     <div className="flex flex-col absolute inset-0 w-full min-h-0 bg-background overflow-hidden">
       <div className="bg-background">
-        <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
+        <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] rounded-b-[32px] shadow-sm dark:shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
           <div className="px-6 pt-28 pb-6 flex items-center justify-between w-full">
             <div className="flex items-center min-w-0 flex-1">
               <button
@@ -113,7 +114,7 @@ export function AccountsList() {
             </div>
             <button
               onClick={() => setIsAddOpen(true)}
-              className="w-10 h-10 rounded-full bg-surface/20 text-white flex items-center justify-center hover:bg-surface/30 transition-colors shrink-0"
+              className="w-10 h-10 rounded-full bg-surface/20 dark:bg-[#0F1728]/72 border border-transparent dark:border-white/10 text-white flex items-center justify-center hover:bg-surface/30 dark:hover:bg-white/10 transition-colors shrink-0"
             >
               <Plus size={20} />
             </button>
@@ -336,10 +337,10 @@ function AddAccountSheet({
                 onChange={(e) => setName(e.target.value)}
                 className="w-full px-5 py-4 bg-background border border-border rounded-2xl text-[17px] focus:outline-none focus:ring-2 focus:ring-primary/20"
               />{" "}
-              <div className="relative">
+              <div className="relative mt-2">
                 {" "}
-                <span className="absolute left-5 top-1/2 -translate-y-1/2 text-text-secondary font-bold">
-                  ₹
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-text-primary text-[24px] font-bold">
+                  {getCurrencyConfig().symbol}
                 </span>{" "}
                 <input
                   type="number"
@@ -527,12 +528,6 @@ function AccountDetailSheet({
                 </span>
               </div>
             </div>
-            <button
-              onClick={onClose}
-              className="p-2 bg-background rounded-full text-text-secondary self-start"
-            >
-              <X size={20} />
-            </button>
           </div>
         }
       >
@@ -727,8 +722,8 @@ function TransferSheet({
             {" "}
             <div className="relative">
               {" "}
-              <span className="absolute left-5 top-1/2 -translate-y-1/2 text-text-secondary font-bold">
-                ₹
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-text-primary text-[24px] font-bold">
+                {getCurrencyConfig().symbol}
               </span>{" "}
               <input
                 type="number"
@@ -797,6 +792,7 @@ function TransferSheet({
             <input
               type="datetime-local"
               required
+              max={DateUtils.getLocalDatetimeInput(new Date().toISOString())}
               value={date}
               onChange={(e) => setDate(e.target.value)}
               onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}

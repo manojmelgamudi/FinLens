@@ -176,6 +176,7 @@ export interface Loan extends BaseModel {
   receiptUrl?: string;
   emiStartDate?: string;
   status: LoanStatus;
+  isArchived?: boolean;
 }
 
 export type SavingsGoalStatus = "active" | "reached" | "paused";
@@ -263,6 +264,8 @@ export interface Person extends BaseModel {
   receiptUrl?: string;
   relationship?: string;
   isGroupOnly?: boolean;
+  isArchived?: boolean;
+  archivedAt?: string;
 }
 
 export interface Category extends BaseModel {

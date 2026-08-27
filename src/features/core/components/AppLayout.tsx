@@ -35,10 +35,13 @@ export const AppLayout = forwardRef<HTMLDivElement, AppLayoutProps>(
     // Throttled scroll listener to save position BEFORE navigation
     const scrollTimeout = useRef<any>(null);
     const handleScroll = (e: React.UIEvent<HTMLElement>) => {
+      const currentScrollTop = internalRef.current?.scrollTop || 0;
+      window.dispatchEvent(new CustomEvent("finlens-scroll", { detail: { scrollTop: currentScrollTop } }));
+      
       if (scrollTimeout.current) return;
       scrollTimeout.current = requestAnimationFrame(() => {
         if (internalRef.current && !disableScrollRestore) {
-          saveScrollPosition(pagePathname, internalRef.current.scrollTop);
+          saveScrollPosition(pagePathname, currentScrollTop);
         }
         scrollTimeout.current = null;
       });
@@ -130,11 +133,11 @@ export const AppLayout = forwardRef<HTMLDivElement, AppLayoutProps>(
           style={{
             ...props.style,
             paddingBottom: hasBottomNavigation 
-              ? "calc(var(--finlens-bottom-nav-height) + var(--finlens-bottom-inset) + 24px)" 
-              : "calc(var(--finlens-bottom-inset) + 24px)"
+              ? "calc(72px + env(safe-area-inset-bottom, 0px) / 2)" 
+              : "calc(16px + env(safe-area-inset-bottom, 0px))"
           }}
           className={cn(
-            "flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar w-full relative z-0",
+            "flex-1 min-h-0 overflow-y-auto overflow-x-hidden no-scrollbar w-full relative",
             className
           )}
           {...props}

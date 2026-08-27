@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
-import toast from "react-hot-toast";
+
 import { useLiveQuery } from "dexie-react-hooks";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -80,7 +80,6 @@ export function Home() {
   // Dynamic Time-Based Greeting
   const [greetingText, setGreetingText] = useState<string>("");
   const [isBalanceInfoOpen, setIsBalanceInfoOpen] = useState(false);
-  const [showAddRecurring, setShowAddRecurring] = useState(false);
 
   useEffect(() => {
     const updateGreeting = () => {
@@ -158,14 +157,15 @@ export function Home() {
     return { monthlyIncome: inc, monthlyExpense: exp };
   }, [activeTransactions]);
 
-  // Recent transactions ("This Month")
+  // Recent transactions
   const recentTransactions = [...activeTransactions]
+    .filter(t => t.type === "expense" || t.type === "income" || !!t.recurringItemId)
     .sort((a, b) => {
       const aTime = a.date.endsWith("Z") ? new Date(a.date).getTime() : new Date(a.date.includes("T") ? a.date : `${a.date}T00:00:00`).getTime();
       const bTime = b.date.endsWith("Z") ? new Date(b.date).getTime() : new Date(b.date.includes("T") ? b.date : `${b.date}T00:00:00`).getTime();
       return bTime - aTime || b.createdAt - a.createdAt;
     })
-    .slice(0, 5);
+    .slice(0, 7);
 
   // Auto-repair any investment transactions with 0 amount
   useEffect(() => {
@@ -220,19 +220,19 @@ export function Home() {
   return (
     <AppLayout className="bg-background !px-0" hideBottomNav={false}>
       {/* Top Header Section with Dynamic Gradient Background */}
-      <div className="relative w-full z-0 mb-4 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 rounded-b-[40px] shadow-sm">
-         <div className="relative z-10 w-full pt-safe-top-16 pb-8">
+      <div className="relative w-full z-0 mb-4 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] rounded-b-[40px] shadow-sm dark:shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
+         <div className="relative z-10 w-full pt-safe-top-32 pb-8">
           {/* Top Bar */}
           <div className="flex items-start justify-between px-6 mb-8 gap-4">
             <div className="flex flex-col flex-1 min-w-0">
-              <span className="text-white font-bold text-xl tracking-tight break-words">
+              <span className="text-white font-bold text-lg tracking-tight break-words">
                 {greetingText}
               </span>
             </div>
             <div className="flex items-center space-x-3 sm:space-x-4 shrink-0 h-[38px]">
               <button onClick={() => navigate('/search')} className="flex items-center shrink-0 bg-gradient-to-br from-white/20 to-white/5 rounded-full px-3.5 py-1.5 backdrop-blur-md border border-white/30 shadow-[0_4px_15px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.5)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.15),inset_0_1px_0_rgba(255,255,255,0.6)] hover:from-white/30 hover:to-white/10 transition-all duration-300 group whitespace-nowrap">
                 <AskFinLensIcon size={18} className="text-white drop-shadow-md mr-1.5 shrink-0 group-hover:scale-105 transition-transform" />
-                <span className="text-white text-[13px] font-bold tracking-wide drop-shadow-md whitespace-nowrap">Ask FinLens</span>
+                <span className="text-white text-[12px] font-bold tracking-wide drop-shadow-md whitespace-nowrap">Search FinLens</span>
               </button>
               <div className="flex items-center shrink-0">
                 <button onClick={() => setIsCenterOpen(true)} className="text-white relative p-1 opacity-90 hover:opacity-100 transition-opacity shrink-0">
@@ -264,34 +264,34 @@ export function Home() {
 
           {/* Floating Action Card */}
           <div className="px-6">
-            <div className="bg-surface rounded-[28px] py-4 shadow-sm border border-black/[0.03]">
+            <div className="bg-surface dark:bg-[#0f1728]/72 dark:backdrop-blur-[20px] rounded-[28px] py-4 shadow-sm dark:shadow-[0_10px_30px_rgba(0,0,0,0.16)] border border-black/[0.03] dark:border-white/10">
               <div className="flex items-center justify-between px-2">
                 <button onClick={() => navigate('/add?type=expense')} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
-                  <div className="w-11 h-11 rounded-full bg-red-50 dark:bg-red-500/15 flex items-center justify-center text-red-500 dark:text-red-400 transition-colors">
+                  <div className="w-11 h-11 rounded-full bg-financial-expense/10 dark:bg-financial-expense/15 flex items-center justify-center text-financial-expense transition-colors">
                     <ArrowUp size={20} />
                   </div>
                   <span className="text-[11px] font-bold text-text-primary">Expense</span>
                 </button>
                 <button onClick={() => navigate('/add?type=income')} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
-                  <div className="w-11 h-11 rounded-full bg-emerald-50 dark:bg-emerald-500/15 flex items-center justify-center text-emerald-500 dark:text-emerald-400 transition-colors">
+                  <div className="w-11 h-11 rounded-full bg-financial-income/10 dark:bg-financial-income/15 flex items-center justify-center text-financial-income transition-colors">
                     <ArrowDown size={20} />
                   </div>
                   <span className="text-[11px] font-bold text-text-primary">Income</span>
                 </button>
-                <button onClick={() => setShowAddRecurring(true)} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
-                  <div className="w-11 h-11 rounded-full bg-purple-50 dark:bg-purple-500/15 flex items-center justify-center text-purple-500 dark:text-purple-400 transition-colors">
+                <button onClick={() => navigate('/recurring', { state: { openAddMenu: true, returnUrl: '/' } })} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
+                  <div className="w-11 h-11 rounded-full bg-financial-savings/10 dark:bg-financial-savings/15 flex items-center justify-center text-financial-savings transition-colors">
                     <Repeat size={18} />
                   </div>
                   <span className="text-[11px] font-bold text-text-primary">Recurring</span>
                 </button>
                 <button onClick={() => openPeopleAddMenu()} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
-                  <div className="w-11 h-11 rounded-full bg-blue-50 dark:bg-blue-500/15 flex items-center justify-center text-blue-500 dark:text-blue-400 transition-colors">
+                  <div className="w-11 h-11 rounded-full bg-financial-transfer/10 dark:bg-financial-transfer/15 flex items-center justify-center text-financial-transfer transition-colors">
                     <UserRound size={18} />
                   </div>
                   <span className="text-[11px] font-bold text-text-primary">People</span>
                 </button>
                 <button onClick={() => navigate('/import')} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
-                  <div className="w-11 h-11 rounded-full bg-orange-50 dark:bg-orange-500/15 flex items-center justify-center text-orange-500 dark:text-orange-400 transition-colors">
+                  <div className="w-11 h-11 rounded-full bg-financial-pending/10 dark:bg-financial-pending/15 flex items-center justify-center text-financial-pending transition-colors">
                     <FileScan size={18} />
                   </div>
                   <span className="text-[11px] font-bold text-text-primary">Import</span>
@@ -311,7 +311,7 @@ export function Home() {
           
           <div className="flex overflow-x-auto hide-scrollbar px-6 pb-2 space-x-4">
             {displayedUpcoming.length === 0 ? (
-              <div className="bg-surface rounded-[24px] p-5 w-[160px] shadow-sm border border-black/[0.03] opacity-60 flex items-center justify-center shrink-0">
+              <div className="bg-surface dark:bg-[#161E30]/72 rounded-[24px] p-5 w-[160px] shadow-sm dark:shadow-[0_8px_24px_rgba(0,0,0,0.14)] border border-black/[0.03] dark:border-white/10 opacity-60 flex items-center justify-center shrink-0">
                 <p className="text-xs font-semibold text-text-muted">All caught up</p>
               </div>
             ) : (
@@ -323,21 +323,25 @@ export function Home() {
                 if (isTomorrow) dayText = "Tomorrow";
                 if (item.isOverdue) dayText = "Overdue";
 
-                // Alternating icon colors for mockup look
-                const bgColors = ["bg-red-50 text-red-500", "bg-green-50 text-green-500", "bg-blue-50 text-blue-500"];
-                const colorClass = bgColors[idx % bgColors.length];
-
                 return (
                   <motion.button 
                     whileTap={{ scale: 0.96 }}
                     key={item.id} 
                     onClick={() => setSelectedItem(item)}
-                    className="bg-surface rounded-[16px] p-3 w-[115px] shadow-sm border border-black/[0.03] flex flex-col items-start text-left shrink-0"
+                    className="bg-surface dark:bg-[#161E30]/72 dark:backdrop-blur-[14px] rounded-[16px] p-3 w-[125px] shadow-sm dark:shadow-[0_8px_24px_rgba(0,0,0,0.14)] border border-black/[0.03] dark:border-white/10 flex flex-col items-start text-left shrink-0"
                   >
-                    <div className={`w-8 h-8 rounded-full ${colorClass} mb-2 flex items-center justify-center text-base font-bold`}>
-                      {item.title.charAt(0)}
+                    <div className="flex items-center space-x-1.5 mb-1.5 w-full">
+                      <TransactionDisplayIcon 
+                        category={item.category} 
+                        transactionType={item.type}
+                        overrideEmoji={item.entityType === 'recurring' ? 'Repeat' : undefined}
+                        size={16}
+                        containerSize={20}
+                        noBackground={true}
+                        className="-ml-1"
+                      />
+                      <h3 className="text-[12px] font-bold text-text-primary truncate flex-1">{item.title}</h3>
                     </div>
-                    <h3 className="text-[12px] font-bold text-text-primary truncate w-full mb-0.5">{item.title}</h3>
                     <p className="text-[10px] text-text-muted font-medium mb-1.5">{dayText}</p>
                     <p className="text-[13px] font-bold text-text-primary">{formatCurrency(item.amount)}</p>
                   </motion.button>
@@ -352,16 +356,16 @@ export function Home() {
           <h2 className="text-[18px] font-bold text-text-primary tracking-tight mb-3">This Month</h2>
           
           {/* Monthly Summary */}
-          <div className="bg-surface rounded-[24px] p-5 shadow-sm border border-black/[0.03] flex items-center justify-between mb-4">
+          <div className="bg-surface dark:bg-[#182136]/75 dark:backdrop-blur-[18px] rounded-[24px] p-5 shadow-sm border border-black/[0.03] dark:border-white/10 flex items-center justify-between mb-4">
             <div className="flex flex-col items-start w-1/2 pr-4 border-r border-border">
               <span className="text-[12px] font-bold text-text-muted mb-1">Spent this month</span>
-              <span className="text-[16px] font-bold text-text-primary tracking-tight">
+              <span className="text-[16px] font-bold text-financial-expense tracking-tight">
                 {formatCurrency(monthlyExpense)}
               </span>
             </div>
             <div className="flex flex-col items-start w-1/2 pl-4">
               <span className="text-[12px] font-bold text-text-muted mb-1">Earned this month</span>
-              <span className="text-[16px] font-bold text-emerald-500 tracking-tight">
+              <span className="text-[16px] font-bold text-financial-income tracking-tight">
                 {formatCurrency(monthlyIncome)}
               </span>
             </div>
@@ -369,7 +373,7 @@ export function Home() {
 
           <p className="text-[13px] text-text-muted font-medium mb-3">Your recent transactions</p>
           
-          <div className="bg-surface rounded-[28px] p-5 shadow-sm border border-black/[0.03] space-y-1">
+          <div className="bg-surface dark:bg-white/[0.015] rounded-[28px] p-5 shadow-sm border border-black/[0.03] dark:border-white/10 space-y-1">
             {recentTransactions.length === 0 ? (
               <p className="text-[13px] text-text-muted font-medium text-center py-6">No recent transactions</p>
             ) : (
@@ -392,14 +396,14 @@ export function Home() {
                   amount = recInc || recExp || 0;
                 }
                 
-                // Formatted date (e.g. "Today · 8:43 PM")
-                const formattedDate = DateUtils.formatRelativeDate(tx.date);
+                // Formatted date (e.g. "Today")
+                const formattedDate = DateUtils.formatRelativeDate(tx.date).split(' · ')[0];
 
                 return (
                   <div key={tx.id}>
                     <button 
                       onClick={() => setSelectedTx(tx)}
-                      className="w-full flex items-center justify-between py-3 text-left active:bg-background transition-colors rounded-xl px-2 -mx-2"
+                      className="w-full flex items-center justify-between py-3 text-left active:bg-background dark:hover:bg-white/[0.05] transition-colors rounded-xl px-2 -mx-2"
                     >
                       <div className="flex items-center space-x-3.5 overflow-hidden">
                         <TransactionDisplayIcon category={tx.category} transactionType={tx.type} size={20} />
@@ -409,8 +413,8 @@ export function Home() {
                         </div>
                       </div>
                       <div className="text-right shrink-0 pl-3">
-                        <p className={`text-[15px] font-bold tracking-tight ${isIncome ? 'text-emerald-500' : 'text-text-primary'}`}>
-                          {isIncome ? '' : '-'}{formatCurrency(amount)}
+                        <p className={`text-[15px] font-bold tracking-tight ${isIncome ? 'text-financial-income' : 'text-text-primary'}`}>
+                          {isIncome ? "+" : ""}{formatCurrency(amount)}
                         </p>
                         <p className="text-[12px] text-text-muted font-medium mt-0.5">{formattedDate}</p>
                       </div>
@@ -476,12 +480,7 @@ export function Home() {
               className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-sm bg-surface rounded-[24px] shadow-2xl z-50 overflow-hidden border border-black/5"
             >
               <div className="p-6 relative">
-                <button
-                  onClick={() => setIsBalanceInfoOpen(false)}
-                  className="absolute top-4 right-4 p-2 text-text-muted hover:text-text-secondary bg-background hover:bg-surface rounded-full transition-colors"
-                >
-                  <X size={18} />
-                </button>
+
                 <div className="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 mb-5">
                   <Info size={24} />
                 </div>
@@ -501,7 +500,7 @@ export function Home() {
             </motion.div>
           </>
         )}
-        {showAddRecurring && <AddRecurringSheet onClose={() => setShowAddRecurring(false)} />}
+
       </AnimatePresence>
     </AppLayout>
   );

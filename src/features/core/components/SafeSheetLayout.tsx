@@ -1,35 +1,40 @@
 import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
-import { motion } from "motion/react";
-import { X } from "lucide-react";
+import { motion, useDragControls } from "motion/react";
+import { X, ChevronLeft } from "lucide-react";
 import { backdropVariants, sheetVariants } from "../motion/motionSystem";
 
 interface SafeSheetLayoutProps {
   title?: string;
   subtitle?: string;
   customHeader?: React.ReactNode;
+  typeLabel?: string;
   onClose: () => void;
+  onBack?: () => void;
   children: React.ReactNode;
   footer?: React.ReactNode;
   isDragEnabled?: boolean;
   zIndex?: number;
 }
 
+import { lockScroll, unlockScroll } from "../utils/scrollLock";
+
 export function SafeSheetLayout({
   title,
   subtitle,
   customHeader,
+  typeLabel,
   onClose,
+  onBack,
   children,
   footer,
   isDragEnabled = true,
   zIndex = 110,
 }: SafeSheetLayoutProps) {
+  const dragControls = useDragControls();
+
   useEffect(() => {
-    const originalOverflow = document.body.style.overflow;
-    const originalTouchAction = document.body.style.touchAction;
-    document.body.classList.add("sheet-scroll-lock");
-    document.body.style.touchAction = "none";
+    lockScroll();
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -37,9 +42,7 @@ export function SafeSheetLayout({
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
-      document.body.classList.remove("sheet-scroll-lock");
-      document.body.style.overflow = originalOverflow;
-      document.body.style.touchAction = originalTouchAction;
+      unlockScroll();
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [onClose]);
@@ -54,6 +57,8 @@ export function SafeSheetLayout({
         dragConstraints: { top: 0 },
         dragElastic: 0.08,
         dragMomentum: false,
+        dragControls,
+        dragListener: false, // Prevents body dragging
         onDragEnd: handleDragEnd,
       }
     : {};
@@ -68,7 +73,7 @@ export function SafeSheetLayout({
         exit="exit"
         onClick={onClose}
         style={{ zIndex: zIndex - 10 }}
-        className="fixed inset-0 cursor-default bg-black/40"
+        className="fixed inset-0 cursor-default bg-black/40 dark:bg-black/45"
       />
       <motion.section
         key="safesheet-content"
@@ -81,35 +86,48 @@ export function SafeSheetLayout({
         exit="exit"
         {...dragProps}
         style={{
-          maxHeight: "calc(100% - 0px - 16px)",
+          maxHeight: "calc(100% - var(--finlens-content-top-inset))",
           zIndex: zIndex
         }}
-        className="fixed inset-x-0 bottom-0 flex w-full flex-col overflow-hidden rounded-t-[32px] border-t border-border bg-surface shadow-[0_-8px_30px_rgba(0,0,0,0.16)] will-change-transform"
+        className="fixed inset-x-0 bottom-0 flex w-full flex-col overflow-hidden rounded-t-[32px] border-t border-border dark:border-white/10 bg-surface dark:bg-[#141C2E]/96 dark:backdrop-blur-[20px] shadow-[0_-8px_30px_rgba(0,0,0,0.16)] will-change-transform"
       >
         {/* Drag Handle */}
         {isDragEnabled && (
-          <div className="flex w-full shrink-0 touch-none justify-center pb-1 pt-3 cursor-grab active:cursor-grabbing" aria-hidden="true">
-            <div className="h-1.5 w-12 rounded-full bg-border" />
+          <div 
+            className="flex w-full shrink-0 touch-none justify-center pb-1 pt-3 cursor-grab active:cursor-grabbing" 
+            aria-hidden="true"
+            onPointerDown={(e) => dragControls.start(e)}
+          >
+            <div className="h-1.5 w-12 rounded-full bg-border dark:bg-white/20 pointer-events-none" />
           </div>
         )}
         
         {/* Header */}
-        {customHeader ? (
+        {typeLabel ? (
+          <div className="flex-none pt-6 pb-6 px-5 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] flex flex-col items-center justify-center text-white rounded-b-[32px] relative shadow-sm">
+            <span className="inline-block text-[13px] font-bold text-white uppercase tracking-widest bg-surface/20 dark:bg-[#0F1728]/72 px-4 py-2 rounded-xl border border-white/20 dark:border-white/10 shadow-sm backdrop-blur-sm mb-3">
+              {typeLabel}
+            </span>
+            {title && <h2 className="text-xl font-bold relative z-10 text-white text-center">{title}</h2>}
+          </div>
+        ) : customHeader ? (
            customHeader
         ) : (title || subtitle) ? (
-          <div className="flex-none flex items-center justify-between px-4 pt-5 pb-4 border-b border-border/50 bg-surface z-10 sticky top-0">
-            <div>
-              {title && <h2 className="text-[22px] font-bold text-text-primary">{title}</h2>}
-              {subtitle && <p className="text-[14px] text-text-secondary">{subtitle}</p>}
+          <div className="flex-none flex items-center justify-between px-4 pt-5 pb-4 border-b border-border/50 dark:border-white/10 bg-surface dark:bg-transparent z-10 sticky top-0">
+            <div className="flex items-center space-x-3">
+              {onBack && (
+                <button 
+                  onClick={onBack} 
+                  className="p-1 -ml-1 text-text-secondary hover:text-text-primary rounded-full transition-colors active:scale-95"
+                >
+                  <ChevronLeft size={28} strokeWidth={2.5} />
+                </button>
+              )}
+              <div>
+                {title && <h2 className="text-[22px] font-bold text-text-primary">{title}</h2>}
+                {subtitle && <p className="text-[14px] text-text-secondary">{subtitle}</p>}
+              </div>
             </div>
-            <button
-              onClick={onClose}
-              className="p-2 bg-border rounded-full text-text-secondary touch-target shrink-0 ml-4"
-              type="button"
-              aria-label="Close dialog"
-            >
-              <X size={20} />
-            </button>
           </div>
         ) : null}
 
@@ -120,7 +138,7 @@ export function SafeSheetLayout({
 
         {/* Sticky Footer */}
         {footer && (
-          <div className="flex-none px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] bg-surface border-t border-border">
+          <div className="flex-none px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] bg-surface dark:bg-transparent border-t border-border dark:border-white/10">
             {footer}
           </div>
         )}

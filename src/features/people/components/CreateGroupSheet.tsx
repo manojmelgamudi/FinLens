@@ -100,12 +100,6 @@ export function CreateGroupSheet({ isOpen, onClose }: CreateGroupSheetProps) {
       >
         <div className="flex-none pt-5 pb-8 px-5 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 flex items-center justify-between text-white rounded-b-[40px] relative overflow-hidden shadow-sm">
           <h2 className="text-xl font-bold relative z-10 text-white">New Group</h2>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 rounded-full bg-surface/20 border border-white/20 backdrop-blur-sm flex items-center justify-center text-white active:scale-95 transition-transform relative z-10"
-          >
-            <X size={18} />
-          </button>
         </div>
         
         <div className="flex-1 overflow-y-auto p-5">

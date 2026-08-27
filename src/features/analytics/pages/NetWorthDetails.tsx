@@ -15,7 +15,7 @@ export function NetWorthDetails() {
   const isPositive = trend >= 0;
 
   const header = (
- <header className="px-5 pb-4 pt-safe-top-16 glass-header sticky top-0 z-20 flex flex-col space-y-4">
+ <header className="px-5 pb-4 pt-safe-top-32 glass-header sticky top-0 z-20 flex flex-col space-y-4">
       <div className="flex items-center space-x-3">
         <button
           onClick={() => navigate(-1)}
@@ -47,7 +47,7 @@ export function NetWorthDetails() {
           </h2>
           <div className={cn(
             "flex items-center space-x-1.5 px-3 py-1 rounded-full border",
-            isPositive ? "bg-green-500/10 border-green-500/20 text-green-500" : "bg-red-500/10 border-red-500/20 text-red-500"
+            isPositive ? "bg-financial-income/10 border-financial-income/20 text-financial-income" : "bg-financial-expense/10 border-financial-expense/20 text-financial-expense"
           )}>
             {isPositive ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
             <span className="text-[13px] font-bold">

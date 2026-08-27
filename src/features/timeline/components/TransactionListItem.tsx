@@ -15,6 +15,7 @@ export interface TransactionListItemProps {
   subcategory?: string;
   hideDivider?: boolean;
   isOverdue?: boolean;
+  status?: string; // added status
   showOverdueBadge?: boolean;
   dueStatusLabel?: React.ReactNode;
   
@@ -36,11 +37,13 @@ export const TransactionListItem = React.memo<TransactionListItemProps>(({
   primaryLabel,
   secondaryLabel,
   amount,
+  amountOverride,
   type,
   category,
   subcategory,
   hideDivider = false,
   isOverdue = false,
+  status,
   showOverdueBadge = false,
   dueStatusLabel,
   onEdit,
@@ -69,7 +72,8 @@ export const TransactionListItem = React.memo<TransactionListItemProps>(({
     ],
   );
 
-  const { colorClass, sign } = getTransactionStyling(type);
+  const resolvedStatus = status || (isOverdue ? "overdue" : "completed");
+  const { colorClass, sign } = getTransactionStyling(type, resolvedStatus);
   
   // Handle swipe snap back
   const handleDragEnd = async (e: any, info: any) => {
@@ -128,6 +132,7 @@ export const TransactionListItem = React.memo<TransactionListItemProps>(({
             category={category || ""} 
             subcategory={subcategory} 
             transactionType={type} 
+            status={resolvedStatus}
           />
         </div>
         
@@ -158,8 +163,12 @@ export const TransactionListItem = React.memo<TransactionListItemProps>(({
         {/* Right Content */}
         <div className="shrink-0 flex items-center gap-2">
           <div className={`text-[16px] font-bold tracking-tight ${colorClass}`}>
-            {sign}
-            {formatCurrency(amount)}
+            {amountOverride ? amountOverride : (
+              <>
+                {sign}
+                {formatCurrency(amount)}
+              </>
+            )}
           </div>
           {onClick && <ChevronRight size={16} className="text-text-secondary opacity-70" />}
         </div>

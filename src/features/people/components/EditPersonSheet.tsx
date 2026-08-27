@@ -58,6 +58,7 @@ export function EditPersonSheet({ isOpen, onClose, person }: Props) {
       notes: notes.trim(),
       updatedAt: Date.now(),
     });
+    toast("Person updated", "success");
     onClose();
   };
   const handleDelete = async () => {
@@ -67,6 +68,7 @@ export function EditPersonSheet({ isOpen, onClose, person }: Props) {
     for (const tx of txs) {
       if (tx.id) await db.transactions.update(tx.id, { isDeleted: true });
     }
+    toast("Person deleted", "success");
     onClose();
     navigate("/people");
   };

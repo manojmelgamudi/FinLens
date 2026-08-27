@@ -19,14 +19,14 @@ export default defineConfig(() => {
           'favicon-16x16.png',
           'favicon-32x32.png',
           'apple-touch-icon.png',
-          'logo.png',
+          'app-icon-master.png',
         ],
         manifest: {
           name: 'FinLens',
           short_name: 'FinLens',
           description: 'Finance, Clearly.',
-          theme_color: '#000000',
-          background_color: '#000000',
+          theme_color: '#ffffff',
+          background_color: '#ffffff',
           display: 'standalone',
           orientation: 'portrait',
           start_url: '/',
@@ -53,7 +53,23 @@ export default defineConfig(() => {
               url: '/budgets',
               icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }]
             }
-          ]
+          ],
+          share_target: {
+            action: '/share/transaction',
+            method: 'POST',
+            enctype: 'multipart/form-data',
+            params: {
+              title: 'title',
+              text: 'text',
+              url: 'url',
+              files: [
+                {
+                  name: 'image',
+                  accept: ['image/jpeg', 'image/png', 'image/webp', 'image/heic', '.heic', 'image/*']
+                }
+              ]
+            }
+          }
         },
         injectManifest: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
