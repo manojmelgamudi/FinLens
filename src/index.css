@@ -25,7 +25,7 @@
   --color-financial-transfer: #2563EB;
   --color-financial-savings: #7C3AED;
   --color-financial-investment: #3B82F6;
-  --color-financial-debt: #7E22CE;
+  --color-financial-debt: #EA580C;
   --color-financial-neutral: hsl(var(--text-secondary));
 
   --font-sans:
@@ -167,7 +167,7 @@
     --color-financial-transfer: #60A5FA;
     --color-financial-savings: #A78BFA;
     --color-financial-investment: #60A5FA;
-    --color-financial-debt: #A855F7;
+    --color-financial-debt: #FB923C;
     --color-financial-neutral: hsl(var(--text-secondary));
 
     --sidebar-background: 222 59% 8%;

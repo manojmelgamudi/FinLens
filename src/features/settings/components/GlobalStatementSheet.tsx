@@ -13,7 +13,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { StatementTransaction, StatementFilters } from "@/src/features/core/types/statement";
 import { EntityMultiSelectSheet } from "./EntityMultiSelectSheet";
 import { paginateStatementData, StatementPage } from "../utils/statementPaginationEngine";
-
+import { StatementBuilder } from "../services/statement/StatementBuilder";
 interface GlobalStatementSheetProps {
   isOpen: boolean;
   onClose: () => void;
@@ -67,8 +67,8 @@ export function GlobalStatementSheet({ isOpen, onClose }: GlobalStatementSheetPr
 
   // Load available entities for multi-select
   const allAccounts = useLiveQuery(() => db.accounts.filter(a => !a.isDeleted).toArray()) || [];
-  const activeAccounts = allAccounts.filter(a => a.type !== "closed" && !a.name.toLowerCase().includes("archived")); 
-  const archivedAccounts = allAccounts.filter(a => a.type === "closed" || a.name.toLowerCase().includes("archived"));
+  const activeAccounts = allAccounts.filter(a => (a.type as string) !== "closed" && !a.name.toLowerCase().includes("archived")); 
+  const archivedAccounts = allAccounts.filter(a => (a.type as string) === "closed" || a.name.toLowerCase().includes("archived"));
   
   const allPeople = useLiveQuery(() => db.people.filter(p => !p.isDeleted).toArray()) || [];
   const allDebts = useLiveQuery(() => db.loans.filter(l => !l.isDeleted).toArray()) || [];
@@ -95,6 +95,7 @@ export function GlobalStatementSheet({ isOpen, onClose }: GlobalStatementSheetPr
         if (type === "investments" && prev.investmentIds.length === 0) newFilters.investmentIds = allInvestments.map(i => i.id!);
         if (type === "savings" && prev.savingsGoalIds.length === 0) newFilters.savingsGoalIds = allSavings.map(s => s.id!);
         if (type === "groups" && prev.groupIds.length === 0) newFilters.groupIds = allGroups.map(g => g.id!);
+        if (type === "archivedAccounts" && prev.archivedAccountIds.length === 0) newFilters.archivedAccountIds = archivedAccounts.map(a => a.id!);
       }
       return newFilters;
     });
@@ -122,197 +123,15 @@ export function GlobalStatementSheet({ isOpen, onClose }: GlobalStatementSheetPr
       end = new Date(endDate).getTime() + 86399999;
     }
 
-    const allTx = await db.transactions.filter(t => !t.isDeleted).toArray();
+    const builder = new StatementBuilder(filters, start, end, currencyConfig.code);
+    const result = await builder.build();
     
-    const dateFiltered = allTx.filter(t => {
-      const tTime = t.date.includes("T") ? new Date(t.date).getTime() : new Date(`${t.date}T00:00:00`).getTime();
-      return tTime >= start && tTime <= end;
-    });
-
-    const normalized: StatementTransaction[] = [];
-    const { includedTypes } = filters;
-
-    for (const t of dateFiltered) {
-      let include = false;
-      let sType: StatementTransaction["type"] = "expense";
-      let dir: StatementTransaction["direction"] = "out";
-
-      if (t.type === "expense" && includedTypes.includes("expenses")) { include = true; sType = "expense"; dir = "out"; }
-      if (t.type === "income" && includedTypes.includes("income")) { include = true; sType = "income"; dir = "in"; }
-
-      if (includedTypes.includes("accounts") && (t.accountId || t.toAccountId)) {
-        if (filters.accountIds.includes(t.accountId!) || filters.accountIds.includes(t.toAccountId!)) {
-          include = true; sType = "account"; dir = t.type === "income" ? "in" : t.type === "expense" ? "out" : "neutral";
-        }
-      }
-
-      if (includedTypes.includes("people") && t.type.startsWith("loan_")) {
-        const loan = t.loanId ? allDebts.find(l => l.id === t.loanId) : null;
-        const personId = (t as any).personId || (loan && (loan as any).personId);
-        if (personId && filters.personIds.includes(personId)) {
-          include = true; sType = "person"; dir = t.type === "loan_payment" || t.type === "loan_received" ? "in" : "out";
-        }
-      }
-
-      if (includedTypes.includes("debts") && t.loanId) {
-        if (filters.debtIds.includes(t.loanId)) {
-          include = true; sType = "debt"; dir = t.type.includes("payment") ? "in" : "out";
-        }
-      }
-
-      if (includedTypes.includes("investments") && t.type.startsWith("investment_")) {
-        const invId = (t as any).investmentId;
-        if (invId && filters.investmentIds.includes(invId)) {
-          include = true; sType = "investment"; dir = t.type === "investment_sell" ? "in" : "out";
-        } else if (!invId) {
-          include = true; sType = "investment"; dir = t.type === "investment_sell" ? "in" : "out";
-        }
-      }
-
-      if (includedTypes.includes("savings") && (t.type === "savings_deposit" || t.type === "savings_withdrawal")) {
-        const goalId = (t as any).savingsGoalId;
-        if (goalId && filters.savingsGoalIds.includes(goalId)) {
-          include = true; sType = "savings"; dir = t.type === "savings_withdrawal" ? "in" : "out";
-        } else if (!goalId) {
-          include = true; sType = "savings"; dir = t.type === "savings_withdrawal" ? "in" : "out";
-        }
-      }
-
-      if (includedTypes.includes("groups") && t.groupId) {
-        if (filters.groupIds.includes(t.groupId)) {
-          include = true; sType = "group"; dir = t.type === "income" ? "in" : "out";
-        }
-      }
-
-      if (includedTypes.includes("recurring") && (t.type === "recurring" || (t as any).recurringRuleId)) {
-        include = true; sType = "recurring"; dir = t.type === "income" ? "in" : "out";
-      }
-
-      if (includedTypes.includes("archivedAccounts") && (t.accountId || t.toAccountId)) {
-        if (filters.archivedAccountIds.includes(t.accountId!) || filters.archivedAccountIds.includes(t.toAccountId!)) {
-          include = true; sType = "account"; dir = t.type === "income" ? "in" : t.type === "expense" ? "out" : "neutral";
-        }
-      }
-
-      if (include) {
-        // Safe amount extraction respecting underlying schema overrides
-        let rawAmount = t.amount;
-        if (!rawAmount && typeof (t as any).principalAmount === "number") rawAmount = (t as any).principalAmount;
-        if (!rawAmount && typeof (t as any).paidAmount === "number") rawAmount = (t as any).paidAmount;
-        if (!rawAmount && typeof (t as any).value === "number") rawAmount = (t as any).value;
-        let tAmount = Number(rawAmount);
-        tAmount = Number.isFinite(tAmount) ? Math.abs(tAmount) : 0;
-
-        // Deduplicate using ID constraint
-        if (!normalized.find(n => n.id === t.id)) {
-          normalized.push({
-            id: t.id!,
-            date: t.date,
-            createdAt: t.createdAt,
-            amount: tAmount,
-            currency: currencyConfig.code,
-            title: t.note || t.category || t.type.replace("_", " "),
-            description: t.note,
-            type: sType,
-            subtype: t.type,
-            direction: dir,
-            accountId: t.accountId,
-            debtId: t.loanId,
-            groupId: t.groupId,
-          });
-        }
-      }
-    }
-
-    // Sort strictly by Date -> Time (if any) -> CreatedAt -> ID
-    normalized.sort((a, b) => {
-      const aDate = a.date.includes("T") ? a.date : `${a.date}T00:00:00`;
-      const bDate = b.date.includes("T") ? b.date : `${b.date}T00:00:00`;
-      const timeDiff = new Date(bDate).getTime() - new Date(aDate).getTime();
-      if (timeDiff !== 0) return timeDiff;
-      if (b.createdAt !== a.createdAt) return b.createdAt - a.createdAt;
-      return b.id.localeCompare(a.id);
-    });
-
-    // Adaptive Calculation Model
-    const summary: StatementSummary = { count: normalized.length };
-
-    if (includedTypes.includes("expenses")) {
-      summary.expenses = { total: normalized.filter(t => t.type === "expense").reduce((acc, t) => acc + t.amount, 0) };
-    }
-    if (includedTypes.includes("income")) {
-      summary.income = { total: normalized.filter(t => t.type === "income").reduce((acc, t) => acc + t.amount, 0) };
-    }
-
-    if (includedTypes.includes("people")) {
-      let lent = 0, borrowed = 0, received = 0, paid = 0;
-      normalized.filter(t => t.type === "person").forEach(t => {
-        if (t.subtype === "loan_given") lent += t.amount;
-        else if (t.subtype === "loan_received") borrowed += t.amount;
-        else if (t.subtype === "loan_payment" && t.direction === "in") received += t.amount;
-        else if (t.subtype === "loan_payment" && t.direction === "out") paid += t.amount;
-        else if (t.subtype === "group_settlement_paid") paid += t.amount;
-        else if (t.subtype === "group_settlement_received") received += t.amount;
-      });
-      summary.people = { lent, borrowed, received, paid };
-    }
-
-    if (includedTypes.includes("debts")) {
-      let totalDebt = 0, payments = 0;
-      allDebts.filter(d => filters.debtIds.includes(d.id!)).forEach(d => {
-        totalDebt += (d.principalAmount || 0);
-      });
-      normalized.filter(t => t.type === "debt").forEach(t => {
-        payments += t.amount; // Treat both inward and outward as generic debt activity payments for the period
-      });
-      summary.debts = { totalDebt, payments };
-    }
-
-    if (includedTypes.includes("accounts") || includedTypes.includes("archivedAccounts")) {
-      let moneyIn = 0, moneyOut = 0;
-      normalized.filter(t => t.type === "account").forEach(t => {
-        if (t.direction === "in") moneyIn += t.amount;
-        else if (t.direction === "out") moneyOut += t.amount;
-      });
-      summary.accounts = { moneyIn, moneyOut, netActivity: moneyIn - moneyOut };
-    }
-
-    if (includedTypes.includes("investments")) {
-      let invested = 0, currentValue = 0;
-      allInvestments.filter(i => filters.investmentIds.includes(i.id!)).forEach(i => {
-        invested += (i.investedAmount || 0);
-        currentValue += (i.currentValue || 0);
-      });
-      summary.investments = { invested, currentValue, gain: currentValue - invested };
-    }
-
-    if (includedTypes.includes("savings")) {
-      let contributed = 0, withdrawn = 0, target = 0, currentSaved = 0;
-      allSavings.filter(s => filters.savingsGoalIds.includes(s.id!)).forEach(s => {
-        target += (s.targetAmount || 0);
-        currentSaved += (s.currentAmount || 0);
-      });
-      normalized.filter(t => t.type === "savings").forEach(t => {
-        if (t.subtype === "savings_deposit") contributed += t.amount;
-        else if (t.subtype === "savings_withdrawal") withdrawn += t.amount;
-      });
-      summary.savings = { contributed, withdrawn, netSaved: contributed - withdrawn, currentSaved, target };
-    }
-
-    if (includedTypes.includes("groups")) {
-      let groupExpenses = 0, settlementsPaid = 0, settlementsReceived = 0;
-      normalized.filter(t => t.type === "group").forEach(t => {
-        if (t.subtype === "group_expense") groupExpenses += t.amount;
-        else if (t.subtype === "group_settlement_paid") settlementsPaid += t.amount;
-        else if (t.subtype === "group_settlement_received" || t.subtype === "group_settlement") settlementsReceived += t.amount;
-      });
-      summary.groups = { expenses: groupExpenses, settlementsPaid, settlementsReceived };
-    }
-
-    setStatementSummary(summary);
+    setStatementSummary(result.summary);
+    
+    const normalized = result.transactions;
 
     // Paginate with dynamic Page 1 header height to accommodate long Activity Summaries
-    const sectionsCount = Object.keys(summary).length - 1; // -1 for 'count'
+    const sectionsCount = Object.keys(result.summary).length - 1; // -1 for 'count'
     const dynamicPage1HeaderHeight = 250 + (sectionsCount * 60);
     const pages = paginateStatementData(normalized, dynamicPage1HeaderHeight);
     

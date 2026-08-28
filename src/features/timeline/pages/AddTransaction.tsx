@@ -500,7 +500,7 @@ export function AddTransaction() {
                 <button
                   type="button"
                   onClick={() => setShowReceiptPicker(true)}
-                  className="flex flex-col items-center justify-center w-full py-8 border-2 border-dashed border-white/20 rounded-2xl bg-white/5 hover:bg-white/10 active:bg-white/20 transition-all cursor-pointer"
+                  className="flex flex-col items-center justify-center w-full py-8 border-2 border-dashed border-border dark:border-white/20 rounded-2xl bg-surface dark:bg-white/5 hover:bg-black/5 dark:hover:bg-white/10 active:bg-black/10 dark:active:bg-white/20 transition-all cursor-pointer text-text-secondary hover:text-text-primary"
                 >
                   {receiptUrl ? (
                     <img

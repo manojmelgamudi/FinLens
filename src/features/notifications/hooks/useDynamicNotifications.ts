@@ -98,6 +98,8 @@ export function useDynamicNotifications() {
       let computedTitle = primaryLabel;
       let computedSecondary = secondaryLabel;
 
+      let computedType = t.type;
+
       if (t.isPending && t.dueDate) {
         const ymd = DateUtils.getCalendarDate(t.dueDate);
         const [yy, mm, dd] = ymd.split('-').map(Number);
@@ -123,6 +125,7 @@ export function useDynamicNotifications() {
           
           computedAmount = t.amount - payments;
           computedTitle = t.type === "loan_given" ? `Receive Repayment from ${personName}` : `Make Repayment to ${personName}`;
+          computedType = t.type === "loan_given" ? "income" : "expense";
           if (t.note) computedSecondary = t.note;
           else computedSecondary = t.category;
         } else if ((t.repaymentPlan.type === "installments" || t.repaymentPlan.type === "standard-emi") && t.repaymentPlan.emiAmount) {
@@ -138,6 +141,7 @@ export function useDynamicNotifications() {
           computedDueNoon = nextEmiDate;
           computedAmount = emiAmount;
           computedTitle = t.type === "loan_given" ? `Receive EMI from ${personName}` : `Pay EMI to ${personName}`;
+          computedType = t.type === "loan_given" ? "income" : "expense";
           if (t.note) computedSecondary = t.note;
           else computedSecondary = t.category;
         }
@@ -158,7 +162,7 @@ export function useDynamicNotifications() {
             category: t.category,
             dueDate: computedDueNoon,
             amount: computedAmount,
-            type: t.type,
+            type: computedType,
             isOverdue: daysRemaining < 0,
             daysRemaining,
             route,

@@ -35,8 +35,8 @@ import {
 export const getCategoryIcon = (
   category: string,
   note: string,
-  size = 22,
-  strokeWidth = 2.5,
+  size = 20,
+  strokeWidth = 1.5,
   className = ""
 ) => {
   const cat = category?.toLowerCase() || "";
@@ -122,7 +122,7 @@ export const getCategoryIcon = (
 
 import { getFinancialMovementColor, FinancialMovementType } from "@/src/features/core/utils/financialColors";
 
-export const getTransactionStyling = (type: string, status: string = "completed") => {
+export const getTransactionStyling = (type: string, status: string = "completed", isDebtFeatureTx: boolean = false) => {
   const t = type?.toLowerCase() || "";
   
   let financialType: FinancialMovementType = "neutral";
@@ -130,19 +130,23 @@ export const getTransactionStyling = (type: string, status: string = "completed"
   let sign = "";
 
   const isDebtLike = ["emi"].includes(t);
-  const isIncomeLike = ["income", "refund", "adjustment", "loan_received", "borrow", "interest", "group_settlement_received"].includes(t);
-  const isExpenseLike = ["expense", "loan_payment", "loan_given", "lend", "group_expense", "group_settlement_paid"].includes(t);
+  const isIncomeLike = ["income", "refund", "adjustment", "borrow", "interest", "group_settlement_received"].includes(t);
+  const isExpenseLike = ["expense", "loan_given", "lend", "group_expense", "group_settlement_paid"].includes(t);
   const isTransferLike = ["transfer"].includes(t);
 
-  if (isDebtLike) {
+  if (isDebtFeatureTx && (t === "loan_payment" || t === "loan_received")) {
+    financialType = "debt";
+    direction = t === "loan_received" ? "in" : "out";
+    sign = t === "loan_received" ? "+" : "-";
+  } else if (t === "emi") {
     financialType = "debt";
     direction = "out";
     sign = "-";
-  } else if (isIncomeLike) {
+  } else if (t === "loan_received" || isIncomeLike) {
     financialType = "income";
     direction = "in";
     sign = "+";
-  } else if (isExpenseLike) {
+  } else if (t === "loan_payment" || isExpenseLike) {
     financialType = "expense";
     direction = "out";
     sign = "-";

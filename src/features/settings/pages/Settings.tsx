@@ -734,7 +734,7 @@ export function Settings() {
                   </div>
 
                   <div className="mb-2">
-                    <span className="text-[16px] font-bold text-text-primary">Theme</span>
+                    <span className="text-[16px] font-bold text-text-primary">Appearance</span>
                   </div>
                   <div className="flex space-x-2 py-2">
                     <button

@@ -4,6 +4,8 @@ import { Edit2, Trash2, ChevronRight } from "lucide-react";
 import { formatCurrency } from "@/src/features/core/utils/utils";
 import { getTransactionStyling } from "@/src/features/timeline/utils/iconMapping";
 import { TransactionDisplayIcon } from "@/src/features/timeline/components/TransactionDisplayIcon";
+import { useLiveQuery } from "dexie-react-hooks";
+import { db } from "@/src/features/core/db/db";
 
 export interface TransactionListItemProps {
   id: string;
@@ -57,6 +59,16 @@ export const TransactionListItem = React.memo<TransactionListItemProps>(({
   const x = useMotionValue(0);
   const controls = useAnimation();
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const tx = useLiveQuery(() => db.transactions.get(id), [id]);
+  const isDebtFeatureTx = useLiveQuery(
+    async () => {
+      if (!tx || !tx.loanId) return false;
+      const loan = await db.loans.get(tx.loanId);
+      return !!loan;
+    },
+    [tx]
+  );
   
   // If we have custom left swipe (like Mark Paid), use it, otherwise use Edit if provided
   const hasLeftAction = !!onSwipeLeft || !!onEdit;
@@ -73,7 +85,7 @@ export const TransactionListItem = React.memo<TransactionListItemProps>(({
   );
 
   const resolvedStatus = status || (isOverdue ? "overdue" : "completed");
-  const { colorClass, sign } = getTransactionStyling(type, resolvedStatus);
+  const { colorClass, sign } = getTransactionStyling(type, resolvedStatus, isDebtFeatureTx);
   
   // Handle swipe snap back
   const handleDragEnd = async (e: any, info: any) => {
@@ -133,6 +145,7 @@ export const TransactionListItem = React.memo<TransactionListItemProps>(({
             subcategory={subcategory} 
             transactionType={type} 
             status={resolvedStatus}
+            isDebtFeatureTx={isDebtFeatureTx}
           />
         </div>
         

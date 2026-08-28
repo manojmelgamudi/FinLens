@@ -16,6 +16,7 @@ interface TransactionDisplayIconProps {
   containerSize?: number; // approx pixel size of the container
   noBackground?: boolean; // remove the circular background
   className?: string; // Custom classes for the container
+  isDebtFeatureTx?: boolean;
 }
 
 export function TransactionDisplayIcon({
@@ -26,19 +27,20 @@ export function TransactionDisplayIcon({
   status = "completed",
   overrideEmoji,
   size = 20,
-  containerSize = 44,
+  containerSize = 40,
   noBackground = false,
-  className = ""
+  className = "",
+  isDebtFeatureTx = false,
 }: TransactionDisplayIconProps) {
+  const typeLower = (transactionType || "").trim().toLowerCase();
+  const evtLower = (eventType || "").trim().toLowerCase();
+  const catLower = (category || "").trim().toLowerCase();
+  const subLower = (subcategory || "").trim().toLowerCase();
+
   const catObj = useLiveQuery(
     () => category && !overrideEmoji ? db.categories.where('name').equals(category).first() : undefined,
     [category, overrideEmoji]
   );
-
-  const subLower = subcategory?.trim().toLowerCase() || "";
-  const catLower = category?.trim().toLowerCase() || "";
-  const typeLower = transactionType?.trim().toLowerCase() || "";
-  const evtLower = eventType?.trim().toLowerCase() || "";
 
   let IconContent;
   let customColor = "";
@@ -49,45 +51,49 @@ export function TransactionDisplayIcon({
   let direction: any = "internal";
 
   if (typeLower === "group_expense") {
-    IconContent = <LucideIcons.Users size={size} strokeWidth={2.5} />;
+    IconContent = <LucideIcons.Users size={size} strokeWidth={1.5} />;
     financialType = "expense"; direction = "out";
   } else if (typeLower === "group_settlement_paid") {
-    IconContent = <LucideIcons.Handshake size={size} strokeWidth={2.5} />;
+    IconContent = <LucideIcons.Handshake size={size} strokeWidth={1.5} />;
     financialType = "expense"; direction = "out";
   } else if (typeLower === "group_settlement_received") {
-    IconContent = <LucideIcons.Handshake size={size} strokeWidth={2.5} />;
+    IconContent = <LucideIcons.Handshake size={size} strokeWidth={1.5} />;
     financialType = "income"; direction = "in";
+  } else if (isDebtFeatureTx && (typeLower === "loan_received" || typeLower === "loan_payment" || typeLower === "loan_given" || typeLower === "refund")) {
+    IconContent = <LucideIcons.HandCoins size={size} strokeWidth={1.5} />;
+    financialType = "debt"; 
+    direction = (typeLower === "loan_received" || typeLower === "refund") ? "in" : "out";
   } else if (isPeopleTx) {
     if (typeLower === "loan_given") {
-      IconContent = <LucideIcons.ArrowUpRight size={size + 2} strokeWidth={2.5} />;
-      financialType = "expense"; direction = "out"; // giving a loan means money out
+      IconContent = <LucideIcons.ArrowUpRight size={size} strokeWidth={1.5} />;
+      financialType = "expense"; direction = "out";
     } else if (typeLower === "loan_received") {
-      IconContent = <LucideIcons.ArrowDownLeft size={size + 2} strokeWidth={2.5} />;
-      financialType = "income"; direction = "in"; // receiving a loan means money in
+      IconContent = <LucideIcons.ArrowDownLeft size={size} strokeWidth={1.5} />;
+      financialType = "income"; direction = "in";
     } else if (typeLower === "loan_payment" || typeLower === "refund") {
-      IconContent = <LucideIcons.Check size={size + 2} strokeWidth={2.5} />;
-      financialType = "income"; direction = "in"; // Assuming we are receiving repayment, but this is a bit ambiguous. Usually money in.
+      IconContent = <LucideIcons.Check size={size} strokeWidth={1.5} />;
+      financialType = "income"; direction = "in";
     } else if (typeLower === "income" || evtLower === "income") {
-      IconContent = <LucideIcons.ArrowDownLeft size={size + 2} strokeWidth={2.5} />;
+      IconContent = <LucideIcons.ArrowDownLeft size={size} strokeWidth={1.5} />;
       financialType = "income"; direction = "in";
     } else if (typeLower === "expense" || evtLower === "expense") {
-      IconContent = <LucideIcons.ArrowUpRight size={size + 2} strokeWidth={2.5} />;
+      IconContent = <LucideIcons.ArrowUpRight size={size} strokeWidth={1.5} />;
       financialType = "expense"; direction = "out";
     } else {
-      IconContent = <LucideIcons.User size={size} strokeWidth={2} />;
+      IconContent = <LucideIcons.User size={size} strokeWidth={1.5} />;
       financialType = "neutral"; direction = "internal";
     }
   } else if (overrideEmoji && (LucideIcons as any)[overrideEmoji]) {
     const IconCmp = (LucideIcons as any)[overrideEmoji];
-    IconContent = <IconCmp size={size} strokeWidth={2} />;
+    IconContent = <IconCmp size={size} strokeWidth={1.5} />;
     if (overrideEmoji === 'Repeat') {
       financialType = 'savings';
     }
   } else if (catObj?.icon && (LucideIcons as any)[catObj.icon]) {
     const IconCmp = (LucideIcons as any)[catObj.icon];
-    IconContent = <IconCmp size={size} strokeWidth={2} />;
+    IconContent = <IconCmp size={size} strokeWidth={1.5} />;
   } else {
-    IconContent = getCategoryIcon(category || "", subcategory || "", size, 2);
+    IconContent = getCategoryIcon(category || "", subcategory || "", size, 1.5);
   }
 
   if (!customColor && financialType !== "neutral") {
