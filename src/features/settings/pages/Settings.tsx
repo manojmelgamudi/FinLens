@@ -45,6 +45,7 @@ import { PWAInstallPrompt } from "@/src/features/core/components/PWAInstallPromp
 import { FeedbackSuggestionsForm } from "../components/FeedbackSuggestionsForm";
 import { UserGuide } from "../components/UserGuide";
 import { GlobalStatementSheet } from "../components/GlobalStatementSheet";
+import { ReminderDebugPanel } from "@/src/features/notifications/components/ReminderDebugPanel";
 import {
   downloadFinLensBackup,
   downloadFinLensBackupCSV,
@@ -815,6 +816,8 @@ export function Settings() {
               </div>
             </div>
           </div>
+
+          <ReminderDebugPanel />
         </div>
       </AppLayout>
     </>

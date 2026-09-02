@@ -22,7 +22,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { useNotificationSettings } from "@/src/features/notifications/store/NotificationSettingsStore";
 import { useDynamicNotifications } from "@/src/features/notifications/hooks/useDynamicNotifications";
 import { useAuth } from "@/src/features/auth/context/AuthContext";
-import { WebPushManager, PushPermissionStatus } from "@/src/features/notifications/services/WebPushManager";
+import { WebNotificationProvider } from "@/src/features/notifications/reminderEngine/WebNotificationProvider";
 import { PaymentReminderSync } from "@/src/features/notifications/services/PaymentReminderSync";
 import { useToast } from "@/src/features/core/context/ToastContext";
 
@@ -282,14 +282,24 @@ function LockScreenPushSection() {
   const { settings, updateSettings } = useNotificationSettings();
   const { user } = useAuth();
   const { toast } = useToast();
-  const [status, setStatus] = useState<PushPermissionStatus>("disabled");
+  const [status, setStatus] = useState<string>("disabled");
   const [isBusy, setIsBusy] = useState(false);
   const [testing, setTesting] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
 
-  const checkStatus = async () => {
-    const s = await WebPushManager.getPermissionStatus();
-    setStatus(s);
+  const checkStatus = () => {
+    if (!WebNotificationProvider.isSupported()) {
+      setStatus("unsupported");
+      return;
+    }
+    const permission = Notification.permission;
+    if (permission === "granted") {
+      setStatus(settings.pushNotifications ? "enabled" : "disabled");
+    } else if (permission === "denied") {
+      setStatus("permission-denied");
+    } else {
+      setStatus("permission-required");
+    }
   };
 
   useEffect(() => {
@@ -299,20 +309,19 @@ function LockScreenPushSection() {
   const handleTogglePush = async () => {
     setIsBusy(true);
     if (settings.pushNotifications) {
-      await WebPushManager.disablePushNotifications();
       updateSettings({ pushNotifications: false });
       toast("Push notifications disabled", "success");
-      await checkStatus();
+      checkStatus();
     } else {
-      const res = await WebPushManager.enablePushNotifications(user?.uid);
-      if (res.success) {
+      const permission = await WebNotificationProvider.requestPermission();
+      if (permission === "granted") {
         updateSettings({ pushNotifications: true, enableNotifications: true });
         toast("Push notifications enabled!", "success");
-        await PaymentReminderSync.syncUpcomingPaymentReminders(user?.uid);
-        await checkStatus();
+        await PaymentReminderSync.syncUpcomingPaymentReminders();
+        checkStatus();
       } else {
-        toast(res.message || "Failed enabling push notifications.", "error");
-        await checkStatus();
+        toast("Failed enabling push notifications. Permission denied.", "error");
+        checkStatus();
       }
     }
     setIsBusy(false);
@@ -320,16 +329,19 @@ function LockScreenPushSection() {
 
   const handleSendTestPush = async () => {
     setTesting(true);
-    const res = await WebPushManager.sendTestPush();
-    if (res.success) {
-      toast(res.message, "success");
+    const success = await WebNotificationProvider.showNotification(
+      "FinLens Test Notification",
+      "This is a test notification generated completely offline!",
+      "test_123",
+      "TEST"
+    );
+    if (success) {
+      toast("Test notification sent! Check your device.", "success");
     } else {
-      toast(res.message, "error");
+      toast("Failed to send test notification.", "error");
     }
     setTesting(false);
   };
-
-  const instId = WebPushManager.getInstallationId();
 
   return (
     <section>
@@ -358,7 +370,7 @@ function LockScreenPushSection() {
               </button>
             </div>
             <span className="text-[13px] text-text-secondary font-medium block mt-0.5">
-              Receive payment reminders when device is locked
+              Receive payment reminders natively (offline)
             </span>
           </div>
 
@@ -402,9 +414,9 @@ function LockScreenPushSection() {
                     <CheckCircle2 size={13} /> Enabled & Active
                   </span>
                 )}
-                {status === "ios-pwa-required" && (
+                {status === "unsupported" && (
                   <span className="px-3 py-1 bg-amber-50 dark:bg-amber-500/15 text-amber-700 font-bold rounded-full flex items-center gap-1">
-                    <AlertTriangle size={13} /> Add to Home Screen
+                    <AlertTriangle size={13} /> Unsupported Browser
                   </span>
                 )}
                 {status === "permission-denied" && (
@@ -428,16 +440,10 @@ function LockScreenPushSection() {
               <div className="bg-background rounded-2xl p-3.5 border border-border text-[13px] space-y-1">
                 <div className="flex items-center gap-2 font-bold text-text-primary">
                   <Zap size={15} className="text-amber-500" />
-                  {user ? (
-                    <span>Google Signed In ({user.displayName || user.email})</span>
-                  ) : (
-                    <span>Local-First Anonymous Mode</span>
-                  )}
+                  <span>Local-First Offline Mode</span>
                 </div>
                 <p className="text-text-secondary leading-relaxed pl-5">
-                  {user
-                    ? "Your push notification subscription is linked to your Google account and synced across your authorized devices."
-                    : "Notifications work completely offline/local-first without requiring Google sign-in. If you choose to sign in later, your device notifications will stay connected automatically."}
+                  Notifications work completely offline/local-first without requiring Google sign-in or a backend connection.
                 </p>
               </div>
 
@@ -449,7 +455,7 @@ function LockScreenPushSection() {
                   className="w-full py-2.5 px-4 bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100/80 text-indigo-700 rounded-xl font-bold text-[14px] transition-colors flex items-center justify-center gap-2"
                 >
                   <Send size={15} />
-                  {testing ? "Sending Test Push..." : "Send Test Lock Screen Notification"}
+                  {testing ? "Sending Test Push..." : "Send Test Notification"}
                 </button>
               )}
             </motion.div>

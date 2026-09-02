@@ -1,29 +1,16 @@
-import { getApiUrl } from "@/src/features/core/utils/api";
-import { db } from "@/src/features/core/db/db";
 import { EventBus } from "@/src/features/core/services/EventBus";
-import { WebPushManager } from "./WebPushManager";
+import { UpcomingPaymentService } from "../reminderEngine/UpcomingPaymentService";
+import { ReminderEngine } from "../reminderEngine/ReminderEngine";
 import { getNotificationSettings } from "@/src/features/notifications/store/NotificationSettingsStore";
-
-export interface ScheduledPaymentReminder {
-  paymentId: string;
-  reminderType: "DAY_BEFORE" | "SAME_DAY" | "OVERDUE" | "CUSTOM";
-  scheduledTime: string; // UTC ISO String
-  title: string;
-  body: string;
-  transactionType?: string;
-}
 
 export class PaymentReminderSync {
   private static initialized = false;
+  private static syncInterval: ReturnType<typeof setInterval> | null = null;
+  private static isSyncing = false;
 
   static init() {
     if (this.initialized) return;
     this.initialized = true;
-
-    // Initialize the new native-first scheduler
-    import('./FinLensNotificationScheduler').then(({ FinLensNotificationScheduler }) => {
-      FinLensNotificationScheduler.init();
-    }).catch(console.error);
 
     // Listen for events that alter payment schedules
     const events = [
@@ -52,23 +39,57 @@ export class PaymentReminderSync {
       });
     });
 
-    // Also sync whenever browser comes back online
+    // Also sync whenever browser comes back online or becomes visible
     window.addEventListener("online", () => {
       this.syncUpcomingPaymentReminders().catch(console.error);
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        this.syncUpcomingPaymentReminders().catch(console.error);
+      }
     });
 
     // Initial sync
     setTimeout(() => {
       this.syncUpcomingPaymentReminders().catch(console.error);
     }, 3000);
+
+    // 15 minute periodic check
+    this.syncInterval = setInterval(() => {
+      this.syncUpcomingPaymentReminders().catch(console.error);
+    }, 15 * 60 * 1000);
   }
 
-  static async syncUpcomingPaymentReminders(accountId?: string | null): Promise<void> {
+  static async syncUpcomingPaymentReminders(): Promise<void> {
+    if (this.isSyncing) return;
+    this.isSyncing = true;
+
     try {
-      const { FinLensNotificationScheduler } = await import('./FinLensNotificationScheduler');
-      await FinLensNotificationScheduler.syncUpcomingPaymentReminders(accountId);
+      const settings = getNotificationSettings();
+      // If user disabled reminders in settings, do nothing
+      if (!settings.paymentReminders) {
+        return;
+      }
+
+      // Generate accurate snapshot of upcoming items
+      const upcomingItems = await UpcomingPaymentService.generateUpcomingItems();
+
+      // Process and trigger notifications for candidates
+      await ReminderEngine.processAndDispatch(upcomingItems);
+
     } catch (err) {
-      console.error("[PaymentReminderSync] Failed to defer to FinLensNotificationScheduler:", err);
+      console.error("[PaymentReminderSync] Failed to sync reminders:", err);
+    } finally {
+      this.isSyncing = false;
     }
+  }
+
+  static stop() {
+    if (this.syncInterval) {
+      clearInterval(this.syncInterval);
+      this.syncInterval = null;
+    }
+    this.initialized = false;
   }
 }

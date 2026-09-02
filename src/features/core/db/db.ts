@@ -16,6 +16,7 @@ import {
   type LearningCorrection,
   type RecurringOccurrence,
   type Group,
+  type NotificationHistory,
 } from "@/src/features/core/types/types";
 
 
@@ -36,6 +37,7 @@ export class FinLensDB extends Dexie {
   learningCorrections!: Table<LearningCorrection, string>;
   recurringOccurrences!: Table<RecurringOccurrence, string>;
   groups!: Table<Group, string>;
+  notificationHistory!: Table<NotificationHistory, string>;
 
   constructor() {
     super("FinLensDB");
@@ -110,6 +112,10 @@ export class FinLensDB extends Dexie {
     this.version(11).stores({
       transactions:
         "id, type, category, date, loanId, accountId, toAccountId, groupId, createdAt, updatedAt, isDeleted, syncedAt",
+    });
+    
+    this.version(12).stores({
+      notificationHistory: "id, paymentId, reminderType, dueDate, deliveredAt",
     });
   }
 }

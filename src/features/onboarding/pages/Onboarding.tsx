@@ -194,7 +194,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
   ];
 
   const pwaPage = (
-    <div key="page-pwa" className="flex flex-col items-center justify-start h-full text-left px-6 w-full overflow-y-auto pt-[90px] pb-6 scrollbar-hide" style={{ touchAction: 'pan-y' }}>
+    <div key="page-pwa" className="flex flex-col items-center justify-center h-full text-left px-6 w-full overflow-y-auto pb-6 scrollbar-hide" style={{ touchAction: 'pan-y' }}>
       <div className="w-14 h-14 bg-surface/10 rounded-full flex items-center justify-center mb-4 backdrop-blur-md self-center shrink-0">
         <Smartphone size={28} className="text-white" />
       </div>
@@ -346,7 +346,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
             onClick={nextStep}
             className="bg-white text-black font-bold hover:bg-gray-100 active:scale-95 py-4 rounded-[20px] shadow-lg text-[18px] tracking-wide border-0"
           >
-            {currentStep === 0 ? "Get Started" : currentStep === pages.length - 1 ? "Start Using FinLens" : "Continue"}
+            {currentStep === 0 ? "Get Started" : currentStep === pages.length - 1 ? "Start Using FinLens" : currentStep === pages.length - 2 ? "Skip" : "Continue"}
           </Button>
         </div>
       </div>

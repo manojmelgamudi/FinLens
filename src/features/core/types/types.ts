@@ -320,3 +320,10 @@ export interface LearningCorrection extends BaseModel {
   correctedCategory?: string;
   correctedType?: TransactionType;
 }
+
+export interface NotificationHistory extends BaseModel {
+  paymentId: string;
+  reminderType: string; // 'three-days', 'tomorrow', 'today'
+  dueDate: string;      // 'YYYY-MM-DD'
+  deliveredAt: number;
+}
