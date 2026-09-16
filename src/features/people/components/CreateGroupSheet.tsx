@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
-import { X, Users, Search, Plus, Check } from "lucide-react";
+import { X, Users, Search, Plus, Check, ChevronLeft } from "lucide-react";
 import { db } from "@/src/features/core/db/db";
 import { useLiveQuery } from "dexie-react-hooks";
 import { v4 as uuidv4 } from "uuid";
@@ -99,7 +99,15 @@ export function CreateGroupSheet({ isOpen, onClose }: CreateGroupSheetProps) {
         className="w-full sm:w-[500px] h-full sm:h-[80vh] sm:rounded-[32px] rounded-t-[32px] bg-background shadow-2xl relative z-10 flex flex-col overflow-hidden"
       >
         <div className="flex-none pt-5 pb-8 px-5 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 flex items-center justify-between text-white rounded-b-[40px] relative overflow-hidden shadow-sm">
-          <h2 className="text-xl font-bold relative z-10 text-white">New Group</h2>
+          <div className="flex items-center relative z-10">
+            <button
+              onClick={onClose}
+              className="p-2 -ml-2 mr-2 text-white hover:bg-white/20 rounded-full transition-colors relative z-10"
+            >
+              <ChevronLeft size={24} />
+            </button>
+            <h2 className="text-xl font-bold text-white">New Group</h2>
+          </div>
         </div>
         
         <div className="flex-1 overflow-y-auto p-5">

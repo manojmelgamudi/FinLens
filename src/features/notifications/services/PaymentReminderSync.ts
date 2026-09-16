@@ -2,6 +2,8 @@ import { EventBus } from "@/src/features/core/services/EventBus";
 import { UpcomingPaymentService } from "../reminderEngine/UpcomingPaymentService";
 import { ReminderEngine } from "../reminderEngine/ReminderEngine";
 import { getNotificationSettings } from "@/src/features/notifications/store/NotificationSettingsStore";
+import { NativeNotificationScheduler } from "./NativeNotificationScheduler";
+import { isNativeApp } from "@/src/native/platform";
 
 export class PaymentReminderSync {
   private static initialized = false;
@@ -67,16 +69,20 @@ export class PaymentReminderSync {
 
     try {
       const settings = getNotificationSettings();
-      // If user disabled reminders in settings, do nothing
-      if (!settings.paymentReminders) {
-        return;
+      // If user disabled reminders in settings, natively we still must call reconcile to CANCEL existing ones.
+      if (isNativeApp()) {
+         await NativeNotificationScheduler.reconcile();
+      } else {
+        if (!settings.paymentReminders) {
+          return;
+        }
+
+        // Generate accurate snapshot of upcoming items
+        const upcomingItems = await UpcomingPaymentService.generateUpcomingItems();
+
+        // Process and trigger notifications for candidates
+        await ReminderEngine.processAndDispatch(upcomingItems);
       }
-
-      // Generate accurate snapshot of upcoming items
-      const upcomingItems = await UpcomingPaymentService.generateUpcomingItems();
-
-      // Process and trigger notifications for candidates
-      await ReminderEngine.processAndDispatch(upcomingItems);
 
     } catch (err) {
       console.error("[PaymentReminderSync] Failed to sync reminders:", err);

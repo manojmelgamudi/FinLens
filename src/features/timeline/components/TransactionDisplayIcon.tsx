@@ -50,10 +50,7 @@ export function TransactionDisplayIcon({
   let financialType: any = "neutral";
   let direction: any = "internal";
 
-  if (typeLower === "group_expense") {
-    IconContent = <LucideIcons.Users size={size} strokeWidth={1.5} />;
-    financialType = "expense"; direction = "out";
-  } else if (typeLower === "group_settlement_paid") {
+  if (typeLower === "group_settlement_paid") {
     IconContent = <LucideIcons.Handshake size={size} strokeWidth={1.5} />;
     financialType = "expense"; direction = "out";
   } else if (typeLower === "group_settlement_received") {

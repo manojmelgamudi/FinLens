@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="100dp"
+    android:viewportWidth="200"
+    android:viewportHeight="100">
+    
+    <!-- Area Fill -->
+    <path
+        android:fillColor="#1AFFFFFF"
+        android:pathData="M-10,110 L-10,100 C30,100 40,75 60,75 C80,75 90,85 110,80 C130,75 140,45 160,45 C180,45 190,55 210,35 L210,110 Z" />
+
+    <!-- Pulse line -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#33FFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M-10,100 C30,100 40,75 60,75 C80,75 90,85 110,80 C130,75 140,45 160,45 C180,45 190,55 210,35" />
+</vector>

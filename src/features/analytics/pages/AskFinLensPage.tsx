@@ -4,10 +4,9 @@ import { ChevronLeft, Sparkles, Send, Loader2 } from "lucide-react";
 import { AppLayout } from "@/src/features/core/components/AppLayout";
 import { useAnalyticsEngine } from "../utils/useAnalyticsEngine";
 import { AnalyticsPeriod } from "../utils/periodUtils";
-import { AskFinLensResponse, askFinLensApi } from "../services/aiService";
+import { AskFinLensResponse, askFinLensApi, AiServiceError } from "../../ai/services/askFinLensService";
 import { resolveDeterministicAnswer, resolveRequiredDomains } from "../utils/aiIntentResolver";
 import { buildAiContext } from "../utils/buildAiContext";
-import { AiServiceError } from "../services/aiService";
 import { generateFallbackResponse } from "../utils/aiFallbackGenerator";
 
 interface ChatMessage {
@@ -87,7 +86,7 @@ export function AskFinLensPage() {
 
       // 2. Build verified AI context
       const domains = resolveRequiredDomains(text);
-      const context = await buildAiContext(analytics, domains);
+      const context = await buildAiContext(analytics, domains, text);
 
       // 3. Call Gemini
       try {
@@ -100,6 +99,12 @@ export function AskFinLensPage() {
         let errorMessage = "Ask FinLens couldn't generate an explanation right now.";
         if (aiError instanceof AiServiceError) {
           errorMessage = aiError.message;
+        } else if (aiError?.status === 401 || aiError?.status === 403) {
+          errorMessage = "Configuration Error: Invalid OpenRouter API key.";
+        } else if (aiError?.status === 429) {
+          errorMessage = "Rate limit exceeded. Please wait a moment.";
+        } else if (!navigator.onLine) {
+          errorMessage = "You are currently offline. Showing local calculations.";
         }
 
         setMessages(prev => [...prev, { 
@@ -201,11 +206,11 @@ export function AskFinLensPage() {
                     </p>
                     
                     {msg.structured.points && msg.structured.points.length > 0 && (
-                      <div className="space-y-3 pt-2">
+                      <div className="space-y-4">
                         {msg.structured.points.map((pt, i) => (
-                          <div key={i} className="bg-background rounded-2xl p-3 border border-border">
-                            <span className="text-[13px] font-bold text-text-primary block mb-1">{pt.label}</span>
-                            <span className="text-[14px] text-text-secondary leading-snug block">{pt.explanation}</span>
+                          <div key={i} className="flex flex-col space-y-1 bg-background p-4 rounded-xl border border-border shadow-sm">
+                            <span className="text-[13px] font-bold text-text-secondary uppercase tracking-wider">{pt.label}</span>
+                            <span className="text-[15px] font-medium text-text-primary leading-relaxed">{pt.explanation}</span>
                           </div>
                         ))}
                       </div>

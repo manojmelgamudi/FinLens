@@ -29,8 +29,8 @@ export default defineConfig(() => {
           background_color: '#ffffff',
           display: 'standalone',
           orientation: 'portrait',
-          start_url: '/',
-          scope: '/',
+          start_url: '/app',
+          scope: '/app',
           categories: ['finance', 'productivity'],
           icons: [
             { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
@@ -43,19 +43,19 @@ export default defineConfig(() => {
               name: 'New Transaction',
               short_name: 'New',
               description: 'Add a new transaction',
-              url: '/add',
+              url: '/app/add',
               icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }]
             },
             {
               name: 'View Budgets',
               short_name: 'Budgets',
               description: 'Check your budgets',
-              url: '/budgets',
+              url: '/app/budgets',
               icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }]
             }
           ],
           share_target: {
-            action: '/share/transaction',
+            action: '/app/share/transaction',
             method: 'POST',
             enctype: 'multipart/form-data',
             params: {

@@ -68,14 +68,17 @@ export function LoansList() {
   const hasOpenedRef = React.useRef(false);
 
   useEffect(() => {
-    if (location.state?.openEntityId && loans.length > 0 && !hasOpenedRef.current) {
-      const loan = loans.find((l) => l.id === location.state.openEntityId);
-      if (loan) {
-        hasOpenedRef.current = true;
-        setSelectedLoan(loan);
+    async function loadDeepLinkedLoan() {
+      if (location.state?.openEntityId && !hasOpenedRef.current) {
+        const loan = await db.loans.get(location.state.openEntityId);
+        if (loan) {
+          hasOpenedRef.current = true;
+          setSelectedLoan(loan);
+        }
       }
     }
-  }, [location.state, loans]);
+    loadDeepLinkedLoan();
+  }, [location.state]);
   const calculateOutstanding = (loan: Loan) =>
     LoanEngine.calculateOutstanding(loan, transactions);
   const calculateProgress = (loan: Loan) => {
@@ -488,7 +491,7 @@ export function AddLoanSheet({
             {repaymentType === "one-time" && (
               <div>
                 <label className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1">
-                  Due Date (Optional)
+                  Due Date
                 </label>
                 <input
                   type="datetime-local"
@@ -682,7 +685,7 @@ export function AddLoanSheet({
   );
 }
 export function LoanDetailSheet({
-  loan,
+  loan: initialLoan,
   transactions,
   onClose,
 }: {
@@ -692,6 +695,11 @@ export function LoanDetailSheet({
 }) {
   const navigate = useNavigate();
   const { toast } = useToast();
+  
+  // Use live query so when loan is updated (e.g. marked as closed), UI updates instantly
+  const liveLoan = useLiveQuery(() => db.loans.get(initialLoan.id!), [initialLoan.id]);
+  const loan = liveLoan || initialLoan;
+
   const displayContext = useTransactionDisplayContext();
   const [activeTab, setActiveTab] = useState<"overview" | "schedule" | "documents">("overview");
 
@@ -792,11 +800,14 @@ export function LoanDetailSheet({
     }
   };
   const handleCloseLoan = async () => {
-    if (window.confirm("Are you sure you want to close this loan?")) {
+    if (window.confirm("Are you sure you want to close this debt?")) {
       await db.loans.update(loan.id!, {
         status: "closed",
         updatedAt: Date.now(),
       });
+      if (typeof toast === 'function') {
+        toast("Debt has been closed", "success");
+      }
     }
   };
   const handleDeleteLoan = async () => {

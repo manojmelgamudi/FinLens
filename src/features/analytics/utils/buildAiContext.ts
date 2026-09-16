@@ -3,7 +3,9 @@ import { db } from "@/src/features/core/db/db";
 import { generateCalendarEvents } from "@/src/features/calendar/utils/calendarEngine";
 import { generateFinancialReview } from "./reviewEngine";
 
-export async function buildAiContext(analytics: any, domains: FinancialDomain[]) {
+import { isWithinRange } from "./periodUtils";
+
+export async function buildAiContext(analytics: any, domains: FinancialDomain[], question: string) {
   const context: any = {
     period: analytics.period,
     generatedAt: new Date().toISOString()
@@ -21,11 +23,40 @@ export async function buildAiContext(analytics: any, domains: FinancialDomain[])
         amount: c.amount,
         percentage: c.percentage
       })) : [],
-      topMerchants: analytics.spending.topMerchants ? analytics.spending.topMerchants.slice(0, 3).map((m: any) => ({
+      topMerchants: analytics.spending.topMerchants ? analytics.spending.topMerchants.slice(0, 5).map((m: any) => ({
         name: m.name,
         amount: m.amount
       })) : []
     };
+  }
+  
+  // Inject raw transaction data for precise entity answering
+  if (domains.includes("SPENDING") || domains.includes("CASH_FLOW") || domains.includes("REVIEW")) {
+    const q = question.toLowerCase();
+    const allTxs = await db.transactions
+      .filter(t => !t.isDeleted)
+      .toArray();
+      
+    // Instead of fragile substring matching, we now pass a broader set of recent transactions
+    // directly to the LLM. Modern LLMs have large context windows and are inherently capable
+    // of fuzzy matching spelling mistakes (e.g. 'wamart', 'starbuks') natively.
+    context.transactions = allTxs
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+      .slice(0, 400) // generously capped to 400 (easily fits in context window)
+      .map(t => ({
+        date: t.date,
+        amount: t.amount,
+        type: t.type,
+        category: t.category,
+        note: t.note,
+        personId: t.personId,
+        accountId: t.accountId,
+        groupId: t.groupId,
+        loanId: t.loanId,
+        savingsGoalId: t.savingsGoalId,
+        investmentId: t.investmentId,
+        recurringItemId: t.recurringItemId
+      }));
   }
 
   if (domains.includes("CASH_FLOW") || includeSummary) {
@@ -113,10 +144,10 @@ export async function buildAiContext(analytics: any, domains: FinancialDomain[])
   if (domains.includes("BUDGET")) {
     context.budget = {
       totalBudgeted: analytics.budget.totalBudgeted,
-      totalSpent: analytics.budget.totalSpent,
-      atRisk: analytics.budget.budgets.filter((b: any) => b.isAtRisk).map((b: any) => ({
-        category: b.category,
-        percentage: b.percentageUsed
+      totalSpent: analytics.budget.totalSpentAgainstBudgets,
+      atRisk: (analytics.budget.statuses || []).filter((b: any) => b.isAtRisk).map((b: any) => ({
+        category: b.categoryName,
+        percentage: b.usagePercentage
       }))
     };
   }
@@ -152,6 +183,29 @@ export async function buildAiContext(analytics: any, domains: FinancialDomain[])
       keyChanges: reviewData.keyChanges
     };
   }
+
+  // Inject raw application data for precise entity resolution (People, Goals, Investments, etc.)
+  const [allPeople, allGroups, allGoals, allRecurring, allInvestments, allBudgets, allAccounts, allLoans] = await Promise.all([
+    db.people.filter(p => !p.isDeleted).toArray(),
+    db.groups.filter(g => !g.isDeleted).toArray(),
+    db.savingsGoals.filter(g => !g.isDeleted).toArray(),
+    db.recurringItems.filter(r => !r.isDeleted).toArray(),
+    db.investments.filter(i => i.status !== "closed" && i.status !== "sold").toArray(),
+    db.budgets.toArray(),
+    db.accounts.filter(a => !a.isDeleted).toArray(),
+    db.loans.filter(l => !l.isDeleted).toArray()
+  ]);
+
+  context.data = {
+    people: allPeople.map(p => ({ id: p.id, name: p.name, relationship: p.relationship })),
+    groups: allGroups.map(g => ({ id: g.id, name: g.name, type: g.type })),
+    savingsGoals: allGoals.map(g => ({ id: g.id, name: g.name, target: g.targetAmount, progress: g.currentAmount, status: g.status })),
+    recurringItems: allRecurring.map(r => ({ id: r.id, name: r.name, amount: r.amount, frequency: r.frequency, type: r.type, status: r.status })),
+    investments: allInvestments.map(i => ({ id: i.id, name: i.name, type: i.type, category: i.category, currentValue: i.currentValue, investedAmount: i.investedAmount })),
+    budgets: allBudgets.map(b => ({ id: b.id, name: b.name, amount: b.amount, category: b.category, period: b.period })),
+    accounts: allAccounts.map(a => ({ id: a.id, name: a.name, type: a.type, balance: a.balance })),
+    loans: allLoans.map(l => ({ id: l.id, name: l.name, type: l.type, principal: l.principalAmount, status: l.status, template: l.template }))
+  };
 
   return context;
 }

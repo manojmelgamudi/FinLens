@@ -4,152 +4,136 @@ import MobileCoreServices
 import UniformTypeIdentifiers
 
 class ShareViewController: UIViewController {
-
-    let appGroupID = "group.com.finlens.app"
-    let actionsKey = "pendingNativeActions"
-    let urlScheme = "finlens://import"
-
+    
     override func viewDidLoad() {
         super.viewDidLoad()
-        
-        // Add a simple loading indicator
-        view.backgroundColor = .systemBackground
-        let spinner = UIActivityIndicatorView(style: .large)
-        spinner.translatesAutoresizingMaskIntoConstraints = false
-        spinner.startAnimating()
-        view.addSubview(spinner)
-        NSLayoutConstraint.activate([
-            spinner.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            spinner.centerYAnchor.constraint(equalTo: view.centerYAnchor)
-        ])
-
-        processAttachments()
+        self.view.backgroundColor = .clear
     }
-
-    private func processAttachments() {
+    
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        handleSharedFile()
+    }
+    
+    private func showAlertAndComplete(_ message: String) {
+        DispatchQueue.main.async {
+            let alert = UIAlertController(title: "FinLens Share Diagnostic", message: message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "OK", style: .default, handler: { _ in
+                self.extensionContext?.completeRequest(returningItems: nil, completionHandler: nil)
+            }))
+            self.present(alert, animated: true)
+        }
+    }
+    
+    private func handleSharedFile() {
         guard let extensionItem = extensionContext?.inputItems.first as? NSExtensionItem,
-              let itemProviders = extensionItem.attachments else {
-            completeRequest()
+              let attachments = extensionItem.attachments else {
+            showAlertAndComplete("No attachments found.")
             return
         }
-
-        // Find the first image
-        for provider in itemProviders {
-            if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
-                provider.loadItem(forTypeIdentifier: UTType.image.identifier, options: nil) { [weak self] (item, error) in
-                    guard let self = self, error == nil else {
-                        self?.completeRequest()
+        
+        let imageType = UTType.image.identifier
+        
+        for provider in attachments {
+            if provider.hasItemConformingToTypeIdentifier(imageType) {
+                let typeToLoad = provider.registeredTypeIdentifiers.first(where: { 
+                    UTType(String($0))?.conforms(to: .image) == true 
+                }) ?? imageType
+                
+                provider.loadItem(forTypeIdentifier: typeToLoad, options: nil) { [weak self] (item, error) in
+                    if let error = error {
+                        self?.showAlertAndComplete("Error loading image: \(error.localizedDescription)")
                         return
                     }
-
-                    var imageURL: URL?
+                    
+                    var imageData: Data?
+                    
                     if let url = item as? URL {
-                        imageURL = url
-                    } else if let image = item as? UIImage {
-                        // If it's a raw UIImage (rare for Share extension, but possible), save it to a temp dir first
-                        let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".jpg")
-                        if let data = image.jpegData(compressionQuality: 0.9) {
-                            try? data.write(to: tempURL)
-                            imageURL = tempURL
+                        do {
+                            imageData = try Data(contentsOf: url)
+                        } catch {
+                            self?.showAlertAndComplete("Failed to read URL data: \(error.localizedDescription)")
+                            return
                         }
+                    } else if let image = item as? UIImage {
+                        imageData = image.jpegData(compressionQuality: 0.9)
                     } else if let data = item as? Data {
-                        let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".jpg")
-                        try? data.write(to: tempURL)
-                        imageURL = tempURL
+                        imageData = data
                     }
-
-                    if let imageURL = imageURL {
-                        self.handleImage(url: imageURL)
+                    
+                    if let data = imageData {
+                        self?.saveToAppGroupAndLaunch(data: data)
                     } else {
-                        self.completeRequest()
+                        self?.showAlertAndComplete("Could not extract image data. Item type: \(type(of: item))")
                     }
                 }
-                return // We only process the first image for now
+                return
             }
         }
         
-        completeRequest()
+        showAlertAndComplete("No image found in share payload.")
     }
-
-    private func handleImage(url: URL) {
-        // 1. Get shared container
-        guard let containerURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupID) else {
-            completeRequest()
-            return
-        }
-
-        // 2. Generate unique filename and copy
-        let filename = UUID().uuidString + "-" + url.lastPathComponent
-        let destinationURL = containerURL.appendingPathComponent(filename)
-
-        do {
-            try FileManager.default.copyItem(at: url, to: destinationURL)
-            
-            // 3. Create Handoff Payload
-            createHandoffAction(imagePath: destinationURL.path)
-            
-            // 4. Open Main App
-            openMainApp()
-        } catch {
-            print("Failed to copy shared image: \(error)")
-            completeRequest()
-        }
-    }
-
-    private func createHandoffAction(imagePath: String) {
-        guard let defaults = UserDefaults(suiteName: appGroupID) else { return }
-
-        var actions = defaults.array(forKey: actionsKey) as? [[String: Any]] ?? []
-
-        let payload: [String: Any] = [
-            "id": UUID().uuidString,
-            "source": "share",
-            "action": "import_receipt",
-            "createdAt": Date().timeIntervalSince1970 * 1000,
-            "status": "pending",
-            "payload": [
-                "path": imagePath
-            ]
-        ]
-
-        actions.append(payload)
-        defaults.set(actions, forKey: actionsKey)
-    }
-
-    private func openMainApp() {
-        // Extensions cannot use UIApplication.shared.open() directly.
-        // We must use the responder chain to open the URL.
-        guard let url = URL(string: urlScheme) else {
-            completeRequest()
+    
+    private func saveToAppGroupAndLaunch(data: Data) {
+        let fileManager = FileManager.default
+        guard let groupURL = fileManager.containerURL(forSecurityApplicationGroupIdentifier: "group.com.finlens.app") else {
+            showAlertAndComplete("App Group container not found. Did you enable App Groups capability in Xcode?")
             return
         }
         
+        let fileURL = groupURL.appendingPathComponent("PendingShare.jpg")
+        
+        do {
+            try data.write(to: fileURL)
+            DispatchQueue.main.async {
+                self.openMainApp()
+            }
+        } catch {
+            showAlertAndComplete("Failed to save image to App Group: \(error.localizedDescription)")
+        }
+    }
+    
+    private func openMainApp() {
+        guard let url = URL(string: "finlens://share") else {
+            showAlertAndComplete("Invalid URL string.")
+            return
+        }
+        
+        var success = false
+        
+        // Method 1: Responder chain
+        let selector = sel_registerName("openURL:")
         var responder: UIResponder? = self
         while responder != nil {
-            if let application = responder as? UIApplication {
-                application.perform(Selector("openURL:"), with: url)
+            if responder?.responds(to: selector) == true && responder !== self {
+                responder?.perform(selector, with: url)
+                success = true
                 break
             }
             responder = responder?.next
         }
         
-        // Sometimes the responder chain trick doesn't work in newer iOS versions for Extensions.
-        // If the app doesn't open, the user will still find the action waiting when they open FinLens manually.
-        // Apple actively blocks automated deep linking from Share Extensions unless using ExtensionContext.open
-        if responder == nil {
-            let context = NSExtensionContext()
-            context.open(url, completionHandler: nil)
-            
-            // Note: extensionContext?.open() is private API, so we use a safe fallback:
-            self.extensionContext?.perform(Selector("openURL:completionHandler:"), with: url, with: nil)
+        // Method 2: Objective-C sharedApplication trick
+        if !success {
+            if let sharedApp = UIApplication.perform(NSSelectorFromString("sharedApplication"))?.takeUnretainedValue() as? UIApplication {
+                sharedApp.perform(selector, with: url)
+                success = true
+            }
         }
-
-        completeRequest()
-    }
-
-    private func completeRequest() {
-        DispatchQueue.main.async {
-            self.extensionContext?.completeRequest(returningItems: [], completionHandler: nil)
+        
+        // Method 3: extensionContext open
+        if !success {
+            self.extensionContext?.perform(sel_registerName("openURL:completionHandler:"), with: url, with: nil)
+            success = true // We assume it fires
+        }
+        
+        // Wait briefly for launch to trigger before completing request
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            if success {
+                self.extensionContext?.completeRequest(returningItems: nil, completionHandler: nil)
+            } else {
+                self.showAlertAndComplete("Failed to open FinLens app. URL scheme might be blocked.")
+            }
         }
     }
 }

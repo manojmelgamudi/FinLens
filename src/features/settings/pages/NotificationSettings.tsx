@@ -17,6 +17,8 @@ import {
   Info,
   ShieldCheck,
   Zap,
+  Calendar,
+  CalendarDays,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useNotificationSettings } from "@/src/features/notifications/store/NotificationSettingsStore";
@@ -76,11 +78,6 @@ export function NotificationSettings() {
             </h2>
             <div className="bg-surface rounded-[24px] border border-border shadow-sm divide-y divide-border overflow-hidden">
               <ToggleRow
-                label="Enable Notifications"
-                checked={settings.enableNotifications}
-                onChange={() => handleToggle("enableNotifications")}
-              />
-              <ToggleRow
                 label="In-App Notifications"
                 checked={settings.inAppNotifications}
                 onChange={() => handleToggle("inAppNotifications")}
@@ -101,26 +98,32 @@ export function NotificationSettings() {
                 disabled={!settings.enableNotifications}
               />
               <div
-                className={`p-5 flex items-center justify-between transition-opacity ${
+                className={`flex flex-col border-t border-border bg-surface-hover/30 transition-opacity ${
                   !settings.enableNotifications || !settings.paymentReminders
                     ? "opacity-50 pointer-events-none"
                     : ""
                 }`}
               >
-                <span className="text-[17px] font-bold text-text-primary">
-                  Reminder Timing
-                </span>
-                <select
-                  value={settings.reminderTiming}
-                  onChange={(e) =>
-                    updateSettings({ reminderTiming: Number(e.target.value) })
-                  }
-                  className="bg-border border border-border text-text-primary rounded-xl px-4 py-2 font-bold appearance-none outline-none focus:border-primary"
-                >
-                  <option value={1}>1 day before</option>
-                  <option value={3}>3 days before</option>
-                  <option value={7}>7 days before</option>
-                </select>
+                <div className="pl-8 pr-5">
+                  <ToggleRow
+                    label="3 days before"
+                    icon={<CalendarDays size={18} className="text-text-secondary" />}
+                    checked={settings.paymentReminders3Days}
+                    onChange={() => handleToggle("paymentReminders3Days")}
+                  />
+                  <ToggleRow
+                    label="1 day before"
+                    icon={<Calendar size={18} className="text-text-secondary" />}
+                    checked={settings.paymentReminders1Day}
+                    onChange={() => handleToggle("paymentReminders1Day")}
+                  />
+                  <ToggleRow
+                    label="Due today"
+                    icon={<Clock size={18} className="text-text-secondary" />}
+                    checked={settings.paymentRemindersToday}
+                    onChange={() => handleToggle("paymentRemindersToday")}
+                  />
+                </div>
               </div>
             </div>
           </section>
@@ -278,6 +281,10 @@ export function NotificationSettings() {
   );
 }
 
+import { LocalNotifications } from "@capacitor/local-notifications";
+import { Capacitor } from "@capacitor/core";
+import { isNativeApp } from "@/src/native/platform";
+
 function LockScreenPushSection() {
   const { settings, updateSettings } = useNotificationSettings();
   const { user } = useAuth();
@@ -287,18 +294,47 @@ function LockScreenPushSection() {
   const [testing, setTesting] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
 
-  const checkStatus = () => {
-    if (!WebNotificationProvider.isSupported()) {
-      setStatus("unsupported");
-      return;
-    }
-    const permission = Notification.permission;
-    if (permission === "granted") {
-      setStatus(settings.pushNotifications ? "enabled" : "disabled");
-    } else if (permission === "denied") {
-      setStatus("permission-denied");
-    } else {
-      setStatus("permission-required");
+  const checkStatus = async () => {
+    try {
+      if (isNativeApp()) {
+        if (Capacitor.getPlatform() === 'ios') {
+          const { FinLensNotificationScheduler } = await import('@/src/features/notifications/services/FinLensNotificationSchedulerPlugin');
+          const perm = await FinLensNotificationScheduler.getPermissionStatus();
+          if (perm.status === "authorized") {
+            setStatus(settings.pushNotifications ? "enabled" : "disabled");
+          } else if (perm.status === "denied") {
+            setStatus("permission-denied");
+          } else {
+            setStatus("permission-required");
+          }
+        } else {
+          const perm = await LocalNotifications.checkPermissions();
+          if (perm.display === "granted") {
+            setStatus(settings.pushNotifications ? "enabled" : "disabled");
+          } else if (perm.display === "denied") {
+            setStatus("permission-denied");
+          } else {
+            setStatus("permission-required");
+          }
+        }
+        return;
+      }
+
+      if (!WebNotificationProvider.isSupported()) {
+        setStatus("unsupported");
+        return;
+      }
+      const permission = Notification.permission;
+      if (permission === "granted") {
+        setStatus(settings.pushNotifications ? "enabled" : "disabled");
+      } else if (permission === "denied") {
+        setStatus("permission-denied");
+      } else {
+        setStatus("permission-required");
+      }
+    } catch (e) {
+      console.error("Check Status Error:", e);
+      setStatus("disabled");
     }
   };
 
@@ -308,37 +344,73 @@ function LockScreenPushSection() {
 
   const handleTogglePush = async () => {
     setIsBusy(true);
-    if (settings.pushNotifications) {
-      updateSettings({ pushNotifications: false });
-      toast("Push notifications disabled", "success");
-      checkStatus();
-    } else {
-      const permission = await WebNotificationProvider.requestPermission();
-      if (permission === "granted") {
-        updateSettings({ pushNotifications: true, enableNotifications: true });
-        toast("Push notifications enabled!", "success");
-        await PaymentReminderSync.syncUpcomingPaymentReminders();
-        checkStatus();
+    try {
+      if (settings.pushNotifications) {
+        updateSettings({ pushNotifications: false });
+        toast("Push notifications disabled", "success");
+        await checkStatus();
       } else {
-        toast("Failed enabling push notifications. Permission denied.", "error");
-        checkStatus();
+        let granted = false;
+        if (isNativeApp()) {
+          if (Capacitor.getPlatform() === 'ios') {
+            const { FinLensNotificationScheduler } = await import('@/src/features/notifications/services/FinLensNotificationSchedulerPlugin');
+            const res = await FinLensNotificationScheduler.requestPermission();
+            granted = res.granted;
+          } else {
+            const res = await LocalNotifications.requestPermissions();
+            granted = res.display === "granted";
+          }
+        } else {
+          const res = await WebNotificationProvider.requestPermission();
+          granted = res === "granted";
+        }
+
+        if (granted) {
+          updateSettings({ pushNotifications: true, enableNotifications: true });
+          toast("Push notifications enabled!", "success");
+          await PaymentReminderSync.syncUpcomingPaymentReminders();
+          await checkStatus();
+        } else {
+          toast("Failed enabling push notifications. Permission denied.", "error");
+          await checkStatus();
+        }
       }
+    } catch (e: any) {
+      console.error("Toggle Push Error:", e);
+      toast(`Error: ${e.message || "Something went wrong"}`, "error");
+    } finally {
+      setIsBusy(false);
     }
-    setIsBusy(false);
   };
 
   const handleSendTestPush = async () => {
     setTesting(true);
-    const success = await WebNotificationProvider.showNotification(
-      "FinLens Test Notification",
-      "This is a test notification generated completely offline!",
-      "test_123",
-      "TEST"
-    );
-    if (success) {
-      toast("Test notification sent! Check your device.", "success");
+    if (isNativeApp()) {
+      await LocalNotifications.schedule({
+        notifications: [
+          {
+            id: 99999,
+            title: "FinLens Test Notification",
+            body: "This is a test notification generated completely offline!",
+            schedule: { at: new Date(Date.now() + 2000) }, // 2 seconds from now
+            smallIcon: "ic_stat_notification",
+            iconColor: "#00bcd4",
+          }
+        ]
+      });
+      toast("Test notification scheduled! Check your device in 2s.", "success");
     } else {
-      toast("Failed to send test notification.", "error");
+      const success = await WebNotificationProvider.showNotification(
+        "FinLens Test Notification",
+        "This is a test notification generated completely offline!",
+        "test_123",
+        "TEST"
+      );
+      if (success) {
+        toast("Test notification sent! Check your device.", "success");
+      } else {
+        toast("Failed to send test notification.", "error");
+      }
     }
     setTesting(false);
   };
@@ -354,20 +426,8 @@ function LockScreenPushSection() {
           <div>
             <div className="flex items-center gap-1.5">
               <span className="text-[17px] font-bold text-text-primary">
-                Enable Push Notifications
+                Enable Notifications
               </span>
-              <button
-                type="button"
-                onClick={() => setShowDetails((prev) => !prev)}
-                className={`p-1 transition-colors rounded-full ${
-                  showDetails
-                    ? "text-blue-600 bg-blue-50 dark:bg-blue-500/15"
-                    : "text-text-secondary hover:text-blue-600 hover:bg-border"
-                }`}
-                title="Toggle notification status details"
-              >
-                <Info size={18} />
-              </button>
             </div>
             <span className="text-[13px] text-text-secondary font-medium block mt-0.5">
               Receive payment reminders natively (offline)
@@ -468,11 +528,13 @@ function LockScreenPushSection() {
 
 function ToggleRow({
   label,
+  icon,
   checked,
   onChange,
   disabled = false,
 }: {
   label: string;
+  icon?: React.ReactNode;
   checked: boolean;
   onChange: () => void;
   disabled?: boolean;
@@ -483,7 +545,10 @@ function ToggleRow({
         disabled ? "opacity-50 pointer-events-none" : ""
       }`}
     >
-      <span className="text-[17px] font-bold text-text-primary">{label}</span>
+      <div className="flex items-center gap-2">
+        {icon && <span>{icon}</span>}
+        <span className="text-[17px] font-bold text-text-primary">{label}</span>
+      </div>
       <button
         onClick={onChange}
         className={`w-12 h-7 rounded-full transition-colors relative flex items-center px-1 ${

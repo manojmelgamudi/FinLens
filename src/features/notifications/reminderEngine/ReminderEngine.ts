@@ -67,7 +67,8 @@ export class ReminderEngine {
       // Skip if overdue (already missed it)
       if (item.isOverdue && item.daysRemaining < 0) continue;
 
-      const dueDateStr = DateUtils.getCalendarDate(item.dueDate);
+      const d = item.dueDate;
+      const dueDateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       const daysDiff = this.calculateCalendarDaysDiff(todayYMD, dueDateStr);
       
       let reminderType: "three-days" | "tomorrow" | "today" | null = null;

@@ -70,19 +70,10 @@ export function GroupStatementSheet({
   };
 
   const generatePdfBlob = async () => {
+    // Wait for React to render the container (isGenerating = true)
+    await new Promise(resolve => setTimeout(resolve, 500));
+
     if (!statementRef.current) return null;
-    
-    const originalCssText = statementRef.current.style.cssText;
-    
-    statementRef.current.classList.remove("hidden");
-    statementRef.current.style.position = "fixed";
-    statementRef.current.style.top = "0";
-    statementRef.current.style.left = "0";
-    statementRef.current.style.zIndex = "-9999";
-    statementRef.current.style.display = "block";
-    statementRef.current.style.backgroundColor = "white";
-    
-    await new Promise(resolve => setTimeout(resolve, 50));
     
     try {
       const canvas = await html2canvas(statementRef.current, {
@@ -90,10 +81,9 @@ export function GroupStatementSheet({
         useCORS: true,
         logging: false,
         backgroundColor: "#ffffff",
+        windowWidth: 800,
       });
       
-      statementRef.current.classList.add("hidden");
-      statementRef.current.style.cssText = originalCssText;
       
       const imgData = canvas.toDataURL("image/png");
       const pdf = new jsPDF({
@@ -216,7 +206,15 @@ export function GroupStatementSheet({
       <div 
         ref={statementRef} 
         id="print-statement-area"
-        className="print-only bg-surface text-text-primary p-8 w-[800px] hidden"
+        className={`print-only bg-surface text-text-primary p-8 w-[800px] ${isGenerating ? '' : 'hidden'}`}
+        style={isGenerating ? {
+          position: "fixed",
+          top: 0,
+          left: 0,
+          zIndex: -9999,
+          backgroundColor: "white",
+          pointerEvents: "none"
+        } : undefined}
       >
         <div className="flex justify-between items-start mb-8 border-b-2 border-[#e5e7eb] pb-6">
           <div>

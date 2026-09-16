@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useLayoutEffect, useState, useRef, useCallback } from "react";
-import { useLocation, useNavigationType, NavigationType } from "react-router-dom";
+import React, { createContext, useContext, useLayoutEffect, useState, useRef, useCallback, useEffect } from "react";
+import { useLocation, useNavigationType, NavigationType, useNavigate } from "react-router-dom";
+import { HardwareBackManager } from "../services/HardwareBackManager";
 import { isTopLevelRoute } from "../utils/routeUtils";
 
 export type NavDirection = "PUSH" | "POP" | "POP_SWIPE" | "REPLACE" | "TAB";
@@ -112,6 +113,28 @@ export const NavigationProvider = ({ children }: { children: React.ReactNode }) 
     lastNavTime.current = now;
     navigateFn();
   }, []);
+
+  const navigate = useNavigate();
+
+  // Hardware Back Button Integration
+  useEffect(() => {
+    HardwareBackManager.init();
+    
+    HardwareBackManager.setFallbackHandler(() => {
+      safeNavigate(() => {
+        const path = window.location.pathname;
+        const isRoot = isTopLevelRoute(path);
+        
+        if (isRoot) {
+          import('@capacitor/app').then(({ App }) => {
+            App.exitApp();
+          }).catch(console.warn);
+        } else {
+          navigate(-1);
+        }
+      });
+    });
+  }, [safeNavigate, navigate]);
 
   return (
     <NavigationContext.Provider value={{

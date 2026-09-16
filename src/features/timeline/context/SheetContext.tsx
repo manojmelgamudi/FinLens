@@ -12,11 +12,18 @@ interface SheetContextType {
   openCreateGroupSheet: () => void;
 }
 const SheetContext = createContext<SheetContextType | undefined>(undefined);
+import { useHardwareBack } from "@/src/features/core/hooks/useHardwareBack";
+
 export function SheetProvider({ children }: { children: React.ReactNode }) {
   const [isAddSheetOpen, setIsAddSheetOpen] = useState(false);
   const [isPersonTxSheetOpen, setIsPersonTxSheetOpen] = useState(false);
   const [isPeopleAddMenuOpen, setIsPeopleAddMenuOpen] = useState(false);
   const [isCreateGroupOpen, setIsCreateGroupOpen] = useState(false);
+
+  useHardwareBack(isAddSheetOpen, () => setIsAddSheetOpen(false));
+  useHardwareBack(isPersonTxSheetOpen, () => setIsPersonTxSheetOpen(false));
+  useHardwareBack(isPeopleAddMenuOpen, () => setIsPeopleAddMenuOpen(false));
+  useHardwareBack(isCreateGroupOpen, () => setIsCreateGroupOpen(false));
 
   return (
     <SheetContext.Provider

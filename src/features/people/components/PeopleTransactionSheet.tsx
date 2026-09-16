@@ -705,7 +705,7 @@ export function PeopleTransactionSheet({
                     <div>
                       {" "}
                       <label className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1">
-                        Due Date (Optional)
+                        Due Date
                       </label>{" "}
                       <input
                         type="datetime-local"

@@ -149,19 +149,11 @@ export function GlobalStatementSheet({ isOpen, onClose }: GlobalStatementSheetPr
   };
 
   const generatePdfBlob = async () => {
+    // Wait for React to render the container (isGenerating = true)
+    await new Promise(resolve => setTimeout(resolve, 500));
+
     if (!pdfContainerRef.current) return null;
     const container = pdfContainerRef.current;
-    
-    const originalCssText = container.style.cssText;
-    
-    container.classList.remove("hidden");
-    container.style.display = "block";
-    container.style.position = "absolute";
-    container.style.left = "-9999px";
-    container.style.top = "0";
-    
-    // Wait for DOM to stabilize
-    await new Promise(resolve => setTimeout(resolve, 300));
     
     try {
       const pdf = new jsPDF({
@@ -175,8 +167,6 @@ export function GlobalStatementSheet({ isOpen, onClose }: GlobalStatementSheetPr
       
       if (pageNodes.length === 0) {
         console.warn("No PDF pages found to render.");
-        container.style.cssText = originalCssText;
-        container.classList.add("hidden");
         return null;
       }
       
@@ -186,8 +176,8 @@ export function GlobalStatementSheet({ isOpen, onClose }: GlobalStatementSheetPr
           scale: 2,
           useCORS: true,
           logging: false,
-          allowTaint: true,
           backgroundColor: "#ffffff",
+          windowWidth: 800,
         });
         
         const imgData = canvas.toDataURL("image/png");
@@ -197,13 +187,9 @@ export function GlobalStatementSheet({ isOpen, onClose }: GlobalStatementSheetPr
         pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
       }
       
-      container.classList.add("hidden");
-      container.style.cssText = originalCssText;
       return pdf.output("blob");
     } catch (e) {
       console.error("PDF Generation Error:", e);
-      container.classList.add("hidden");
-      container.style.cssText = originalCssText;
       return null;
     }
   };
@@ -563,7 +549,7 @@ export function GlobalStatementSheet({ isOpen, onClose }: GlobalStatementSheetPr
                             : "bg-background border-border text-text-secondary"
                         }`}
                       >
-                        {rt.replace("_", " ")}
+                        {rt === 'ytd' ? 'YTD' : rt.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
                       </button>
                     );
                   })}
@@ -601,14 +587,8 @@ export function GlobalStatementSheet({ isOpen, onClose }: GlobalStatementSheetPr
                 <div className="bg-background rounded-2xl border border-border overflow-hidden flex flex-col">
                   {renderCategoryCard("expenses", "Expenses")}
                   {renderCategoryCard("income", "Income")}
-                  {renderCategoryCard("people", "People", "people", filters.personIds.length, allPeople.length)}
-                  {renderCategoryCard("debts", "Debts", "debts", filters.debtIds.length, allDebts.length)}
                   {renderCategoryCard("accounts", "Accounts", "accounts", filters.accountIds.length, activeAccounts.length)}
-                  {renderCategoryCard("investments", "Investments", "investments", filters.investmentIds.length, allInvestments.length)}
-                  {renderCategoryCard("savings", "Savings Goals", "savings", filters.savingsGoalIds.length, allSavings.length)}
-                  {renderCategoryCard("groups", "Groups", "groups", filters.groupIds.length, allGroups.length)}
                   {renderCategoryCard("recurring", "Recurring")}
-                  {renderCategoryCard("archivedAccounts", "Archived Accounts", "archivedAccounts", filters.archivedAccountIds.length, archivedAccounts.length)}
                 </div>
               </div>
             </motion.div>
@@ -639,7 +619,15 @@ export function GlobalStatementSheet({ isOpen, onClose }: GlobalStatementSheetPr
       <div 
         ref={pdfContainerRef} 
         id="print-global-statement"
-        className="print-only hidden"
+        className={`print-only ${isGenerating ? '' : 'hidden'}`}
+        style={isGenerating ? {
+          position: "fixed",
+          top: 0,
+          left: 0,
+          zIndex: -9999,
+          backgroundColor: "white",
+          pointerEvents: "none"
+        } : undefined}
       >
         {statementPages.map(page => renderDocumentPage(page, true))}
       </div>

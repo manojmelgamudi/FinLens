@@ -203,6 +203,14 @@
     background: hsl(var(--bg-primary));
     overscroll-behavior-y: none;
     overscroll-behavior-x: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  input, textarea {
+    user-select: auto;
+    -webkit-user-select: auto;
   }
 
   #root {

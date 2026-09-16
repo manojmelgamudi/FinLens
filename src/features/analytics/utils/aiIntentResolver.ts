@@ -1,4 +1,4 @@
-import { AskFinLensResponse } from "../services/aiService";
+import { AskFinLensResponse } from "../../ai/services/askFinLensService";
 import { formatCurrency } from "@/src/features/core/utils/utils";
 
 // If a deterministic answer is found, return it instead of calling Gemini.
@@ -52,57 +52,21 @@ export function resolveDeterministicAnswer(question: string, analytics: any): As
 export type FinancialDomain = "SPENDING" | "CASH_FLOW" | "WEALTH" | "PEOPLE" | "INVESTMENTS" | "UPCOMING" | "BUDGET" | "RECURRING" | "FORECAST" | "SUMMARY" | "REVIEW";
 
 export function resolveRequiredDomains(question: string): FinancialDomain[] {
-  const q = question.toLowerCase();
-  const domains: Set<FinancialDomain> = new Set();
-  
-  if (q.includes("spend") || q.includes("expense") || q.includes("buy") || q.includes("cost") || q.includes("where did my money go")) {
-    domains.add("SPENDING");
-  }
-  
-  if (q.includes("income") || q.includes("earn") || q.includes("salary") || q.includes("cash flow") || q.includes("save") || q.includes("savings")) {
-    domains.add("CASH_FLOW");
-  }
-  
-  if (q.includes("wealth") || q.includes("net worth") || q.includes("assets") || q.includes("liability") || q.includes("owe") || q.includes("debt")) {
-    domains.add("WEALTH");
-  }
-  
-  if (q.includes("people") || q.includes("owe") || q.includes("friend") || q.includes("borrow") || q.includes("lend")) {
-    domains.add("PEOPLE");
-  }
-  
-  if (q.includes("invest") || q.includes("stock") || q.includes("portfolio") || q.includes("market") || q.includes("gold") || q.includes("real estate")) {
-    domains.add("INVESTMENTS");
-  }
-  
-  if (q.includes("upcoming") || q.includes("next") || q.includes("future") || q.includes("scheduled") || q.includes("due") || q.includes("happen") || q.includes("calendar")) {
-    domains.add("UPCOMING");
-  }
-  
-  if (q.includes("forecast") || q.includes("project") || q.includes("likely") || q.includes("expect") || q.includes("shortfall") || q.includes("what if") || q.includes("scenario") || q.includes("simulate") || q.includes("afford")) {
-    domains.add("FORECAST");
-  }
-  
-  if (q.includes("budget") || q.includes("limit") || q.includes("overspend")) {
-    domains.add("BUDGET");
-  }
-
-  if (q.includes("recurring") || q.includes("subscription") || q.includes("bill")) {
-    domains.add("RECURRING");
-  }
-  
-  if (q.includes("summar") || q.includes("overview") || q.includes("how am i doing") || q.includes("attention")) {
-    domains.add("SUMMARY");
-  }
-
-  if (q.includes("review") || q.includes("report") || q.includes("compare") || q.includes("how did i do")) {
-    domains.add("REVIEW");
-  }
-
-  if (domains.size === 0) {
-    // Fallback: send summary data
-    domains.add("SUMMARY");
-  }
-  
-  return Array.from(domains);
+  // To fully support natural language, spelling mistakes, and complex queries,
+  // we now return all domains to provide the LLM with a comprehensive context.
+  // Modern LLMs have large context windows and can easily extract exactly what they need
+  // from a unified financial snapshot of the current period.
+  return [
+    "SPENDING",
+    "CASH_FLOW", 
+    "WEALTH", 
+    "PEOPLE", 
+    "INVESTMENTS", 
+    "UPCOMING", 
+    "BUDGET", 
+    "RECURRING", 
+    "FORECAST", 
+    "SUMMARY", 
+    "REVIEW"
+  ];
 }

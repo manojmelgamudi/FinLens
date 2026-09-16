@@ -1,7 +1,6 @@
 import express from "express";
 import path from "path";
 import { createServer as createViteServer } from "vite";
-import { GoogleGenAI, Type, Schema } from "@google/genai";
 import dotenv from "dotenv";
 import * as pdfParseModule from "pdf-parse";
 import * as XLSX from "xlsx";
@@ -11,116 +10,36 @@ const pdfParse = (pdfParseModule as any).default || pdfParseModule;
 
 dotenv.config();
 
-function getGenAIClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY;
+function getOpenRouterKey(): string {
+  const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey || apiKey.trim() === "" || apiKey === "dummy") {
-    const err: any = new Error("GEMINI_API_KEY is not configured on the server.");
+    const err: any = new Error("OPENROUTER_API_KEY is not configured on the server.");
     err.code = "API_KEY_MISSING";
     throw err;
   }
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        "User-Agent": "aistudio-build",
-      },
-    },
-  });
+  return apiKey;
 }
 
-const aiSchema: Schema = {
-  type: Type.OBJECT,
-  properties: {
-    documentClassification: {
-      type: Type.STRING,
-      description: "Classify into: UPI payment confirmation, Bank SMS screenshot, Bank transaction screenshot, Bank statement, Credit card statement, Credit card transaction, Debit card transaction, Wallet payment, Cash receipt, Store receipt, Restaurant receipt, Fuel receipt, Grocery receipt, Utility bill, Invoice, Salary credit, Refund, EMI payment, Loan payment, Subscription, CSV export, Excel statement, Unknown",
+async function fetchOpenRouter(payload: any) {
+  const apiKey = getOpenRouterKey();
+  const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+      "HTTP-Referer": "https://finlens.app", 
+      "X-Title": "FinLens",
     },
-    transactions: {
-      type: Type.ARRAY,
-      description: "List of financial transactions extracted from input. Identify independently, never merge, never duplicate.",
-      items: {
-        type: Type.OBJECT,
-        properties: {
-          type: { 
-            type: Type.STRING, 
-            description: "Expense, Income, Transfer, Loan Given, Loan Received, Loan Payment, Bill Payment, Subscription, Refund, Investment Buy, Investment Sell, Saving, Adjustment, Unknown" 
-          },
-          merchant: { 
-            type: Type.STRING, 
-            description: "Cleaned merchant, vendor, or entity name (e.g. 'Amazon' not 'AMAZON PAY INDIA PRIVATE LIMITED'). Strip boilerplate. If transaction is with a person, put the person's name here too." 
-          },
-          personName: {
-            type: Type.STRING,
-            description: "If transaction involves a specific person (e.g. money lent to, borrowed from, or transferred to/from a person like 'Rahul' or 'Priya'), extract their full name here."
-          },
-          amount: { 
-            type: Type.NUMBER, 
-            description: "Monetary value. Must be strictly numeric and positive. Reject IDs, phone numbers, balance figures, taxes, or dates." 
-          },
-          currency: { 
-            type: Type.STRING, 
-            description: "Detected currency symbol or code (e.g. ₹, INR, $, USD)" 
-          },
-          date: { 
-            type: Type.STRING, 
-            description: "Transaction date in YYYY-MM-DD format. Convert relative terms like 'Today' or 'Yesterday' based on context." 
-          },
-          time: { 
-            type: Type.STRING, 
-            description: "Transaction time in 24-hour HH:MM format if visible." 
-          },
-          status: {
-            type: Type.STRING,
-            description: "Payment status if visible: SUCCESS, PENDING, FAILED, CANCELLED, or REVERSED"
-          },
-          paymentMethod: { 
-            type: Type.STRING, 
-            description: "UPI, Cash, Credit Card, Debit Card, Bank Transfer, NEFT, IMPS, RTGS, Wallet, Cheque, Unknown" 
-          },
-          category: { 
-            type: Type.STRING, 
-            description: "Inferred expense/income category (e.g. Food & Dining, Shopping, Fuel, Bills & Utilities, Travel, Salary, Medical, Loan, Transfer, Other)" 
-          },
-          notes: { 
-            type: Type.STRING, 
-            description: "Narrative, remark, or description provided in the transaction." 
-          },
-          referenceNumber: { 
-            type: Type.STRING, 
-            description: "UPI Reference ID, UTR Number, Transaction ID, Cheque No, or Invoice Number." 
-          },
-          accountDetails: { 
-            type: Type.STRING, 
-            description: "Source/Destination Bank name and account or card last 4 digits (e.g. 'HDFC Bank 4321')." 
-          },
-          dueDate: {
-            type: Type.STRING,
-            description: "Due date in YYYY-MM-DD if this represents a bill, invoice, or EMI due."
-          },
-          repaymentInfo: {
-            type: Type.STRING,
-            description: "EMI tenure or installment detail if applicable (e.g. 'EMI 3 of 12')."
-          },
-          confidenceScores: {
-            type: Type.OBJECT,
-            properties: {
-              merchant: { type: Type.NUMBER, description: "0-100 score" },
-              amount: { type: Type.NUMBER, description: "0-100 score" },
-              date: { type: Type.NUMBER, description: "0-100 score" },
-              category: { type: Type.NUMBER, description: "0-100 score" },
-              paymentMethod: { type: Type.NUMBER, description: "0-100 score" },
-              type: { type: Type.NUMBER, description: "0-100 score" },
-              overall: { type: Type.NUMBER, description: "0-100 score" }
-            },
-            required: ["merchant", "amount", "date", "category", "paymentMethod", "type", "overall"]
-          }
-        },
-        required: ["type", "merchant", "amount", "date", "category", "confidenceScores"]
-      }
-    }
-  },
-  required: ["documentClassification", "transactions"]
-};
+    body: JSON.stringify(payload)
+  });
+  
+  if (!response.ok) {
+    let errorData = {};
+    try { errorData = await response.json(); } catch(e) {}
+    throw { status: response.status, data: errorData };
+  }
+  return response.json();
+}
 
 async function startServer() {
   const app = express();
@@ -138,106 +57,132 @@ async function startServer() {
 
   app.get("/api/ai/status", async (req, res) => {
     try {
-      const aiClient = getGenAIClient();
-      await aiClient.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: [{ text: "ping" }],
-      });
-      res.json({ configured: true, status: "ready", message: "Gemini API connected successfully." });
+      getOpenRouterKey(); // Check if key exists
+      res.json({ configured: true, status: "ready", message: "OpenRouter API connected successfully." });
     } catch (err: any) {
       if (err.code === "API_KEY_MISSING") {
-        res.status(200).json({ configured: false, status: "unconfigured", message: "FinLens AI is temporarily unavailable. Please try again." });
+        res.status(200).json({ configured: false, status: "unconfigured", message: "FinLens AI is temporarily unavailable." });
       } else {
-        res.status(200).json({ configured: false, status: "error", message: "FinLens AI is temporarily unavailable. Please try again." });
+        res.status(200).json({ configured: false, status: "error", message: "FinLens AI is temporarily unavailable." });
       }
     }
   });
 
-  const askSchema: Schema = {
-    type: Type.OBJECT,
-    properties: {
-      summary: { type: Type.STRING, description: "A brief, 1-2 sentence high-level summary answering the question directly." },
-      points: {
-        type: Type.ARRAY,
-        description: "2 to 5 specific points breaking down the answer.",
-        items: {
-          type: Type.OBJECT,
-          properties: {
-            label: { type: Type.STRING, description: "Short title for the point (e.g. 'Food', 'Cash Runway', 'Increase')" },
-            explanation: { type: Type.STRING, description: "Clear explanation using verified numbers." }
-          },
-          required: ["label", "explanation"]
-        }
-      },
-      referencedMetrics: {
-        type: Type.ARRAY,
-        description: "List of metrics explicitly referenced (e.g. 'Total Spending', 'Net Worth').",
-        items: { type: Type.STRING }
-      },
-      suggestedAction: {
-        type: Type.OBJECT,
-        description: "A single recommended UI action for the user to explore the data further.",
-        properties: {
-          type: { type: Type.STRING, description: "One of: OPEN_SPENDING, OPEN_CATEGORY, OPEN_MERCHANT, OPEN_TIMELINE, OPEN_CASH_FLOW, OPEN_UPCOMING, OPEN_BUDGET, OPEN_PERSON, OPEN_INVESTMENT, OPEN_WEALTH, OPEN_RECURRING" },
-          entityId: { type: Type.STRING, description: "Optional ID (e.g., category ID, merchant name, person ID) if applicable." }
-        },
-        required: ["type"]
-      }
-    },
-    required: ["summary", "points", "referencedMetrics"]
-  };
-
-  app.post("/api/ai/ask", async (req, res) => {
+  app.post("/api/ai/text", async (req, res) => {
     try {
-      const { prompt, financialContext } = req.body;
-      const aiClient = getGenAIClient();
+      const { model, systemInstruction, prompt, responseFormat } = req.body;
       
-      const systemInstruction = `You are the FinLens financial data explanation assistant. 
-Your ONLY job is to explain the financial facts supplied in the structured FinLens context.
+      const messages = [];
+      if (systemInstruction) {
+        messages.push({ role: "system", content: systemInstruction });
+      }
+      messages.push({ role: "user", content: prompt });
 
-CRITICAL RULES:
-1. Do not invent or hallucinate financial values.
-2. Do not calculate unsupported balances or differences (use what is provided).
-3. Distinguish actual (happened), scheduled (future), and expected (projected) values.
-4. Keep answers concise, neutral, and easily understandable. Avoid generic filler.
-5. If the required information to answer the question is NOT in the context, explicitly say so.
-6. Do NOT give unsolicited personalized investment or budgeting advice.
-7. Return your response in the strictly required structured JSON format.
+      const payload: any = {
+        model: model || process.env.OPENROUTER_TEXT_MODEL || "google/gemini-2.5-flash",
+        messages,
+        max_tokens: 1500,
+        temperature: 0.1,
+      };
 
-VERIFIED FINLENS CONTEXT:
-${JSON.stringify(financialContext, null, 2)}`;
+      if (responseFormat === "json_object") {
+        payload.response_format = { type: "json_object" };
+      }
 
-      const response = await aiClient.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: [{ text: prompt }],
-        config: {
-          systemInstruction,
-          responseMimeType: "application/json",
-          responseSchema: askSchema,
-          temperature: 0.1,
+      const response = await fetchOpenRouter(payload);
+      const content = response.choices?.[0]?.message?.content || "{}";
+      
+      // Attempt to parse JSON to return directly if requested
+      if (responseFormat === "json_object") {
+        try {
+           const data = JSON.parse(content);
+           return res.json(data);
+        } catch(e) {
+           return res.json({ result: content });
         }
-      });
-
-      const data = JSON.parse(response.text || "{}");
-      res.json(data);
+      }
+      
+      res.json({ result: content });
     } catch (error: any) {
       console.error("Ask FinLens AI Error:", error);
-      if (error.code === "API_KEY_MISSING" || error.message?.includes("API_KEY_INVALID") || (error.status === 400 && error.message?.includes("key"))) {
-        res.status(401).json({ error: "API_KEY_INVALID", message: "FinLens AI is temporarily unavailable. Please try again." });
+      if (error.code === "API_KEY_MISSING" || error.status === 401) {
+        res.status(401).json({ error: "API_KEY_INVALID", message: "FinLens AI is temporarily unavailable." });
       } else if (error.status === 429) {
         res.status(429).json({ error: "RATE_LIMIT", message: "AI service rate limit reached. Please wait a few seconds and try again." });
       } else {
-        res.status(500).json({ error: "AI_SERVER_ERROR", message: "FinLens AI is temporarily unavailable. Please try again." });
+        res.status(500).json({ error: "AI_SERVER_ERROR", message: "FinLens AI is temporarily unavailable." });
       }
     }
   });
 
-  app.post("/api/ai/import", (_req, res) => {
-    res.status(410).json({ 
-      error: "GONE", 
-      message: "AI Import has been deprecated in favor of on-device OCR extraction." 
-    });
+  app.post("/api/ai/vision", async (req, res) => {
+    try {
+      const { model, systemInstruction, prompt, imageBase64, responseFormat } = req.body;
+      
+      const messages = [];
+      if (systemInstruction) {
+        messages.push({ role: "system", content: systemInstruction });
+      }
+
+      // Extract MIME type and base64 data
+      let base64Data = imageBase64;
+      if (imageBase64.includes(",")) {
+        base64Data = imageBase64.split(",")[1];
+      }
+      
+      const mimeMatch = imageBase64.match(/data:([a-zA-Z0-9]+\/[a-zA-Z0-9-.+]+).*,.*/);
+      const mimeType = mimeMatch ? mimeMatch[1] : "image/jpeg";
+      
+      const imageUrl = `data:${mimeType};base64,${base64Data}`;
+      
+      messages.push({
+        role: "user",
+        content: [
+          { type: "text", text: prompt },
+          { type: "image_url", image_url: { url: imageUrl } }
+        ]
+      });
+
+      const payload: any = {
+        model: model || process.env.OPENROUTER_VISION_MODEL || "google/gemini-2.5-flash",
+        messages,
+        max_tokens: 1500,
+        temperature: 0.1,
+      };
+
+      if (responseFormat === "json_object") {
+        payload.response_format = { type: "json_object" };
+      }
+
+      const response = await fetchOpenRouter(payload);
+      const content = response.choices?.[0]?.message?.content || "{}";
+      
+      if (responseFormat === "json_object") {
+        try {
+           const data = JSON.parse(content);
+           return res.json(data);
+        } catch(e) {
+           // Fallback to text if JSON parse fails
+           return res.json({ result: content });
+        }
+      }
+      
+      res.json({ result: content });
+    } catch (error: any) {
+      console.error("AI Import Vision Error:", error);
+      if (error.code === "API_KEY_MISSING" || error.status === 401) {
+        res.status(401).json({ error: "API_KEY_INVALID", message: "FinLens AI is temporarily unavailable." });
+      } else if (error.status === 429) {
+        res.status(429).json({ error: "RATE_LIMIT", message: "AI service rate limit reached. Please wait a few seconds and try again." });
+      } else {
+        res.status(500).json({ error: "AI_SERVER_ERROR", message: "FinLens AI is temporarily unavailable." });
+      }
+    }
   });
+
+  // Backward compatibility for old UI until we refresh
+  app.post("/api/ai/ask", (req, res) => res.status(410).json({ error: "GONE" }));
+  app.post("/api/ai/import", (req, res) => res.status(410).json({ error: "GONE" }));
 
   // Catch-all 404 for unhandled API routes before falling back to SPA
   app.use("/api/*", (_req, res) => {
@@ -265,4 +210,3 @@ ${JSON.stringify(financialContext, null, 2)}`;
 }
 
 startServer();
-

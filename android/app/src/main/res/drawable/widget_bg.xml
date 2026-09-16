@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#FAFAFA" />
+    <corners android:radius="24dp" />
+    <!-- Android 12+ widgets get system rounded corners automatically, but this is for Android 11 and below -->
+</shape>

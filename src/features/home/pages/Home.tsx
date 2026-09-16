@@ -14,8 +14,8 @@ import {
   Search,
   FileScan,
   Sparkles,
-  ArrowUp,
-  ArrowDown,
+  ArrowUpRight,
+  ArrowDownLeft,
   UserRound,
   Repeat,
   X,
@@ -55,9 +55,10 @@ import { formatCurrency } from "@/src/features/core/utils/utils";
 import { calculateTotalBalance } from "@/src/features/accounts/utils/balances";
 import { FinancialEngine } from "@/src/features/core/utils/FinancialEngine";
 import { AppLayout } from "@/src/features/core/components/AppLayout";
-import { useDynamicNotifications, UpcomingItem } from "@/src/features/notifications/hooks/useDynamicNotifications";
+import { useDynamicNotifications } from "@/src/features/notifications/hooks/useDynamicNotifications";
+import { UpcomingItem } from "@/src/features/notifications/reminderEngine/UpcomingPaymentService";
 import { RecurringOccurrenceService } from "@/src/features/recurring/services/RecurringOccurrenceService";
-import { AddRecurringSheet } from "@/src/features/recurring/pages/Recurring";
+
 import { resolveTransactionDisplay } from "@/src/features/timeline/utils/transactionDisplay";
 import { useTransactionDisplayContext } from "@/src/features/timeline/utils/useTransactionDisplayContext";
 import { TransactionDisplayIcon } from "@/src/features/timeline/components/TransactionDisplayIcon";
@@ -218,10 +219,10 @@ export function Home() {
   const localAvatar = localStorage.getItem("preferredLocalAvatar");
   
   return (
-    <AppLayout className="bg-background !px-0" hideBottomNav={false}>
+    <AppLayout className="bg-background !px-0 overscroll-y-none" hideBottomNav={false}>
       {/* Top Header Section with Dynamic Gradient Background */}
       <div className="relative w-full z-0 mb-4 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] rounded-b-[40px] shadow-sm dark:shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
-         <div className="relative z-10 w-full pt-safe-top-32 pb-8">
+         <div className="relative z-10 w-full pt-safe-top-16 pb-8">
           {/* Top Bar */}
           <div className="flex items-start justify-between px-6 mb-8 gap-4">
             <div className="flex flex-col flex-1 min-w-0">
@@ -268,17 +269,17 @@ export function Home() {
               <div className="flex items-center justify-between px-2">
                 <button onClick={() => navigate('/add?type=expense')} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
                   <div className="w-11 h-11 rounded-full bg-financial-expense/10 dark:bg-financial-expense/15 flex items-center justify-center text-financial-expense transition-colors">
-                    <ArrowUp size={20} />
+                    <ArrowUpRight size={20} />
                   </div>
                   <span className="text-[11px] font-bold text-text-primary">Expense</span>
                 </button>
                 <button onClick={() => navigate('/add?type=income')} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
                   <div className="w-11 h-11 rounded-full bg-financial-income/10 dark:bg-financial-income/15 flex items-center justify-center text-financial-income transition-colors">
-                    <ArrowDown size={20} />
+                    <ArrowDownLeft size={20} />
                   </div>
                   <span className="text-[11px] font-bold text-text-primary">Income</span>
                 </button>
-                <button onClick={() => navigate('/recurring', { state: { openAddMenu: true, returnUrl: '/' } })} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
+                <button onClick={() => navigate('/recurring/add')} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
                   <div className="w-11 h-11 rounded-full bg-financial-savings/10 dark:bg-financial-savings/15 flex items-center justify-center text-financial-savings transition-colors">
                     <Repeat size={18} />
                   </div>

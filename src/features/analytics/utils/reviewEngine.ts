@@ -159,7 +159,7 @@ export function generateFinancialReview(
   const owed = 0; // Approximated for now
   
   // Actually, 'collected' should be computed from transactions. We can approximate it or leave it as 0 if not easily available.
-  const collected = analytics.transactions
+  const collected = (analytics.transactions || [])
     .filter((t: any) => t.type === 'transfer' && t.accountId && t.category === 'Person Repayment') // Rough proxy
     .reduce((sum: number, t: any) => sum + Math.abs(t.amount), 0);
 

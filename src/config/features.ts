@@ -7,5 +7,5 @@ export const FEATURES = {
    *
    * Set ASK_FINLENS to true to restore the existing Ask FinLens AI experience.
    */
-  ASK_FINLENS: false,
+  ASK_FINLENS: true,
 };

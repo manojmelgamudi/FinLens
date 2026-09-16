@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { X, Calendar, Edit2, Trash2 } from "lucide-react";
 import { Transaction } from "@/src/features/core/types/types";
+import { useHardwareBack } from "@/src/features/core/hooks/useHardwareBack";
 import { formatCurrency } from "@/src/features/core/utils/utils";
 import { useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -30,6 +31,7 @@ export function TransactionDetailSheet({
 }: Props) {
   const [isPaymentSheetOpen, setIsPaymentSheetOpen] = useState(false);
   const navigate = useNavigate();
+  useHardwareBack(true, onClose);
   const accounts = useLiveQuery(() => db.accounts.toArray()) || [];
   const investments = useLiveQuery(() => db.investments.toArray()) || [];
   const groups = useLiveQuery(() => db.groups.toArray()) || [];
@@ -228,6 +230,18 @@ export function TransactionDetailSheet({
               </span>{" "}
               <span className="text-[15px] font-semibold text-text-primary">
                 {groupName || "Unknown Group"}
+              </span>{" "}
+            </div>
+          )}{" "}
+          
+          {(transaction as any).referenceId && (
+            <div className="flex justify-between items-center">
+              {" "}
+              <span className="text-[14px] text-text-secondary font-medium">
+                Reference ID
+              </span>{" "}
+              <span className="text-[15px] font-semibold text-text-primary">
+                {(transaction as any).referenceId}
               </span>{" "}
             </div>
           )}{" "}

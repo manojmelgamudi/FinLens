@@ -117,7 +117,7 @@ export function UserGuide({ onClose }: { onClose: () => void }) {
         </div>
       </header>
 
-      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 pt-6 pb-6 pb-safe-offset-6 bg-background">
+      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 pt-6 pb-32 bg-background">
         <AnimatePresence mode="wait">
           {!selectedSection ? (
             <motion.div

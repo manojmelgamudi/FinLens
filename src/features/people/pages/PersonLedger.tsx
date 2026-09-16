@@ -612,21 +612,8 @@ export function PersonLedger() {
                         <AnimatePresence initial={false}>
                           {(groupTxs as Transaction[]).map((t, idx) => {
                             let isOverdue = false;
-                            if (t.id && t.id.includes("-overdue-")) {
-                              isOverdue = true;
-                            } else if (t.type === "loan_given" || t.type === "loan_received") {
-                              const payments = (personTransactions || []).filter(
-                                (pt) => pt.loanId === t.id && !pt.isDeleted,
-                              );
-                              const { schedule } = generatePersonLoanSchedule(t, payments);
-                              isOverdue = schedule.some((item) => item.status === "Overdue");
-                            }
-                            const { primaryLabel, secondaryLabel } = resolveTransactionDisplay(t, { ...displayContext, hidePersonName: true, transactions: personTransactions });
-                            const isLast = idx === (groupTxs as Transaction[]).length - 1;
-                            const timeStr = t.date.includes("T") ? DateUtils.formatLocalTimestamp(t.date, { hour: "numeric", minute: "2-digit" }) : "";
-                            const displaySecondary = [secondaryLabel, timeStr].filter(Boolean).join(" · ");
-
                             let isSettled = false;
+                            
                             if (t.type === "loan_given" || t.type === "loan_received") {
                               const payments = (personTransactions || []).filter(
                                 (pt) => pt.loanId === t.id && !pt.isDeleted,
@@ -636,7 +623,21 @@ export function PersonLedger() {
                               if (totalPaid >= totalDue) {
                                 isSettled = true;
                               }
+                              
+                              if (!isSettled) {
+                                const { schedule } = generatePersonLoanSchedule(t, payments);
+                                isOverdue = schedule.some((item) => item.status === "Overdue");
+                              }
                             }
+                            
+                            if (t.id && t.id.includes("-overdue-")) {
+                              isOverdue = true;
+                            }
+
+                            const { primaryLabel, secondaryLabel } = resolveTransactionDisplay(t, { ...displayContext, hidePersonName: true, transactions: personTransactions });
+                            const isLast = idx === (groupTxs as Transaction[]).length - 1;
+                            const timeStr = t.date.includes("T") ? DateUtils.formatLocalTimestamp(t.date, { hour: "numeric", minute: "2-digit" }) : "";
+                            const displaySecondary = [secondaryLabel, timeStr].filter(Boolean).join(" · ");
 
                             return (
                               <motion.div

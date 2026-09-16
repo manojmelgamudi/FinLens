@@ -40,7 +40,7 @@ export function Analytics() {
   const analytics = useAnalyticsEngine(period);
 
   const header = (
-    <header className="relative w-full overflow-visible pt-safe-top-32 pb-16 px-5 flex flex-col space-y-4">
+    <header className="relative w-full overflow-visible pt-safe-top-16 pb-16 px-5 flex flex-col space-y-4">
       {/* Background Layer */}
       <div className="absolute inset-0 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 shadow-sm z-0" />
 

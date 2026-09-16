@@ -17,6 +17,7 @@ export type UpcomingItem = {
   daysRemaining: number;
   route: string;
   isArchived?: boolean;
+  hasExactTime?: boolean;
 };
 
 export class UpcomingPaymentService {
@@ -113,11 +114,19 @@ export class UpcomingPaymentService {
       let computedSecondary = secondaryLabel;
 
       let computedType = t.type;
+      let hasExactTime = false;
+      let exactDueDate: Date | null = null;
 
       if (t.isPending && t.dueDate) {
         const ymd = DateUtils.getCalendarDate(t.dueDate);
         const [yy, mm, dd] = ymd.split("-").map(Number);
         computedDueNoon = new Date(yy, mm - 1, dd, 12, 0, 0);
+        
+        // Check if original due date string contains a time (e.g. "T15:30:00")
+        if (t.dueDate.includes("T") && !t.dueDate.endsWith("T00:00:00.000Z") && !t.dueDate.endsWith("T12:00:00.000Z")) {
+          exactDueDate = new Date(t.dueDate);
+          hasExactTime = true;
+        }
       } else if (
         (t.type === "loan_given" || t.type === "loan_received") &&
         t.repaymentPlan
@@ -143,6 +152,11 @@ export class UpcomingPaymentService {
           const ymd = DateUtils.getCalendarDate(t.repaymentPlan.dueDate);
           const [yy, mm, dd] = ymd.split("-").map(Number);
           computedDueNoon = new Date(yy, mm - 1, dd, 12, 0, 0);
+          
+          if (t.repaymentPlan.dueDate.includes("T") && !t.repaymentPlan.dueDate.endsWith("T00:00:00.000Z") && !t.repaymentPlan.dueDate.endsWith("T12:00:00.000Z")) {
+            exactDueDate = new Date(t.repaymentPlan.dueDate);
+            hasExactTime = true;
+          }
 
           computedAmount = t.amount - payments;
           computedTitle =
@@ -205,13 +219,14 @@ export class UpcomingPaymentService {
             title: computedTitle,
             secondaryTitle: computedSecondary,
             category: t.category,
-            dueDate: computedDueNoon,
+            dueDate: hasExactTime && exactDueDate ? exactDueDate : computedDueNoon,
             amount: computedAmount,
             type: computedType,
             isOverdue: daysRemaining < 0,
             daysRemaining,
             route,
             isArchived: archivedIds.includes(itemId),
+            hasExactTime,
           });
         }
       }

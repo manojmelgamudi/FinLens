@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "motion/react";
-import { X, ArrowRightLeft, Folder, Camera, } from "lucide-react";
+import { X, ArrowRightLeft, Folder, Camera, ChevronLeft } from "lucide-react";
 import { getCurrencyConfig } from "@/src/features/core/utils/utils";
 import { DateUtils } from "@/src/features/core/utils/dateUtils";
 import { FieldLabel } from "@/src/features/core/components/FieldLabel";
@@ -198,10 +198,18 @@ export function GroupSettlementSheet({
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
         className="w-full sm:w-[500px] h-full sm:h-[80vh] sm:rounded-[32px] bg-background shadow-2xl relative z-10 flex flex-col overflow-hidden"
       >
-        <div className="flex-none pt-safe-top-32 pb-6 px-5 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] flex flex-col items-center justify-center text-white rounded-b-[32px] relative shadow-sm">
-          <h2 className="text-xl font-bold relative z-10 text-white text-center">
-            {transactionToEdit ? "Edit Settlement" : "Record Settlement"}
-          </h2>
+        <div className="flex-none pt-safe-top-32 pb-6 px-5 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] flex items-center justify-between text-white rounded-b-[32px] relative shadow-sm">
+          <div className="flex items-center relative z-10">
+            <button
+              onClick={onClose}
+              className="p-2 -ml-2 mr-2 text-white hover:bg-white/20 rounded-full transition-colors relative z-10"
+            >
+              <ChevronLeft size={24} />
+            </button>
+            <h2 className="text-xl font-bold text-white">
+              {transactionToEdit ? "Edit Settlement" : "Record Settlement"}
+            </h2>
+          </div>
         </div>
 
         <div className="flex-1 overflow-y-auto p-5 space-y-6">
@@ -359,7 +367,7 @@ export function GroupSettlementSheet({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <FieldLabel className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1" required>
+              <FieldLabel className="text-[11px] font-semibold text-text-secondary uppercase tracking-wider mb-1.5 block ml-1" required>
                 Date
               </FieldLabel>
               <input
@@ -371,7 +379,7 @@ export function GroupSettlementSheet({
               />
             </div>
             <div>
-              <FieldLabel className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1" required>
+              <FieldLabel className="text-[9px] font-semibold text-text-secondary uppercase tracking-tight mb-1.5 block ml-1 whitespace-nowrap" required>
                 Transaction Label / Notes
               </FieldLabel>
               <input

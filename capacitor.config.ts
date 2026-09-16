@@ -18,6 +18,11 @@ const config: CapacitorConfig = {
       splashFullScreen: true,
       splashImmersive: true,
     },
+    LocalNotifications: {
+      smallIcon: "ic_stat_notification",
+      iconColor: "#00bcd4",
+      sound: "beep.wav",
+    },
   },
 };
 

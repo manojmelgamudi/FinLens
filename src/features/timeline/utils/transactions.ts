@@ -40,7 +40,9 @@ export const TransactionEngine = {
     }
     
     // Global Date Validation for completed transactions
-    validateCompletedTransactionDate(data.date);
+    if (!data.isPending) {
+      validateCompletedTransactionDate(data.date);
+    }
 
     const newTx = {
       ...data,
@@ -88,7 +90,8 @@ export const TransactionEngine = {
     }
 
     // Global Date Validation for completed transactions
-    if (data.date) {
+    const isNowPending = data.isPending !== undefined ? data.isPending : original.isPending;
+    if (data.date && !isNowPending) {
       validateCompletedTransactionDate(data.date);
     }
 
@@ -108,6 +111,42 @@ export const TransactionEngine = {
         updatedData.toAccountId,
       ]);
     });
+
+    // Handle payment synchronization side effects
+    if (original.isPending && updatedData.isPending === false) {
+      if (original.occurrenceId) {
+        const occ = await db.recurringOccurrences.get(original.occurrenceId);
+        if (occ && occ.status !== "paid") {
+          await db.recurringOccurrences.update(occ.id, {
+            status: "paid",
+            transactionId: id,
+            paidAt: Date.now(),
+            updatedAt: Date.now()
+          });
+          
+          const { calculateNextDueDate } = await import("@/src/features/recurring/services/RecurringOccurrenceService");
+          const item = await db.recurringItems.get(occ.recurringId);
+          if (item) {
+            const nextDate = calculateNextDueDate(
+              item.nextDueDate,
+              item.frequency,
+              item.customIntervalDays
+            );
+            await db.recurringItems.update(item.id!, {
+              nextDueDate: nextDate,
+              updatedAt: Date.now(),
+            });
+          }
+        }
+      }
+      
+      try {
+        const { PaymentReminderSync } = await import("@/src/features/notifications/services/PaymentReminderSync");
+        await PaymentReminderSync.syncUpcomingPaymentReminders();
+      } catch (err) {
+        console.error("Failed to sync payment reminders after transaction update:", err);
+      }
+    }
 
     const updated = await db.transactions.get(id);
     if (updated) {
@@ -131,6 +170,22 @@ export const TransactionEngine = {
       });
       await recalculateBalances([original.accountId, original.toAccountId]);
     });
+
+    if (original.occurrenceId) {
+      await db.recurringOccurrences.update(original.occurrenceId, {
+        status: "upcoming",
+        transactionId: undefined,
+        paidAt: undefined,
+        updatedAt: Date.now()
+      });
+    }
+
+    try {
+      const { PaymentReminderSync } = await import("@/src/features/notifications/services/PaymentReminderSync");
+      await PaymentReminderSync.syncUpcomingPaymentReminders();
+    } catch (err) {
+      console.error("Failed to sync payment reminders after transaction delete:", err);
+    }
 
     const deleted = await db.transactions.get(id);
     if (deleted) {

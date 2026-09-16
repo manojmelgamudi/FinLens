@@ -7,7 +7,8 @@ import { RecurringOccurrenceService } from "@/src/features/recurring/services/Re
 import { useNotificationStore } from "../store/NotificationStore";
 import { CalendarClock, CheckCircle2, ChevronRight, AlertCircle, Calendar } from "lucide-react";
 import { motion } from "motion/react";
-import { UpcomingItem, useDynamicNotifications } from "../hooks/useDynamicNotifications";
+import { UpcomingItem } from "../reminderEngine/UpcomingPaymentService";
+import { useDynamicNotifications } from "../hooks/useDynamicNotifications";
 import { resolveFinancialEmoji } from "@/src/features/timeline/utils/financialEmoji";
 import { TransactionListItem } from "@/src/features/timeline/components/TransactionListItem";
 import { PaymentActionSheet } from "@/src/features/recurring/components/PaymentActionSheet";

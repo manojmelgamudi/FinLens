@@ -165,8 +165,20 @@ export function calculatePercentageChange(current: number, previous: number): { 
   return { value: change, formatted: `${change > 0 ? "+" : ""}${change.toFixed(1)}%` };
 }
 
+export function parseLocalYYYYMMDD(dateStr: string): number {
+  if (dateStr.includes("T")) {
+    return new Date(dateStr).getTime();
+  }
+  const parts = dateStr.split('-');
+  if (parts.length === 3) {
+    const [y, m, d] = parts;
+    return new Date(Number(y), Number(m) - 1, Number(d)).getTime();
+  }
+  return new Date(dateStr).getTime();
+}
+
 export function isWithinRange(dateStr: string, range: DateRange): boolean {
   if (!dateStr) return false;
-  const time = new Date(dateStr).getTime();
+  const time = parseLocalYYYYMMDD(dateStr);
   return time >= range.start.getTime() && time <= range.end.getTime();
 }

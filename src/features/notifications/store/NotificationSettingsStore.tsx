@@ -5,7 +5,10 @@ export interface NotificationSettings {
   pushNotifications: boolean;
   inAppNotifications: boolean;
   paymentReminders: boolean;
-  reminderTiming: number; // days before
+  paymentReminders3Days: boolean;
+  paymentReminders1Day: boolean;
+  paymentRemindersToday: boolean;
+  paymentReminders1Hour: boolean;
   repaymentReminders: boolean;
   budgetAlerts: boolean;
   importNotifications: boolean;
@@ -20,7 +23,10 @@ const defaultSettings: NotificationSettings = {
   pushNotifications: false,
   inAppNotifications: true,
   paymentReminders: true,
-  reminderTiming: 3,
+  paymentReminders3Days: true,
+  paymentReminders1Day: true,
+  paymentRemindersToday: true,
+  paymentReminders1Hour: true,
   repaymentReminders: true,
   budgetAlerts: true,
   importNotifications: true,

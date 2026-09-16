@@ -11,9 +11,9 @@
       "title": "House Rent — ₹335 renews tomorrow",
       "body": "Recurring subscription payment of ₹335 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786808795486,
-      "updatedAt": 1787249039851
+      "updatedAt": 1788356187747
     },
     "inst_1aa99f78-3bf6-4287-91ab-f5f3fc94577f_rec_1a64502e-afa2-4e11-945e-ff65c5194f9a_SAME_DAY": {
       "id": "inst_1aa99f78-3bf6-4287-91ab-f5f3fc94577f_rec_1a64502e-afa2-4e11-945e-ff65c5194f9a_SAME_DAY",
@@ -25,9 +25,9 @@
       "title": "House Rent — ₹335 due today",
       "body": "Recurring subscription payment of ₹335 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786808795486,
-      "updatedAt": 1787249039851
+      "updatedAt": 1788356187747
     },
     "inst_1aa99f78-3bf6-4287-91ab-f5f3fc94577f_rec_2f739744-59a0-427e-a81f-5ae79ccae357_DAY_BEFORE": {
       "id": "inst_1aa99f78-3bf6-4287-91ab-f5f3fc94577f_rec_2f739744-59a0-427e-a81f-5ae79ccae357_DAY_BEFORE",
@@ -39,9 +39,9 @@
       "title": "Pay — ₹800 renews tomorrow",
       "body": "Recurring subscription payment of ₹800 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786808795486,
-      "updatedAt": 1787249039851
+      "updatedAt": 1788969901563
     },
     "inst_1aa99f78-3bf6-4287-91ab-f5f3fc94577f_rec_2f739744-59a0-427e-a81f-5ae79ccae357_SAME_DAY": {
       "id": "inst_1aa99f78-3bf6-4287-91ab-f5f3fc94577f_rec_2f739744-59a0-427e-a81f-5ae79ccae357_SAME_DAY",
@@ -53,9 +53,9 @@
       "title": "Pay — ₹800 due today",
       "body": "Recurring subscription payment of ₹800 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786808795486,
-      "updatedAt": 1787249039851
+      "updatedAt": 1788969901563
     },
     "inst_1aa99f78-3bf6-4287-91ab-f5f3fc94577f_rec_66020868-63b5-4d22-81ef-707dcf7e00fe_DAY_BEFORE": {
       "id": "inst_1aa99f78-3bf6-4287-91ab-f5f3fc94577f_rec_66020868-63b5-4d22-81ef-707dcf7e00fe_DAY_BEFORE",
@@ -67,9 +67,9 @@
       "title": "Food — ₹200 renews tomorrow",
       "body": "Recurring subscription payment of ₹200 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786808795486,
-      "updatedAt": 1787249039851
+      "updatedAt": 1788969901563
     },
     "inst_1aa99f78-3bf6-4287-91ab-f5f3fc94577f_rec_66020868-63b5-4d22-81ef-707dcf7e00fe_SAME_DAY": {
       "id": "inst_1aa99f78-3bf6-4287-91ab-f5f3fc94577f_rec_66020868-63b5-4d22-81ef-707dcf7e00fe_SAME_DAY",
@@ -81,9 +81,9 @@
       "title": "Food — ₹200 due today",
       "body": "Recurring subscription payment of ₹200 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786808795486,
-      "updatedAt": 1787249039851
+      "updatedAt": 1788969901563
     },
     "inst_1aa99f78-3bf6-4287-91ab-f5f3fc94577f_rec_6d3d3640-ca25-4611-b233-8b5889a94000_DAY_BEFORE": {
       "id": "inst_1aa99f78-3bf6-4287-91ab-f5f3fc94577f_rec_6d3d3640-ca25-4611-b233-8b5889a94000_DAY_BEFORE",
@@ -123,9 +123,9 @@
       "title": "Wifi — ₹15 renews tomorrow",
       "body": "Recurring subscription payment of ₹15 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786808795486,
-      "updatedAt": 1787249039851
+      "updatedAt": 1788356187747
     },
     "inst_1aa99f78-3bf6-4287-91ab-f5f3fc94577f_rec_90afa41c-a961-40a6-998d-db05f090447a_SAME_DAY": {
       "id": "inst_1aa99f78-3bf6-4287-91ab-f5f3fc94577f_rec_90afa41c-a961-40a6-998d-db05f090447a_SAME_DAY",
@@ -137,9 +137,9 @@
       "title": "Wifi — ₹15 due today",
       "body": "Recurring subscription payment of ₹15 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786808795486,
-      "updatedAt": 1787249039851
+      "updatedAt": 1788356187747
     },
     "inst_1aa99f78-3bf6-4287-91ab-f5f3fc94577f_rec_b2c5e0cb-fda2-44cf-9ce9-951603221669_DAY_BEFORE": {
       "id": "inst_1aa99f78-3bf6-4287-91ab-f5f3fc94577f_rec_b2c5e0cb-fda2-44cf-9ce9-951603221669_DAY_BEFORE",
@@ -151,9 +151,9 @@
       "title": "Water — ₹30 renews tomorrow",
       "body": "Recurring subscription payment of ₹30 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786808795486,
-      "updatedAt": 1787249039851
+      "updatedAt": 1788356187747
     },
     "inst_1aa99f78-3bf6-4287-91ab-f5f3fc94577f_rec_b2c5e0cb-fda2-44cf-9ce9-951603221669_SAME_DAY": {
       "id": "inst_1aa99f78-3bf6-4287-91ab-f5f3fc94577f_rec_b2c5e0cb-fda2-44cf-9ce9-951603221669_SAME_DAY",
@@ -165,9 +165,9 @@
       "title": "Water — ₹30 due today",
       "body": "Recurring subscription payment of ₹30 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786808795486,
-      "updatedAt": 1787249039851
+      "updatedAt": 1788356187747
     },
     "inst_1aa99f78-3bf6-4287-91ab-f5f3fc94577f_rec_b3cc2b38-d370-4347-94b1-20e04f5366b5_DAY_BEFORE": {
       "id": "inst_1aa99f78-3bf6-4287-91ab-f5f3fc94577f_rec_b3cc2b38-d370-4347-94b1-20e04f5366b5_DAY_BEFORE",
@@ -235,9 +235,9 @@
       "title": "Credit Cards — ₹200 renews tomorrow",
       "body": "Recurring subscription payment of ₹200 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786811980718,
-      "updatedAt": 1787249039851
+      "updatedAt": 1788969901563
     },
     "inst_1aa99f78-3bf6-4287-91ab-f5f3fc94577f_rec_6bd00e7d-588f-45c4-9058-8e463b940c2c_SAME_DAY": {
       "id": "inst_1aa99f78-3bf6-4287-91ab-f5f3fc94577f_rec_6bd00e7d-588f-45c4-9058-8e463b940c2c_SAME_DAY",
@@ -249,9 +249,9 @@
       "title": "Credit Cards — ₹200 due today",
       "body": "Recurring subscription payment of ₹200 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786811980718,
-      "updatedAt": 1787249039851
+      "updatedAt": 1788969901563
     },
     "inst_9ed91049-44da-4cd5-a3cc-ab307826f5ad_rec_181b27d9-1fb3-4a8a-b992-ad1a705dbb73_DAY_BEFORE": {
       "id": "inst_9ed91049-44da-4cd5-a3cc-ab307826f5ad_rec_181b27d9-1fb3-4a8a-b992-ad1a705dbb73_DAY_BEFORE",
@@ -263,9 +263,9 @@
       "title": "Food  — ₹200 renews tomorrow",
       "body": "Recurring subscription payment of ₹200 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786812536989,
-      "updatedAt": 1786813389545
+      "updatedAt": 1788969901563
     },
     "inst_9ed91049-44da-4cd5-a3cc-ab307826f5ad_rec_181b27d9-1fb3-4a8a-b992-ad1a705dbb73_SAME_DAY": {
       "id": "inst_9ed91049-44da-4cd5-a3cc-ab307826f5ad_rec_181b27d9-1fb3-4a8a-b992-ad1a705dbb73_SAME_DAY",
@@ -277,9 +277,9 @@
       "title": "Food  — ₹200 due today",
       "body": "Recurring subscription payment of ₹200 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786812536989,
-      "updatedAt": 1786813389545
+      "updatedAt": 1788969901563
     },
     "inst_9ed91049-44da-4cd5-a3cc-ab307826f5ad_rec_1d7b4af8-1746-4f96-a010-fbc199afc541_DAY_BEFORE": {
       "id": "inst_9ed91049-44da-4cd5-a3cc-ab307826f5ad_rec_1d7b4af8-1746-4f96-a010-fbc199afc541_DAY_BEFORE",
@@ -291,9 +291,9 @@
       "title": "Credit Cards — ₹200 renews tomorrow",
       "body": "Recurring subscription payment of ₹200 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786812536989,
-      "updatedAt": 1786813389545
+      "updatedAt": 1788969901563
     },
     "inst_9ed91049-44da-4cd5-a3cc-ab307826f5ad_rec_1d7b4af8-1746-4f96-a010-fbc199afc541_SAME_DAY": {
       "id": "inst_9ed91049-44da-4cd5-a3cc-ab307826f5ad_rec_1d7b4af8-1746-4f96-a010-fbc199afc541_SAME_DAY",
@@ -305,9 +305,9 @@
       "title": "Credit Cards — ₹200 due today",
       "body": "Recurring subscription payment of ₹200 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786812536989,
-      "updatedAt": 1786813389545
+      "updatedAt": 1788969901563
     },
     "inst_9ed91049-44da-4cd5-a3cc-ab307826f5ad_rec_245c76cf-5d5f-42a2-ad15-aa409e984193_DAY_BEFORE": {
       "id": "inst_9ed91049-44da-4cd5-a3cc-ab307826f5ad_rec_245c76cf-5d5f-42a2-ad15-aa409e984193_DAY_BEFORE",
@@ -347,9 +347,9 @@
       "title": "House Rent — ₹335 renews tomorrow",
       "body": "Recurring subscription payment of ₹335 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786812536989,
-      "updatedAt": 1786813389545
+      "updatedAt": 1788356187747
     },
     "inst_9ed91049-44da-4cd5-a3cc-ab307826f5ad_rec_4f58d1a4-d20c-4c16-8f28-4f262e3898ce_SAME_DAY": {
       "id": "inst_9ed91049-44da-4cd5-a3cc-ab307826f5ad_rec_4f58d1a4-d20c-4c16-8f28-4f262e3898ce_SAME_DAY",
@@ -361,9 +361,9 @@
       "title": "House Rent — ₹335 due today",
       "body": "Recurring subscription payment of ₹335 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786812536989,
-      "updatedAt": 1786813389545
+      "updatedAt": 1788356187747
     },
     "inst_9ed91049-44da-4cd5-a3cc-ab307826f5ad_rec_85ab8421-ebdb-47e3-8fa2-0c115be028c6_DAY_BEFORE": {
       "id": "inst_9ed91049-44da-4cd5-a3cc-ab307826f5ad_rec_85ab8421-ebdb-47e3-8fa2-0c115be028c6_DAY_BEFORE",
@@ -403,9 +403,9 @@
       "title": "Wifi — ₹15 renews tomorrow",
       "body": "Recurring subscription payment of ₹15 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786812536989,
-      "updatedAt": 1786813389545
+      "updatedAt": 1788969901563
     },
     "inst_9ed91049-44da-4cd5-a3cc-ab307826f5ad_rec_933e71f6-503b-4d58-ae8e-bbce902b016f_SAME_DAY": {
       "id": "inst_9ed91049-44da-4cd5-a3cc-ab307826f5ad_rec_933e71f6-503b-4d58-ae8e-bbce902b016f_SAME_DAY",
@@ -417,9 +417,9 @@
       "title": "Wifi — ₹15 due today",
       "body": "Recurring subscription payment of ₹15 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786812536989,
-      "updatedAt": 1786813389545
+      "updatedAt": 1788969901563
     },
     "inst_9ed91049-44da-4cd5-a3cc-ab307826f5ad_rec_a305afdd-ce5a-4211-9805-99972ccc8075_DAY_BEFORE": {
       "id": "inst_9ed91049-44da-4cd5-a3cc-ab307826f5ad_rec_a305afdd-ce5a-4211-9805-99972ccc8075_DAY_BEFORE",
@@ -431,9 +431,9 @@
       "title": "Water — ₹30 renews tomorrow",
       "body": "Recurring subscription payment of ₹30 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786812536989,
-      "updatedAt": 1786813389545
+      "updatedAt": 1788969901563
     },
     "inst_9ed91049-44da-4cd5-a3cc-ab307826f5ad_rec_a305afdd-ce5a-4211-9805-99972ccc8075_SAME_DAY": {
       "id": "inst_9ed91049-44da-4cd5-a3cc-ab307826f5ad_rec_a305afdd-ce5a-4211-9805-99972ccc8075_SAME_DAY",
@@ -445,9 +445,9 @@
       "title": "Water — ₹30 due today",
       "body": "Recurring subscription payment of ₹30 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786812536989,
-      "updatedAt": 1786813389545
+      "updatedAt": 1788969901563
     },
     "inst_9ed91049-44da-4cd5-a3cc-ab307826f5ad_rec_f97e11d8-c153-4a36-9e59-616295ba0153_DAY_BEFORE": {
       "id": "inst_9ed91049-44da-4cd5-a3cc-ab307826f5ad_rec_f97e11d8-c153-4a36-9e59-616295ba0153_DAY_BEFORE",
@@ -487,9 +487,9 @@
       "title": "Food  — ₹200 renews tomorrow",
       "body": "Recurring subscription payment of ₹200 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786834684851,
-      "updatedAt": 1786845892841
+      "updatedAt": 1788969901563
     },
     "inst_279755db-4bbd-479c-85d7-b2d468c8712e_rec_181b27d9-1fb3-4a8a-b992-ad1a705dbb73_SAME_DAY": {
       "id": "inst_279755db-4bbd-479c-85d7-b2d468c8712e_rec_181b27d9-1fb3-4a8a-b992-ad1a705dbb73_SAME_DAY",
@@ -501,9 +501,9 @@
       "title": "Food  — ₹200 due today",
       "body": "Recurring subscription payment of ₹200 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786834684851,
-      "updatedAt": 1786845892841
+      "updatedAt": 1788969901563
     },
     "inst_279755db-4bbd-479c-85d7-b2d468c8712e_rec_1d7b4af8-1746-4f96-a010-fbc199afc541_DAY_BEFORE": {
       "id": "inst_279755db-4bbd-479c-85d7-b2d468c8712e_rec_1d7b4af8-1746-4f96-a010-fbc199afc541_DAY_BEFORE",
@@ -515,9 +515,9 @@
       "title": "Credit Cards — ₹200 renews tomorrow",
       "body": "Recurring subscription payment of ₹200 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786834684851,
-      "updatedAt": 1786845892841
+      "updatedAt": 1788969901563
     },
     "inst_279755db-4bbd-479c-85d7-b2d468c8712e_rec_1d7b4af8-1746-4f96-a010-fbc199afc541_SAME_DAY": {
       "id": "inst_279755db-4bbd-479c-85d7-b2d468c8712e_rec_1d7b4af8-1746-4f96-a010-fbc199afc541_SAME_DAY",
@@ -529,9 +529,9 @@
       "title": "Credit Cards — ₹200 due today",
       "body": "Recurring subscription payment of ₹200 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786834684851,
-      "updatedAt": 1786845892841
+      "updatedAt": 1788969901563
     },
     "inst_279755db-4bbd-479c-85d7-b2d468c8712e_rec_245c76cf-5d5f-42a2-ad15-aa409e984193_DAY_BEFORE": {
       "id": "inst_279755db-4bbd-479c-85d7-b2d468c8712e_rec_245c76cf-5d5f-42a2-ad15-aa409e984193_DAY_BEFORE",
@@ -571,9 +571,9 @@
       "title": "House Rent — ₹335 renews tomorrow",
       "body": "Recurring subscription payment of ₹335 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786834684851,
-      "updatedAt": 1786845892841
+      "updatedAt": 1788356187747
     },
     "inst_279755db-4bbd-479c-85d7-b2d468c8712e_rec_4f58d1a4-d20c-4c16-8f28-4f262e3898ce_SAME_DAY": {
       "id": "inst_279755db-4bbd-479c-85d7-b2d468c8712e_rec_4f58d1a4-d20c-4c16-8f28-4f262e3898ce_SAME_DAY",
@@ -585,9 +585,9 @@
       "title": "House Rent — ₹335 due today",
       "body": "Recurring subscription payment of ₹335 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786834684851,
-      "updatedAt": 1786845892841
+      "updatedAt": 1788356187747
     },
     "inst_279755db-4bbd-479c-85d7-b2d468c8712e_rec_85ab8421-ebdb-47e3-8fa2-0c115be028c6_DAY_BEFORE": {
       "id": "inst_279755db-4bbd-479c-85d7-b2d468c8712e_rec_85ab8421-ebdb-47e3-8fa2-0c115be028c6_DAY_BEFORE",
@@ -627,9 +627,9 @@
       "title": "Wifi — ₹15 renews tomorrow",
       "body": "Recurring subscription payment of ₹15 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786834684851,
-      "updatedAt": 1786845892841
+      "updatedAt": 1788969901563
     },
     "inst_279755db-4bbd-479c-85d7-b2d468c8712e_rec_933e71f6-503b-4d58-ae8e-bbce902b016f_SAME_DAY": {
       "id": "inst_279755db-4bbd-479c-85d7-b2d468c8712e_rec_933e71f6-503b-4d58-ae8e-bbce902b016f_SAME_DAY",
@@ -641,9 +641,9 @@
       "title": "Wifi — ₹15 due today",
       "body": "Recurring subscription payment of ₹15 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786834684851,
-      "updatedAt": 1786845892841
+      "updatedAt": 1788969901563
     },
     "inst_279755db-4bbd-479c-85d7-b2d468c8712e_rec_a305afdd-ce5a-4211-9805-99972ccc8075_DAY_BEFORE": {
       "id": "inst_279755db-4bbd-479c-85d7-b2d468c8712e_rec_a305afdd-ce5a-4211-9805-99972ccc8075_DAY_BEFORE",
@@ -655,9 +655,9 @@
       "title": "Water — ₹30 renews tomorrow",
       "body": "Recurring subscription payment of ₹30 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786834684851,
-      "updatedAt": 1786845892841
+      "updatedAt": 1788969901563
     },
     "inst_279755db-4bbd-479c-85d7-b2d468c8712e_rec_a305afdd-ce5a-4211-9805-99972ccc8075_SAME_DAY": {
       "id": "inst_279755db-4bbd-479c-85d7-b2d468c8712e_rec_a305afdd-ce5a-4211-9805-99972ccc8075_SAME_DAY",
@@ -669,9 +669,9 @@
       "title": "Water — ₹30 due today",
       "body": "Recurring subscription payment of ₹30 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786834684851,
-      "updatedAt": 1786845892841
+      "updatedAt": 1788969901563
     },
     "inst_279755db-4bbd-479c-85d7-b2d468c8712e_rec_f97e11d8-c153-4a36-9e59-616295ba0153_DAY_BEFORE": {
       "id": "inst_279755db-4bbd-479c-85d7-b2d468c8712e_rec_f97e11d8-c153-4a36-9e59-616295ba0153_DAY_BEFORE",
@@ -711,9 +711,9 @@
       "title": "House Rent — ₹335 renews tomorrow",
       "body": "Recurring subscription payment of ₹335 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786921775175,
-      "updatedAt": 1786923388915
+      "updatedAt": 1788356187747
     },
     "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_1a64502e-afa2-4e11-945e-ff65c5194f9a_SAME_DAY": {
       "id": "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_1a64502e-afa2-4e11-945e-ff65c5194f9a_SAME_DAY",
@@ -725,9 +725,9 @@
       "title": "House Rent — ₹335 due today",
       "body": "Recurring subscription payment of ₹335 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786921775175,
-      "updatedAt": 1786923388915
+      "updatedAt": 1788356187747
     },
     "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_2f739744-59a0-427e-a81f-5ae79ccae357_DAY_BEFORE": {
       "id": "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_2f739744-59a0-427e-a81f-5ae79ccae357_DAY_BEFORE",
@@ -739,9 +739,9 @@
       "title": "Pay — ₹800 renews tomorrow",
       "body": "Recurring subscription payment of ₹800 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786921775175,
-      "updatedAt": 1786923388915
+      "updatedAt": 1788969901563
     },
     "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_2f739744-59a0-427e-a81f-5ae79ccae357_SAME_DAY": {
       "id": "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_2f739744-59a0-427e-a81f-5ae79ccae357_SAME_DAY",
@@ -753,9 +753,9 @@
       "title": "Pay — ₹800 due today",
       "body": "Recurring subscription payment of ₹800 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786921775175,
-      "updatedAt": 1786923388915
+      "updatedAt": 1788969901563
     },
     "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_66020868-63b5-4d22-81ef-707dcf7e00fe_DAY_BEFORE": {
       "id": "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_66020868-63b5-4d22-81ef-707dcf7e00fe_DAY_BEFORE",
@@ -767,9 +767,9 @@
       "title": "Food — ₹200 renews tomorrow",
       "body": "Recurring subscription payment of ₹200 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786921775175,
-      "updatedAt": 1786923388915
+      "updatedAt": 1788969901563
     },
     "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_66020868-63b5-4d22-81ef-707dcf7e00fe_SAME_DAY": {
       "id": "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_66020868-63b5-4d22-81ef-707dcf7e00fe_SAME_DAY",
@@ -781,9 +781,9 @@
       "title": "Food — ₹200 due today",
       "body": "Recurring subscription payment of ₹200 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786921775175,
-      "updatedAt": 1786923388915
+      "updatedAt": 1788969901563
     },
     "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_6bd00e7d-588f-45c4-9058-8e463b940c2c_DAY_BEFORE": {
       "id": "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_6bd00e7d-588f-45c4-9058-8e463b940c2c_DAY_BEFORE",
@@ -795,9 +795,9 @@
       "title": "Credit Cards — ₹200 renews tomorrow",
       "body": "Recurring subscription payment of ₹200 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786921775175,
-      "updatedAt": 1786923388915
+      "updatedAt": 1788969901563
     },
     "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_6bd00e7d-588f-45c4-9058-8e463b940c2c_SAME_DAY": {
       "id": "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_6bd00e7d-588f-45c4-9058-8e463b940c2c_SAME_DAY",
@@ -809,9 +809,9 @@
       "title": "Credit Cards — ₹200 due today",
       "body": "Recurring subscription payment of ₹200 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786921775175,
-      "updatedAt": 1786923388915
+      "updatedAt": 1788969901563
     },
     "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_6d3d3640-ca25-4611-b233-8b5889a94000_DAY_BEFORE": {
       "id": "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_6d3d3640-ca25-4611-b233-8b5889a94000_DAY_BEFORE",
@@ -851,9 +851,9 @@
       "title": "Wifi — ₹15 renews tomorrow",
       "body": "Recurring subscription payment of ₹15 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786921775175,
-      "updatedAt": 1786923388915
+      "updatedAt": 1788356187747
     },
     "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_90afa41c-a961-40a6-998d-db05f090447a_SAME_DAY": {
       "id": "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_90afa41c-a961-40a6-998d-db05f090447a_SAME_DAY",
@@ -865,9 +865,9 @@
       "title": "Wifi — ₹15 due today",
       "body": "Recurring subscription payment of ₹15 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786921775175,
-      "updatedAt": 1786923388915
+      "updatedAt": 1788356187747
     },
     "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_b2c5e0cb-fda2-44cf-9ce9-951603221669_DAY_BEFORE": {
       "id": "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_b2c5e0cb-fda2-44cf-9ce9-951603221669_DAY_BEFORE",
@@ -879,9 +879,9 @@
       "title": "Water — ₹30 renews tomorrow",
       "body": "Recurring subscription payment of ₹30 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786921775175,
-      "updatedAt": 1786923388915
+      "updatedAt": 1788356187747
     },
     "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_b2c5e0cb-fda2-44cf-9ce9-951603221669_SAME_DAY": {
       "id": "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_b2c5e0cb-fda2-44cf-9ce9-951603221669_SAME_DAY",
@@ -893,9 +893,9 @@
       "title": "Water — ₹30 due today",
       "body": "Recurring subscription payment of ₹30 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786921775175,
-      "updatedAt": 1786923388915
+      "updatedAt": 1788356187747
     },
     "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_b3cc2b38-d370-4347-94b1-20e04f5366b5_DAY_BEFORE": {
       "id": "inst_2ca55cb4-7a78-4089-961a-00aab8ee0bab_rec_b3cc2b38-d370-4347-94b1-20e04f5366b5_DAY_BEFORE",
@@ -963,9 +963,9 @@
       "title": "House Rent — ₹335 renews tomorrow",
       "body": "Recurring subscription payment of ₹335 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786972948430,
-      "updatedAt": 1787334115337
+      "updatedAt": 1788356187747
     },
     "inst_df37680c-950e-48a0-95d4-3eaae3aaca19_rec_1a64502e-afa2-4e11-945e-ff65c5194f9a_SAME_DAY": {
       "id": "inst_df37680c-950e-48a0-95d4-3eaae3aaca19_rec_1a64502e-afa2-4e11-945e-ff65c5194f9a_SAME_DAY",
@@ -977,9 +977,9 @@
       "title": "House Rent — ₹335 due today",
       "body": "Recurring subscription payment of ₹335 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786972948430,
-      "updatedAt": 1787334115337
+      "updatedAt": 1788356187747
     },
     "inst_df37680c-950e-48a0-95d4-3eaae3aaca19_rec_2f739744-59a0-427e-a81f-5ae79ccae357_DAY_BEFORE": {
       "id": "inst_df37680c-950e-48a0-95d4-3eaae3aaca19_rec_2f739744-59a0-427e-a81f-5ae79ccae357_DAY_BEFORE",
@@ -991,9 +991,9 @@
       "title": "Pay — ₹800 renews tomorrow",
       "body": "Recurring subscription payment of ₹800 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786972948430,
-      "updatedAt": 1787334115337
+      "updatedAt": 1788969901563
     },
     "inst_df37680c-950e-48a0-95d4-3eaae3aaca19_rec_2f739744-59a0-427e-a81f-5ae79ccae357_SAME_DAY": {
       "id": "inst_df37680c-950e-48a0-95d4-3eaae3aaca19_rec_2f739744-59a0-427e-a81f-5ae79ccae357_SAME_DAY",
@@ -1005,9 +1005,9 @@
       "title": "Pay — ₹800 due today",
       "body": "Recurring subscription payment of ₹800 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786972948430,
-      "updatedAt": 1787334115337
+      "updatedAt": 1788969901563
     },
     "inst_df37680c-950e-48a0-95d4-3eaae3aaca19_rec_6d3d3640-ca25-4611-b233-8b5889a94000_DAY_BEFORE": {
       "id": "inst_df37680c-950e-48a0-95d4-3eaae3aaca19_rec_6d3d3640-ca25-4611-b233-8b5889a94000_DAY_BEFORE",
@@ -1047,9 +1047,9 @@
       "title": "Wifi — ₹15 renews tomorrow",
       "body": "Recurring subscription payment of ₹15 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786972948430,
-      "updatedAt": 1787334115337
+      "updatedAt": 1788356187747
     },
     "inst_df37680c-950e-48a0-95d4-3eaae3aaca19_rec_90afa41c-a961-40a6-998d-db05f090447a_SAME_DAY": {
       "id": "inst_df37680c-950e-48a0-95d4-3eaae3aaca19_rec_90afa41c-a961-40a6-998d-db05f090447a_SAME_DAY",
@@ -1061,9 +1061,9 @@
       "title": "Wifi — ₹15 due today",
       "body": "Recurring subscription payment of ₹15 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786972948430,
-      "updatedAt": 1787334115337
+      "updatedAt": 1788356187747
     },
     "inst_df37680c-950e-48a0-95d4-3eaae3aaca19_rec_b2c5e0cb-fda2-44cf-9ce9-951603221669_DAY_BEFORE": {
       "id": "inst_df37680c-950e-48a0-95d4-3eaae3aaca19_rec_b2c5e0cb-fda2-44cf-9ce9-951603221669_DAY_BEFORE",
@@ -1075,9 +1075,9 @@
       "title": "Water — ₹30 renews tomorrow",
       "body": "Recurring subscription payment of ₹30 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786972948430,
-      "updatedAt": 1787334115337
+      "updatedAt": 1788356187747
     },
     "inst_df37680c-950e-48a0-95d4-3eaae3aaca19_rec_b2c5e0cb-fda2-44cf-9ce9-951603221669_SAME_DAY": {
       "id": "inst_df37680c-950e-48a0-95d4-3eaae3aaca19_rec_b2c5e0cb-fda2-44cf-9ce9-951603221669_SAME_DAY",
@@ -1089,9 +1089,9 @@
       "title": "Water — ₹30 due today",
       "body": "Recurring subscription payment of ₹30 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1786972948430,
-      "updatedAt": 1787334115337
+      "updatedAt": 1788356187747
     },
     "inst_df37680c-950e-48a0-95d4-3eaae3aaca19_rec_b3cc2b38-d370-4347-94b1-20e04f5366b5_DAY_BEFORE": {
       "id": "inst_df37680c-950e-48a0-95d4-3eaae3aaca19_rec_b3cc2b38-d370-4347-94b1-20e04f5366b5_DAY_BEFORE",
@@ -1159,9 +1159,9 @@
       "title": "Food  — ₹200 renews tomorrow",
       "body": "Recurring subscription payment of ₹200 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1787254230933,
-      "updatedAt": 1787255784087
+      "updatedAt": 1788969901563
     },
     "inst_b655fe14-865e-4620-a12b-8192bff5ff72_rec_181b27d9-1fb3-4a8a-b992-ad1a705dbb73_SAME_DAY": {
       "id": "inst_b655fe14-865e-4620-a12b-8192bff5ff72_rec_181b27d9-1fb3-4a8a-b992-ad1a705dbb73_SAME_DAY",
@@ -1173,9 +1173,9 @@
       "title": "Food  — ₹200 due today",
       "body": "Recurring subscription payment of ₹200 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1787254230933,
-      "updatedAt": 1787255784087
+      "updatedAt": 1788969901563
     },
     "inst_b655fe14-865e-4620-a12b-8192bff5ff72_rec_1d7b4af8-1746-4f96-a010-fbc199afc541_DAY_BEFORE": {
       "id": "inst_b655fe14-865e-4620-a12b-8192bff5ff72_rec_1d7b4af8-1746-4f96-a010-fbc199afc541_DAY_BEFORE",
@@ -1187,9 +1187,9 @@
       "title": "Credit Cards — ₹200 renews tomorrow",
       "body": "Recurring subscription payment of ₹200 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1787254230933,
-      "updatedAt": 1787255784087
+      "updatedAt": 1788969901563
     },
     "inst_b655fe14-865e-4620-a12b-8192bff5ff72_rec_1d7b4af8-1746-4f96-a010-fbc199afc541_SAME_DAY": {
       "id": "inst_b655fe14-865e-4620-a12b-8192bff5ff72_rec_1d7b4af8-1746-4f96-a010-fbc199afc541_SAME_DAY",
@@ -1201,9 +1201,9 @@
       "title": "Credit Cards — ₹200 due today",
       "body": "Recurring subscription payment of ₹200 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1787254230933,
-      "updatedAt": 1787255784087
+      "updatedAt": 1788969901563
     },
     "inst_b655fe14-865e-4620-a12b-8192bff5ff72_rec_245c76cf-5d5f-42a2-ad15-aa409e984193_DAY_BEFORE": {
       "id": "inst_b655fe14-865e-4620-a12b-8192bff5ff72_rec_245c76cf-5d5f-42a2-ad15-aa409e984193_DAY_BEFORE",
@@ -1243,9 +1243,9 @@
       "title": "House Rent — ₹335 renews tomorrow",
       "body": "Recurring subscription payment of ₹335 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1787254230933,
-      "updatedAt": 1787255784087
+      "updatedAt": 1788356187747
     },
     "inst_b655fe14-865e-4620-a12b-8192bff5ff72_rec_4f58d1a4-d20c-4c16-8f28-4f262e3898ce_SAME_DAY": {
       "id": "inst_b655fe14-865e-4620-a12b-8192bff5ff72_rec_4f58d1a4-d20c-4c16-8f28-4f262e3898ce_SAME_DAY",
@@ -1257,9 +1257,9 @@
       "title": "House Rent — ₹335 due today",
       "body": "Recurring subscription payment of ₹335 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1787254230933,
-      "updatedAt": 1787255784087
+      "updatedAt": 1788356187747
     },
     "inst_b655fe14-865e-4620-a12b-8192bff5ff72_rec_85ab8421-ebdb-47e3-8fa2-0c115be028c6_DAY_BEFORE": {
       "id": "inst_b655fe14-865e-4620-a12b-8192bff5ff72_rec_85ab8421-ebdb-47e3-8fa2-0c115be028c6_DAY_BEFORE",
@@ -1299,9 +1299,9 @@
       "title": "Wifi — ₹15 renews tomorrow",
       "body": "Recurring subscription payment of ₹15 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1787254230933,
-      "updatedAt": 1787255784087
+      "updatedAt": 1788969901563
     },
     "inst_b655fe14-865e-4620-a12b-8192bff5ff72_rec_933e71f6-503b-4d58-ae8e-bbce902b016f_SAME_DAY": {
       "id": "inst_b655fe14-865e-4620-a12b-8192bff5ff72_rec_933e71f6-503b-4d58-ae8e-bbce902b016f_SAME_DAY",
@@ -1313,9 +1313,9 @@
       "title": "Wifi — ₹15 due today",
       "body": "Recurring subscription payment of ₹15 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1787254230933,
-      "updatedAt": 1787255784087
+      "updatedAt": 1788969901563
     },
     "inst_b655fe14-865e-4620-a12b-8192bff5ff72_rec_a305afdd-ce5a-4211-9805-99972ccc8075_DAY_BEFORE": {
       "id": "inst_b655fe14-865e-4620-a12b-8192bff5ff72_rec_a305afdd-ce5a-4211-9805-99972ccc8075_DAY_BEFORE",
@@ -1327,9 +1327,9 @@
       "title": "Water — ₹30 renews tomorrow",
       "body": "Recurring subscription payment of ₹30 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1787254230933,
-      "updatedAt": 1787255784087
+      "updatedAt": 1788969901563
     },
     "inst_b655fe14-865e-4620-a12b-8192bff5ff72_rec_a305afdd-ce5a-4211-9805-99972ccc8075_SAME_DAY": {
       "id": "inst_b655fe14-865e-4620-a12b-8192bff5ff72_rec_a305afdd-ce5a-4211-9805-99972ccc8075_SAME_DAY",
@@ -1341,9 +1341,9 @@
       "title": "Water — ₹30 due today",
       "body": "Recurring subscription payment of ₹30 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1787254230933,
-      "updatedAt": 1787255784087
+      "updatedAt": 1788969901563
     },
     "inst_81b3cfdf-2ae2-492b-9702-267bacb19dda_rec_181b27d9-1fb3-4a8a-b992-ad1a705dbb73_DAY_BEFORE": {
       "id": "inst_81b3cfdf-2ae2-492b-9702-267bacb19dda_rec_181b27d9-1fb3-4a8a-b992-ad1a705dbb73_DAY_BEFORE",
@@ -1355,9 +1355,9 @@
       "title": "Food  — ₹200 renews tomorrow",
       "body": "Recurring subscription payment of ₹200 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1787334201320,
-      "updatedAt": 1787334285305
+      "updatedAt": 1788969901563
     },
     "inst_81b3cfdf-2ae2-492b-9702-267bacb19dda_rec_181b27d9-1fb3-4a8a-b992-ad1a705dbb73_SAME_DAY": {
       "id": "inst_81b3cfdf-2ae2-492b-9702-267bacb19dda_rec_181b27d9-1fb3-4a8a-b992-ad1a705dbb73_SAME_DAY",
@@ -1369,9 +1369,9 @@
       "title": "Food  — ₹200 due today",
       "body": "Recurring subscription payment of ₹200 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1787334201320,
-      "updatedAt": 1787334285305
+      "updatedAt": 1788969901563
     },
     "inst_81b3cfdf-2ae2-492b-9702-267bacb19dda_rec_1d7b4af8-1746-4f96-a010-fbc199afc541_DAY_BEFORE": {
       "id": "inst_81b3cfdf-2ae2-492b-9702-267bacb19dda_rec_1d7b4af8-1746-4f96-a010-fbc199afc541_DAY_BEFORE",
@@ -1383,9 +1383,9 @@
       "title": "Credit Cards — ₹200 renews tomorrow",
       "body": "Recurring subscription payment of ₹200 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1787334201320,
-      "updatedAt": 1787334285305
+      "updatedAt": 1788969901563
     },
     "inst_81b3cfdf-2ae2-492b-9702-267bacb19dda_rec_1d7b4af8-1746-4f96-a010-fbc199afc541_SAME_DAY": {
       "id": "inst_81b3cfdf-2ae2-492b-9702-267bacb19dda_rec_1d7b4af8-1746-4f96-a010-fbc199afc541_SAME_DAY",
@@ -1397,9 +1397,9 @@
       "title": "Credit Cards — ₹200 due today",
       "body": "Recurring subscription payment of ₹200 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1787334201320,
-      "updatedAt": 1787334285305
+      "updatedAt": 1788969901563
     },
     "inst_81b3cfdf-2ae2-492b-9702-267bacb19dda_rec_245c76cf-5d5f-42a2-ad15-aa409e984193_DAY_BEFORE": {
       "id": "inst_81b3cfdf-2ae2-492b-9702-267bacb19dda_rec_245c76cf-5d5f-42a2-ad15-aa409e984193_DAY_BEFORE",
@@ -1439,9 +1439,9 @@
       "title": "House Rent — ₹335 renews tomorrow",
       "body": "Recurring subscription payment of ₹335 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1787334201320,
-      "updatedAt": 1787334285305
+      "updatedAt": 1788356187747
     },
     "inst_81b3cfdf-2ae2-492b-9702-267bacb19dda_rec_4f58d1a4-d20c-4c16-8f28-4f262e3898ce_SAME_DAY": {
       "id": "inst_81b3cfdf-2ae2-492b-9702-267bacb19dda_rec_4f58d1a4-d20c-4c16-8f28-4f262e3898ce_SAME_DAY",
@@ -1453,9 +1453,9 @@
       "title": "House Rent — ₹335 due today",
       "body": "Recurring subscription payment of ₹335 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1787334201320,
-      "updatedAt": 1787334285305
+      "updatedAt": 1788356187747
     },
     "inst_81b3cfdf-2ae2-492b-9702-267bacb19dda_rec_85ab8421-ebdb-47e3-8fa2-0c115be028c6_DAY_BEFORE": {
       "id": "inst_81b3cfdf-2ae2-492b-9702-267bacb19dda_rec_85ab8421-ebdb-47e3-8fa2-0c115be028c6_DAY_BEFORE",
@@ -1495,9 +1495,9 @@
       "title": "Wifi — ₹15 renews tomorrow",
       "body": "Recurring subscription payment of ₹15 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1787334201320,
-      "updatedAt": 1787334285305
+      "updatedAt": 1788969901563
     },
     "inst_81b3cfdf-2ae2-492b-9702-267bacb19dda_rec_933e71f6-503b-4d58-ae8e-bbce902b016f_SAME_DAY": {
       "id": "inst_81b3cfdf-2ae2-492b-9702-267bacb19dda_rec_933e71f6-503b-4d58-ae8e-bbce902b016f_SAME_DAY",
@@ -1509,9 +1509,9 @@
       "title": "Wifi — ₹15 due today",
       "body": "Recurring subscription payment of ₹15 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1787334201320,
-      "updatedAt": 1787334285305
+      "updatedAt": 1788969901563
     },
     "inst_81b3cfdf-2ae2-492b-9702-267bacb19dda_rec_a305afdd-ce5a-4211-9805-99972ccc8075_DAY_BEFORE": {
       "id": "inst_81b3cfdf-2ae2-492b-9702-267bacb19dda_rec_a305afdd-ce5a-4211-9805-99972ccc8075_DAY_BEFORE",
@@ -1523,9 +1523,9 @@
       "title": "Water — ₹30 renews tomorrow",
       "body": "Recurring subscription payment of ₹30 is due tomorrow.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1787334201320,
-      "updatedAt": 1787334285305
+      "updatedAt": 1788969901563
     },
     "inst_81b3cfdf-2ae2-492b-9702-267bacb19dda_rec_a305afdd-ce5a-4211-9805-99972ccc8075_SAME_DAY": {
       "id": "inst_81b3cfdf-2ae2-492b-9702-267bacb19dda_rec_a305afdd-ce5a-4211-9805-99972ccc8075_SAME_DAY",
@@ -1537,9 +1537,9 @@
       "title": "Water — ₹30 due today",
       "body": "Recurring subscription payment of ₹30 is due today.",
       "transactionType": "subscription",
-      "status": "pending",
+      "status": "failed",
       "createdAt": 1787334201320,
-      "updatedAt": 1787334285305
+      "updatedAt": 1788969901563
     }
   }
 }

@@ -7,12 +7,15 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0DBCD1B1385943BA9F4090E1 /* NativeHandoffPlugin.m in Sources */ = {isa = PBXBuildFile; fileRef = C9525159FDCF4CD6BB50F871 /* NativeHandoffPlugin.m */; };
-		1924A26E303CB77600D5CB2D /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1924A26D303CB77600D5CB2D /* WidgetKit.framework */; };
-		1924A270303CB77600D5CB2D /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1924A26F303CB77600D5CB2D /* SwiftUI.framework */; };
-		1924A27F303CB77800D5CB2D /* FinLensWidgetsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1924A26B303CB77600D5CB2D /* FinLensWidgetsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		194E925A303C9D4400831016 /* FinLensShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 194E9250303C9D4400831016 /* FinLensShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		24A4AD02721840B4888D4682 /* FinLensShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84B22ED1A2EA4DE1A9E28E0F /* FinLensShortcuts.swift */; };
+		1928B84B3050501000F3E7D0 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 1928B84A3050501000F3E7D0 /* GoogleService-Info.plist */; };
+		1928B84E30505B6000F3E7D0 /* WidgetBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 1928B84C30505B6000F3E7D0 /* WidgetBridge.m */; };
+		1928B84F30505B6000F3E7D0 /* WidgetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1928B84D30505B6000F3E7D0 /* WidgetBridge.swift */; };
+		1928B85730505C5200F3E7D0 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1928B85630505C5200F3E7D0 /* WidgetKit.framework */; };
+		1928B85930505C5200F3E7D0 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1928B85830505C5200F3E7D0 /* SwiftUI.framework */; };
+		1928B86630505C5500F3E7D0 /* FinLensWidgetsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1928B85430505C5200F3E7D0 /* FinLensWidgetsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		19BD13B33059ACFB00537F1A /* FinLensNotificationSchedulerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8A7C6D00000003 /* FinLensNotificationSchedulerPlugin.swift */; };
+		19BD13B43059ACFB00537F1A /* FinLensNotificationSchedulerPlugin.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B8A7C6D00000004 /* FinLensNotificationSchedulerPlugin.m */; };
+		19BD13D23059CCAE00537F1A /* FinLensShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 19BD13C83059CCAD00537F1A /* FinLensShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
@@ -21,39 +24,37 @@
 		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
-		8DD956F8152C4A7C8110F16F /* NativeHandoffPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 744CF463997E45BC83FA8E8B /* NativeHandoffPlugin.swift */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
-		B2682A53D32E42E7B8F85713 /* WidgetBridgePlugin.m in Sources */ = {isa = PBXBuildFile; fileRef = 2C625A6296A44825B5E9940C /* WidgetBridgePlugin.m */; };
-		E3EBCA555DA3468EA3A32EA7 /* FinLensIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CC8A9F5E3EA4F7A94650F84 /* FinLensIntents.swift */; };
-		F4F8BDB9BDC847598D95D3A3 /* WidgetBridgePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95A519E9B07149B3A5B25943 /* WidgetBridgePlugin.swift */; };
+		9B8A7C6D00000001 /* FinLensNotificationSchedulerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8A7C6D00000003 /* FinLensNotificationSchedulerPlugin.swift */; };
+		9B8A7C6D00000002 /* FinLensNotificationSchedulerPlugin.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B8A7C6D00000004 /* FinLensNotificationSchedulerPlugin.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		1924A27D303CB77800D5CB2D /* PBXContainerItemProxy */ = {
+		1928B86430505C5500F3E7D0 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 1924A26A303CB77600D5CB2D;
+			remoteGlobalIDString = 1928B85330505C5200F3E7D0;
 			remoteInfo = FinLensWidgetsExtension;
 		};
-		194E9258303C9D4400831016 /* PBXContainerItemProxy */ = {
+		19BD13D03059CCAE00537F1A /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 194E924F303C9D4400831016;
+			remoteGlobalIDString = 19BD13C73059CCAD00537F1A;
 			remoteInfo = FinLensShare;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		194E925B303C9D4400831016 /* Embed Foundation Extensions */ = {
+		1928B86B30505C5500F3E7D0 /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				1924A27F303CB77800D5CB2D /* FinLensWidgetsExtension.appex in Embed Foundation Extensions */,
-				194E925A303C9D4400831016 /* FinLensShare.appex in Embed Foundation Extensions */,
+				19BD13D23059CCAE00537F1A /* FinLensShare.appex in Embed Foundation Extensions */,
+				1928B86630505C5500F3E7D0 /* FinLensWidgetsExtension.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -61,12 +62,13 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		1924A26B303CB77600D5CB2D /* FinLensWidgetsExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FinLensWidgetsExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		1924A26D303CB77600D5CB2D /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
-		1924A26F303CB77600D5CB2D /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
-		194E9250303C9D4400831016 /* FinLensShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FinLensShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		194E9260303C9D9200831016 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
-		2C625A6296A44825B5E9940C /* WidgetBridgePlugin.m */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.c.objc; name = WidgetBridgePlugin.m; path = App/WidgetBridgePlugin.m; sourceTree = "<group>"; };
+		1928B84A3050501000F3E7D0 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		1928B84C30505B6000F3E7D0 /* WidgetBridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WidgetBridge.m; sourceTree = "<group>"; };
+		1928B84D30505B6000F3E7D0 /* WidgetBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetBridge.swift; sourceTree = "<group>"; };
+		1928B85430505C5200F3E7D0 /* FinLensWidgetsExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FinLensWidgetsExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		1928B85630505C5200F3E7D0 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		1928B85830505C5200F3E7D0 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		19BD13C83059CCAD00537F1A /* FinLensShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FinLensShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -76,48 +78,46 @@
 		504EC3111FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
-		6CC8A9F5E3EA4F7A94650F84 /* FinLensIntents.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = FinLensIntents.swift; path = App/FinLensIntents.swift; sourceTree = "<group>"; };
-		744CF463997E45BC83FA8E8B /* NativeHandoffPlugin.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = NativeHandoffPlugin.swift; path = App/NativeHandoffPlugin.swift; sourceTree = "<group>"; };
-		84B22ED1A2EA4DE1A9E28E0F /* FinLensShortcuts.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = FinLensShortcuts.swift; path = App/FinLensShortcuts.swift; sourceTree = "<group>"; };
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
-		95A519E9B07149B3A5B25943 /* WidgetBridgePlugin.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = WidgetBridgePlugin.swift; path = App/WidgetBridgePlugin.swift; sourceTree = "<group>"; };
-		C9525159FDCF4CD6BB50F871 /* NativeHandoffPlugin.m */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.c.objc; name = NativeHandoffPlugin.m; path = App/NativeHandoffPlugin.m; sourceTree = "<group>"; };
+		999999999999999999999991 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		9B8A7C6D00000003 /* FinLensNotificationSchedulerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FinLensNotificationSchedulerPlugin.swift; path = App/Plugin/FinLensNotificationSchedulerPlugin.swift; sourceTree = "<group>"; };
+		9B8A7C6D00000004 /* FinLensNotificationSchedulerPlugin.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = FinLensNotificationSchedulerPlugin.m; path = App/Plugin/FinLensNotificationSchedulerPlugin.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		1924A282303CB77800D5CB2D /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		1928B86730505C5500F3E7D0 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = 1924A26A303CB77600D5CB2D /* FinLensWidgetsExtension */;
+			target = 1928B85330505C5200F3E7D0 /* FinLensWidgetsExtension */;
 		};
-		194E925E303C9D4400831016 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		19BD13D33059CCAE00537F1A /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = 194E924F303C9D4400831016 /* FinLensShare */;
+			target = 19BD13C73059CCAD00537F1A /* FinLensShare */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		1924A271303CB77600D5CB2D /* FinLensWidgets */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (1924A282303CB77800D5CB2D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = FinLensWidgets; sourceTree = "<group>"; };
-		194E9251303C9D4400831016 /* FinLensShare */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (194E925E303C9D4400831016 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = FinLensShare; sourceTree = "<group>"; };
+		1928B85A30505C5200F3E7D0 /* FinLensWidgets */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (1928B86730505C5500F3E7D0 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = FinLensWidgets; sourceTree = "<group>"; };
+		19BD13C93059CCAD00537F1A /* FinLensShare */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (19BD13D33059CCAE00537F1A /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = FinLensShare; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		1924A268303CB77600D5CB2D /* Frameworks */ = {
+		1928B85130505C5200F3E7D0 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				1924A270303CB77600D5CB2D /* SwiftUI.framework in Frameworks */,
-				1924A26E303CB77600D5CB2D /* WidgetKit.framework in Frameworks */,
+				1928B85930505C5200F3E7D0 /* SwiftUI.framework in Frameworks */,
+				1928B85730505C5200F3E7D0 /* WidgetKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		194E924D303C9D4400831016 /* Frameworks */ = {
+		19BD13C53059CCAD00537F1A /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -135,11 +135,11 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		1924A26C303CB77600D5CB2D /* Frameworks */ = {
+		1928B85530505C5200F3E7D0 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				1924A26D303CB77600D5CB2D /* WidgetKit.framework */,
-				1924A26F303CB77600D5CB2D /* SwiftUI.framework */,
+				1928B85630505C5200F3E7D0 /* WidgetKit.framework */,
+				1928B85830505C5200F3E7D0 /* SwiftUI.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -147,11 +147,15 @@
 		504EC2FB1FED79650016851F = {
 			isa = PBXGroup;
 			children = (
+				9B8A7C6D00000003 /* FinLensNotificationSchedulerPlugin.swift */,
+				9B8A7C6D00000004 /* FinLensNotificationSchedulerPlugin.m */,
+				1928B84C30505B6000F3E7D0 /* WidgetBridge.m */,
+				1928B84D30505B6000F3E7D0 /* WidgetBridge.swift */,
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
-				194E9251303C9D4400831016 /* FinLensShare */,
-				1924A271303CB77600D5CB2D /* FinLensWidgets */,
-				1924A26C303CB77600D5CB2D /* Frameworks */,
+				1928B85A30505C5200F3E7D0 /* FinLensWidgets */,
+				19BD13C93059CCAD00537F1A /* FinLensShare */,
+				1928B85530505C5200F3E7D0 /* Frameworks */,
 				504EC3051FED79650016851F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -160,8 +164,8 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
-				194E9250303C9D4400831016 /* FinLensShare.appex */,
-				1924A26B303CB77600D5CB2D /* FinLensWidgetsExtension.appex */,
+				1928B85430505C5200F3E7D0 /* FinLensWidgetsExtension.appex */,
+				19BD13C83059CCAD00537F1A /* FinLensShare.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -169,9 +173,10 @@
 		504EC3061FED79650016851F /* App */ = {
 			isa = PBXGroup;
 			children = (
-				194E9260303C9D9200831016 /* App.entitlements */,
+				999999999999999999999991 /* App.entitlements */,
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
+				1928B84A3050501000F3E7D0 /* GoogleService-Info.plist */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
@@ -179,12 +184,6 @@
 				504EC3131FED79650016851F /* Info.plist */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
-				C9525159FDCF4CD6BB50F871 /* NativeHandoffPlugin.m */,
-				744CF463997E45BC83FA8E8B /* NativeHandoffPlugin.swift */,
-				6CC8A9F5E3EA4F7A94650F84 /* FinLensIntents.swift */,
-				84B22ED1A2EA4DE1A9E28E0F /* FinLensShortcuts.swift */,
-				2C625A6296A44825B5E9940C /* WidgetBridgePlugin.m */,
-				95A519E9B07149B3A5B25943 /* WidgetBridgePlugin.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -192,48 +191,48 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		1924A26A303CB77600D5CB2D /* FinLensWidgetsExtension */ = {
+		1928B85330505C5200F3E7D0 /* FinLensWidgetsExtension */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 1924A283303CB77800D5CB2D /* Build configuration list for PBXNativeTarget "FinLensWidgetsExtension" */;
+			buildConfigurationList = 1928B86830505C5500F3E7D0 /* Build configuration list for PBXNativeTarget "FinLensWidgetsExtension" */;
 			buildPhases = (
-				1924A267303CB77600D5CB2D /* Sources */,
-				1924A268303CB77600D5CB2D /* Frameworks */,
-				1924A269303CB77600D5CB2D /* Resources */,
+				1928B85030505C5200F3E7D0 /* Sources */,
+				1928B85130505C5200F3E7D0 /* Frameworks */,
+				1928B85230505C5200F3E7D0 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				1924A271303CB77600D5CB2D /* FinLensWidgets */,
+				1928B85A30505C5200F3E7D0 /* FinLensWidgets */,
 			);
 			name = FinLensWidgetsExtension;
 			packageProductDependencies = (
 			);
 			productName = FinLensWidgetsExtension;
-			productReference = 1924A26B303CB77600D5CB2D /* FinLensWidgetsExtension.appex */;
+			productReference = 1928B85430505C5200F3E7D0 /* FinLensWidgetsExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
-		194E924F303C9D4400831016 /* FinLensShare */ = {
+		19BD13C73059CCAD00537F1A /* FinLensShare */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 194E925F303C9D4400831016 /* Build configuration list for PBXNativeTarget "FinLensShare" */;
+			buildConfigurationList = 19BD13D43059CCAE00537F1A /* Build configuration list for PBXNativeTarget "FinLensShare" */;
 			buildPhases = (
-				194E924C303C9D4400831016 /* Sources */,
-				194E924D303C9D4400831016 /* Frameworks */,
-				194E924E303C9D4400831016 /* Resources */,
+				19BD13C43059CCAD00537F1A /* Sources */,
+				19BD13C53059CCAD00537F1A /* Frameworks */,
+				19BD13C63059CCAD00537F1A /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				194E9251303C9D4400831016 /* FinLensShare */,
+				19BD13C93059CCAD00537F1A /* FinLensShare */,
 			);
 			name = FinLensShare;
 			packageProductDependencies = (
 			);
 			productName = FinLensShare;
-			productReference = 194E9250303C9D4400831016 /* FinLensShare.appex */;
+			productReference = 19BD13C83059CCAD00537F1A /* FinLensShare.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 		504EC3031FED79650016851F /* App */ = {
@@ -243,13 +242,13 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
-				194E925B303C9D4400831016 /* Embed Foundation Extensions */,
+				1928B86B30505C5500F3E7D0 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				194E9259303C9D4400831016 /* PBXTargetDependency */,
-				1924A27E303CB77800D5CB2D /* PBXTargetDependency */,
+				1928B86530505C5500F3E7D0 /* PBXTargetDependency */,
+				19BD13D13059CCAE00537F1A /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -266,17 +265,17 @@
 			isa = PBXProject;
 			attributes = {
 				LastSwiftUpdateCheck = 2660;
-				LastUpgradeCheck = 920;
+				LastUpgradeCheck = 0920;
 				TargetAttributes = {
-					1924A26A303CB77600D5CB2D = {
+					1928B85330505C5200F3E7D0 = {
 						CreatedOnToolsVersion = 26.6;
 					};
-					194E924F303C9D4400831016 = {
+					19BD13C73059CCAD00537F1A = {
 						CreatedOnToolsVersion = 26.6;
 					};
 					504EC3031FED79650016851F = {
 						CreatedOnToolsVersion = 9.2;
-						LastSwiftMigration = 1100;
+						LastSwiftMigration = 2660;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -298,21 +297,21 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
-				194E924F303C9D4400831016 /* FinLensShare */,
-				1924A26A303CB77600D5CB2D /* FinLensWidgetsExtension */,
+				1928B85330505C5200F3E7D0 /* FinLensWidgetsExtension */,
+				19BD13C73059CCAD00537F1A /* FinLensShare */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		1924A269303CB77600D5CB2D /* Resources */ = {
+		1928B85230505C5200F3E7D0 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		194E924E303C9D4400831016 /* Resources */ = {
+		19BD13C63059CCAD00537F1A /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -329,20 +328,23 @@
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
+				1928B84B3050501000F3E7D0 /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		1924A267303CB77600D5CB2D /* Sources */ = {
+		1928B85030505C5200F3E7D0 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9B8A7C6D00000001 /* FinLensNotificationSchedulerPlugin.swift in Sources */,
+				9B8A7C6D00000002 /* FinLensNotificationSchedulerPlugin.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		194E924C303C9D4400831016 /* Sources */ = {
+		19BD13C43059CCAD00537F1A /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -353,29 +355,27 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				19BD13B33059ACFB00537F1A /* FinLensNotificationSchedulerPlugin.swift in Sources */,
+				19BD13B43059ACFB00537F1A /* FinLensNotificationSchedulerPlugin.m in Sources */,
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
-				0DBCD1B1385943BA9F4090E1 /* NativeHandoffPlugin.m in Sources */,
-				8DD956F8152C4A7C8110F16F /* NativeHandoffPlugin.swift in Sources */,
-				E3EBCA555DA3468EA3A32EA7 /* FinLensIntents.swift in Sources */,
-				24A4AD02721840B4888D4682 /* FinLensShortcuts.swift in Sources */,
-				B2682A53D32E42E7B8F85713 /* WidgetBridgePlugin.m in Sources */,
-				F4F8BDB9BDC847598D95D3A3 /* WidgetBridgePlugin.swift in Sources */,
+				1928B84E30505B6000F3E7D0 /* WidgetBridge.m in Sources */,
+				1928B84F30505B6000F3E7D0 /* WidgetBridge.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		1924A27E303CB77800D5CB2D /* PBXTargetDependency */ = {
+		1928B86530505C5500F3E7D0 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 1924A26A303CB77600D5CB2D /* FinLensWidgetsExtension */;
-			targetProxy = 1924A27D303CB77800D5CB2D /* PBXContainerItemProxy */;
+			target = 1928B85330505C5200F3E7D0 /* FinLensWidgetsExtension */;
+			targetProxy = 1928B86430505C5500F3E7D0 /* PBXContainerItemProxy */;
 		};
-		194E9259303C9D4400831016 /* PBXTargetDependency */ = {
+		19BD13D13059CCAE00537F1A /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 194E924F303C9D4400831016 /* FinLensShare */;
-			targetProxy = 194E9258303C9D4400831016 /* PBXContainerItemProxy */;
+			target = 19BD13C73059CCAD00537F1A /* FinLensShare */;
+			targetProxy = 19BD13D03059CCAE00537F1A /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -399,7 +399,7 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
-		1924A280303CB77800D5CB2D /* Debug */ = {
+		1928B86930505C5500F3E7D0 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -410,6 +410,7 @@
 				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CODE_SIGN_ENTITLEMENTS = FinLensWidgets/FinLensWidgetsExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 3H3MWBFFY3;
@@ -442,7 +443,7 @@
 			};
 			name = Debug;
 		};
-		1924A281303CB77800D5CB2D /* Release */ = {
+		1928B86A30505C5500F3E7D0 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -453,6 +454,7 @@
 				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CODE_SIGN_ENTITLEMENTS = FinLensWidgets/FinLensWidgetsExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 3H3MWBFFY3;
@@ -483,7 +485,7 @@
 			};
 			name = Release;
 		};
-		194E925C303C9D4400831016 /* Debug */ = {
+		19BD13D53059CCAE00537F1A /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -502,7 +504,7 @@
 				INFOPLIST_FILE = FinLensShare/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = FinLensShare;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -525,7 +527,7 @@
 			};
 			name = Debug;
 		};
-		194E925D303C9D4400831016 /* Release */ = {
+		19BD13D63059CCAE00537F1A /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -544,7 +546,7 @@
 				INFOPLIST_FILE = FinLensShare/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = FinLensShare;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -679,6 +681,7 @@
 			baseConfigurationReference = 958DCC722DB07C7200EA8C5F /* debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -694,6 +697,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.finlens.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -703,6 +707,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -725,20 +730,20 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		1924A283303CB77800D5CB2D /* Build configuration list for PBXNativeTarget "FinLensWidgetsExtension" */ = {
+		1928B86830505C5500F3E7D0 /* Build configuration list for PBXNativeTarget "FinLensWidgetsExtension" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				1924A280303CB77800D5CB2D /* Debug */,
-				1924A281303CB77800D5CB2D /* Release */,
+				1928B86930505C5500F3E7D0 /* Debug */,
+				1928B86A30505C5500F3E7D0 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		194E925F303C9D4400831016 /* Build configuration list for PBXNativeTarget "FinLensShare" */ = {
+		19BD13D43059CCAE00537F1A /* Build configuration list for PBXNativeTarget "FinLensShare" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				194E925C303C9D4400831016 /* Debug */,
-				194E925D303C9D4400831016 /* Release */,
+				19BD13D53059CCAE00537F1A /* Debug */,
+				19BD13D63059CCAE00537F1A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

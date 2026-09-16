@@ -1,4 +1,4 @@
-import { AskFinLensResponse } from "../services/aiService";
+import { AskFinLensResponse } from "../../ai/services/askFinLensService";
 import { formatCurrency } from "@/src/features/core/utils/utils";
 
 export function generateFallbackResponse(context: any, originalPrompt: string): AskFinLensResponse {

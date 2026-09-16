@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/widget_bg_gradient"
+    android:padding="10dp"
+    android:id="@+id/widget_upcoming_root">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginBottom="4dp">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="FinLens"
+            android:textSize="13sp"
+            android:textColor="@color/widget_text_accent"
+            android:textStyle="bold" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Upcoming"
+            android:textSize="12sp"
+            android:textColor="@color/widget_text_secondary" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/upcoming_list_container"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="top"
+        android:divider="@drawable/widget_divider"
+        android:showDividers="middle">
+        <!-- Dynamically populated rows -->
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/upcoming_footer_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingTop="4dp"
+        android:visibility="gone">
+        <TextView
+            android:id="@+id/upcoming_footer_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="+X more payments"
+            android:textSize="12sp"
+            android:textColor="@color/widget_text_primary" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/upcoming_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="You are all sorted!\nNo upcoming payments"
+        android:textSize="14sp"
+        android:textColor="@color/widget_text_secondary"
+        android:gravity="center"
+        android:layout_marginTop="20dp"
+        android:visibility="gone" />
+
+</LinearLayout>

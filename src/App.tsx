@@ -19,11 +19,14 @@ import { LockScreen } from "@/src/features/auth/components/LockScreen";
 import { GlobalErrorBoundary } from "@/src/features/core/components/GlobalErrorBoundary";
 import { CurrencyProvider, useCurrencySettings } from "@/src/features/core/context/CurrencyContext";
 
+import { NativeActionProcessor } from "@/src/features/core/components/NativeActionProcessor";
+import { isNativeApp } from "@/src/native";
+
 const CurrencyReactiveContainer = ({ children }: { children: React.ReactNode }) => {
   const { currencyKey } = useCurrencySettings();
   return <div className="contents" key={currencyKey}>{children}</div>;
 };
-import { NativeActionProcessor } from "@/src/features/core/components/NativeActionProcessor";
+
 import { NotificationProvider } from "./features/notifications/store/NotificationStore";
 import { NotificationCenter } from "./features/notifications/components/NotificationCenter";
 import { NotificationRouter } from "./features/notifications/components/NotificationRouter";
@@ -31,13 +34,12 @@ import { NotificationGenerator } from "./features/notifications/services/Notific
 import { ReminderEngine } from "./features/reminders/services/ReminderEngine";
 import { PaymentReminderSync } from "@/src/features/notifications/services/PaymentReminderSync";
 import { PaymentNotificationDeepLinkHandler } from "@/src/features/notifications/components/PaymentNotificationDeepLinkHandler";
+import { NotificationOnboardingModal } from "@/src/features/notifications/components/NotificationOnboardingModal";
 import { useEffect, useRef, useState } from "react";
 import { db } from "@/src/features/core/db/db";
 import { loadDefaultCategories } from "@/src/features/core/utils/defaults";
 
-try { NotificationGenerator.init(); } catch (e) { console.error(e); }
-try { ReminderEngine.init(); } catch (e) { console.error(e); }
-try { PaymentReminderSync.init(); } catch (e) { console.error(e); }
+
 import { SheetProvider } from "@/src/features/timeline/context/SheetContext";
 import { WidgetSnapshotService } from "@/src/features/widgets/services/WidgetSnapshotService";
 import { useAppLock } from "@/src/features/auth/context/AppLockContext";
@@ -51,7 +53,6 @@ import { AddTransaction } from "@/src/features/timeline/pages/AddTransaction";
 import { Settings } from "@/src/features/settings/pages/Settings";
 import { NotificationSettings } from "@/src/features/settings/pages/NotificationSettings";
 import { SecuritySettings } from "@/src/features/settings/pages/SecuritySettings";
-import { SetupAppLock } from "@/src/features/settings/pages/SetupAppLock";
 import { BackupSettings } from "@/src/features/settings/pages/BackupSettings";
 import { Profile } from "@/src/features/settings/pages/Profile";
 import { People } from "@/src/features/people/pages/People";
@@ -60,6 +61,7 @@ import { GroupDetails } from "@/src/features/people/pages/GroupDetails";
 import { ArchivedPeople } from "@/src/features/people/pages/ArchivedPeople";
 import { LoansList } from "@/src/features/loans/pages/Loans";
 import { RecurringList } from "@/src/features/recurring/pages/Recurring";
+import { AddRecurring } from "@/src/features/recurring/pages/AddRecurring";
 import { AccountsList } from "@/src/features/accounts/pages/Accounts";
 import { BudgetsList } from "@/src/features/budgets/pages/Budgets";
 import { Categories } from "@/src/features/categories/pages/Categories";
@@ -104,6 +106,10 @@ const WhatIfSimulator = lazy(() =>
 const FinancialCalendar = lazy(() =>
   import("@/src/features/calendar/pages/FinancialCalendar").then((module) => ({ default: module.FinancialCalendar })),
 );
+
+try { NotificationGenerator.init(); } catch (e) { console.error(e); }
+try { ReminderEngine.init(); } catch (e) { console.error(e); }
+try { PaymentReminderSync.init(); } catch (e) { console.error(e); }
 
 const withTransition = (Component, disableSwipeBack = false) => (
   <PageTransition disableSwipeBack={disableSwipeBack}>
@@ -171,12 +177,14 @@ function AnimatedRoutes() {
           <Route path="/settings" element={withTransition(Settings, true)} />
           <Route path="/settings/backup" element={withTransition(BackupSettings)} />
           <Route path="/settings/security" element={withTransition(SecuritySettings)} />
-          <Route path="/settings/security/setup" element={withTransition(SetupAppLock)} />
           <Route path="/settings/archived-accounts" element={withTransition(ArchivedPeople)} />
           <Route path="/calendar" element={withTransition(FinancialCalendar)} />
           <Route path="/import" element={withTransition(ImportTransactions)} />
+          <Route path="/share" element={<Navigate to="/import" replace state={{ isExternalShare: true }} />} />
           <Route path="/add" element={withTransition(AddTransaction)} />
           <Route path="/edit/:id" element={withTransition(AddTransaction)} />
+          <Route path="/recurring/add" element={withTransition(AddRecurring)} />
+          <Route path="/recurring/edit/:id" element={withTransition(AddRecurring)} />
           <Route path="/person/:id" element={withTransition(PersonLedger)} />
           <Route path="/group/:id" element={withTransition(GroupDetails)} />
 
@@ -185,6 +193,9 @@ function AnimatedRoutes() {
           <Route path="/budgets/:id" element={<NotificationRouter type="budget" />} />
           <Route path="/people/:id" element={<NotificationRouter type="person" />} />
           <Route path="/savings-goals/:id" element={<NotificationRouter type="saving" />} />
+          
+          {/* Catch-all route to redirect unmatched paths (e.g. /index.html from Capacitor) to Home */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </AnimatePresence>
       </div>
@@ -208,7 +219,10 @@ export default function App() {
     import("@/src/native").then(({ initializeAppLifecycle }) => {
       initializeAppLifecycle(
         () => console.log('FinLens native app resumed'),
-        () => console.log('FinLens native app paused')
+        () => {
+          console.log('FinLens native app paused');
+          WidgetSnapshotService.triggerSnapshotUpdate(true);
+        }
       );
     });
     
@@ -304,7 +318,12 @@ export default function App() {
         }
 
         // Hide splash after init completes
-        setTimeout(() => setShowSplash(false), 300);
+        setTimeout(() => {
+          setShowSplash(false);
+          import('@capacitor/splash-screen').then(({ SplashScreen }) => {
+            SplashScreen.hide().catch(console.error);
+          }).catch(console.error);
+        }, 300);
 
       } catch (e) {
         console.error("Duplicate cleanup failed", e);
@@ -323,7 +342,7 @@ export default function App() {
         <NotificationProvider>
         <AppLockProvider>
           <AppLockWrapper>
-            <BrowserRouter>
+            <BrowserRouter basename={isNativeApp() ? "" : "/app"}>
               <NavigationProvider>
               <SheetProvider>
                 <div className="fixed inset-0 w-full h-full sm:bg-zinc-900 sm:flex sm:items-center sm:justify-center">
@@ -334,6 +353,7 @@ export default function App() {
                         <NativeActionProcessor />
                         <NotificationPopupHandler />
                         <PaymentNotificationDeepLinkHandler />
+                        <NotificationOnboardingModal />
                         {showOnboarding === false && <AnimatedRoutes />}
                         <AnimatePresence>
                           {showOnboarding === true && (

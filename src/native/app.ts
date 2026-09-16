@@ -32,12 +32,13 @@ export function initializeAppLifecycle(
         const allowedPrefixes = [
           '/', '/home', '/transactions', '/analytics', '/people', 
           '/add', '/import', '/settings', '/recurring', '/budgets',
-          '/investments', '/savings', '/accounts', '/categories'
+          '/investments', '/savings', '/accounts', '/categories',
+          '/share'
         ];
         
         const isAllowed = allowedPrefixes.some(prefix => path === prefix || path.startsWith(`${prefix}/`));
         if (isAllowed) {
-          onDeepLink(path);
+          onDeepLink(path + url.search);
         } else {
           console.warn('Blocked unknown deep link path:', path);
         }

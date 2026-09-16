@@ -26,6 +26,8 @@ export class NotificationStorage {
       reminderType,
       dueDate: dueDateStr,
       deliveredAt: Date.now(),
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
     });
   }
 

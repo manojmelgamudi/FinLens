@@ -5,12 +5,15 @@ import { CURRENCIES, type CurrencyConfig } from "@/src/features/core/utils/Curre
 import { useCurrencySettings } from "@/src/features/core/context/CurrencyContext";
 import { motion } from "motion/react";
 
+import { useToast } from "@/src/features/core/context/ToastContext";
+
 interface CurrencySelectionSheetProps {
   onClose: () => void;
 }
 
 export function CurrencySelectionSheet({ onClose }: CurrencySelectionSheetProps) {
   const { currencyCode, setCurrency } = useCurrencySettings();
+  const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredCurrencies = CURRENCIES.filter(
@@ -23,6 +26,7 @@ export function CurrencySelectionSheet({ onClose }: CurrencySelectionSheetProps)
 
   const handleSelect = (code: string) => {
     setCurrency(code);
+    toast(`Currency changed to ${code}`, "success");
     onClose();
   };
 

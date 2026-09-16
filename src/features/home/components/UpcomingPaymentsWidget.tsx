@@ -12,7 +12,8 @@ import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
 import { resolveFinancialEmoji } from "@/src/features/timeline/utils/financialEmoji";
 import { getFinancialMovementColor } from "@/src/features/core/utils/financialColors";
 
-import { useDynamicNotifications, UpcomingItem } from "@/src/features/notifications/hooks/useDynamicNotifications";
+import { useDynamicNotifications } from "@/src/features/notifications/hooks/useDynamicNotifications";
+import { UpcomingItem } from "@/src/features/notifications/reminderEngine/UpcomingPaymentService";
 import { TransactionListItem } from "@/src/features/timeline/components/TransactionListItem";
 
 

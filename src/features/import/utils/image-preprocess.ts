@@ -1,117 +1,138 @@
-export type OcrPassMode = 'original' | 'enhanced' | 'alternative';
+import { isHeic, heicTo } from "heic-to";
+
+export interface NormalizedImportImage {
+  blob: Blob;
+  file: File;
+  mimeType: "image/jpeg" | "image/png" | "image/webp";
+  width: number;
+  height: number;
+  size: number;
+  previewUrl: string;
+}
 
 export class ImagePreprocessor {
   /**
-   * Prepares an image for OCR using HTML5 Canvas.
-   * Modifies processing based on the requested OCR pass mode.
-   * 
-   * @param file The uploaded image file
-   * @param mode The preprocessing strategy to use
-   * @returns A promise resolving to a Data URL of the processed image.
+   * Check if file is HEIC by MIME or extension, and finally check with heic-to.
    */
-  static async preprocessForOcr(file: File, mode: OcrPassMode = 'original'): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      const objectUrl = URL.createObjectURL(file);
-
-      img.onload = () => {
-        URL.revokeObjectURL(objectUrl);
-        
-        let width = img.width;
-        let height = img.height;
-        
-        // Mode 1: Original - Try to retain the original quality of screenshots
-        if (mode === 'original') {
-          // If absurdly large, we still downscale to prevent OOM errors,
-          // but otherwise we do no destructive processing.
-          const MAX = 3000;
-          if (width > MAX || height > MAX) {
-            const scale = MAX / Math.max(width, height);
-            width = Math.round(width * scale);
-            height = Math.round(height * scale);
-          }
-          
-          const canvas = document.createElement("canvas");
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          if (!ctx) {
-            this.fallbackToFileReader(file, resolve, reject);
-            return;
-          }
-          
-          ctx.drawImage(img, 0, 0, width, height);
-          resolve(canvas.toDataURL("image/jpeg", 0.95));
-          return;
-        }
-
-        // Mode 2 & 3: Enhanced / Alternative - we enforce some scaling
-        const MIN_DIMENSION = 1200;
-        const MAX_DIMENSION = 2048;
-        
-        if (width < MIN_DIMENSION && height < MIN_DIMENSION) {
-          const scale = MIN_DIMENSION / Math.min(width, height);
-          width = Math.round(width * scale);
-          height = Math.round(height * scale);
-        } else if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
-          const scale = MAX_DIMENSION / Math.max(width, height);
-          width = Math.round(width * scale);
-          height = Math.round(height * scale);
-        }
-
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-
-        if (!ctx) {
-          this.fallbackToFileReader(file, resolve, reject);
-          return;
-        }
-
-        ctx.drawImage(img, 0, 0, width, height);
-        const imageData = ctx.getImageData(0, 0, width, height);
-        const data = imageData.data;
-
-        if (mode === 'enhanced') {
-          // Mode 2: Enhanced - Mild upscaling (done above) and minimal contrast. No grayscale destruction.
-          const contrast = 1.1; // 10% contrast boost
-          const intercept = 128 * (1 - contrast);
-
-          for (let i = 0; i < data.length; i += 4) {
-            data[i] = Math.max(0, Math.min(255, data[i] * contrast + intercept));
-            data[i+1] = Math.max(0, Math.min(255, data[i+1] * contrast + intercept));
-            data[i+2] = Math.max(0, Math.min(255, data[i+2] * contrast + intercept));
-          }
-        } else if (mode === 'alternative') {
-          // Mode 3: Alternative - Full grayscale + hard contrast/thresholding for camera photos
-          const contrast = 1.4; 
-          const intercept = 128 * (1 - contrast);
-
-          for (let i = 0; i < data.length; i += 4) {
-            let gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-            gray = Math.max(0, Math.min(255, gray * contrast + intercept));
-            data[i] = data[i + 1] = data[i + 2] = gray;
-          }
-        }
-
-        ctx.putImageData(imageData, 0, 0);
-        resolve(canvas.toDataURL("image/jpeg", 0.9));
-      };
-
-      img.onerror = () => {
-        URL.revokeObjectURL(objectUrl);
-        reject(new Error("Failed to load image for preprocessing."));
-      };
-
-      img.src = objectUrl;
-    });
+  static async isHeicFile(file: File): Promise<boolean> {
+    const isHeicMime = 
+      file.type === "image/heic" || 
+      file.type === "image/heif" || 
+      file.name.toLowerCase().endsWith(".heic") || 
+      file.name.toLowerCase().endsWith(".heif");
+      
+    if (isHeicMime) return true;
+    
+    try {
+      return await isHeic(file);
+    } catch {
+      return false;
+    }
   }
 
-  private static fallbackToFileReader(file: File, resolve: (val: string) => void, reject: (err: any) => void) {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
+  /**
+   * Prepares an image for AI Vision processing.
+   * Handles HEIC conversion directly to JPEG using WASM, then checks dimension bounds.
+   */
+  static async normalizeImportImage(file: File): Promise<NormalizedImportImage> {
+    try {
+      let processableBlob: Blob = file;
+      let processableFile: File = file;
+      
+      const isHeic = await this.isHeicFile(file);
+
+      // Handle HEIC/HEIF decoding first
+      if (isHeic) {
+        try {
+          processableBlob = await heicTo({
+            blob: file,
+            type: "image/jpeg",
+            quality: 0.9,
+          });
+          processableFile = new File([processableBlob], file.name.replace(/\.hei[cf]$/i, '.jpg'), { type: "image/jpeg" });
+        } catch (heicErr) {
+          throw new Error("HEIC_CONVERSION_ERROR");
+        }
+      }
+
+      // Now we have a JPEG/PNG/WebP blob. Let's create an object URL.
+      const objectUrl = URL.createObjectURL(processableBlob);
+      
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+
+        img.onload = () => {
+          let width = img.width;
+          let height = img.height;
+          
+          const MAX_DIMENSION = 2048;
+          if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
+            const scale = MAX_DIMENSION / Math.max(width, height);
+            width = Math.round(width * scale);
+            height = Math.round(height * scale);
+            
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            
+            if (ctx) {
+              ctx.drawImage(img, 0, 0, width, height);
+              canvas.toBlob((resizedBlob) => {
+                if (resizedBlob) {
+                  URL.revokeObjectURL(objectUrl);
+                  const newObjectUrl = URL.createObjectURL(resizedBlob);
+                  const resizedFile = new File([resizedBlob], processableFile.name, { type: "image/jpeg" });
+                  resolve({
+                    blob: resizedBlob,
+                    file: resizedFile,
+                    mimeType: "image/jpeg",
+                    width,
+                    height,
+                    size: resizedBlob.size,
+                    previewUrl: newObjectUrl
+                  });
+                } else {
+                  // Fallback to original blob if canvas fails
+                  resolve({
+                    blob: processableBlob,
+                    file: processableFile,
+                    mimeType: processableBlob.type as any,
+                    width,
+                    height,
+                    size: processableBlob.size,
+                    previewUrl: objectUrl
+                  });
+                }
+              }, "image/jpeg", 0.95);
+              return;
+            }
+          }
+          
+          // No resizing needed, or canvas context unavailable
+          resolve({
+            blob: processableBlob,
+            file: processableFile,
+            mimeType: processableBlob.type as any,
+            width,
+            height,
+            size: processableBlob.size,
+            previewUrl: objectUrl
+          });
+        };
+
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error("IMAGE_DECODE_ERROR"));
+        };
+
+        img.src = objectUrl;
+      });
+    } catch (err: any) {
+      if (err.message === "HEIC_CONVERSION_ERROR" || err.message === "IMAGE_DECODE_ERROR") {
+        throw err;
+      }
+      throw new Error("IMAGE_UNSUPPORTED");
+    }
   }
 }

@@ -24,10 +24,10 @@ import { AppLayout } from "@/src/features/core/components/AppLayout";
 import { useGlobalSearch } from "../utils/useGlobalSearch";
 import { detectQueryIntent } from "../utils/intentRouter";
 import { useAnalyticsEngine } from "@/src/features/analytics/utils/useAnalyticsEngine";
-import { AskFinLensResponse, askFinLensApi } from "@/src/features/analytics/services/aiService";
-import { resolveDeterministicAnswer, resolveRequiredDomains } from "@/src/features/analytics/utils/aiIntentResolver";
+import { askFinLensApi, AiServiceError } from "@/src/features/ai/services/askFinLensService";
 import { buildAiContext } from "@/src/features/analytics/utils/buildAiContext";
-import { AiServiceError } from "@/src/features/analytics/services/aiService";
+import { resolveDeterministicAnswer, resolveRequiredDomains } from "@/src/features/analytics/utils/aiIntentResolver";
+import { AskFinLensResponse } from "@/src/features/ai/services/askFinLensService";
 import { generateFallbackResponse } from "@/src/features/analytics/utils/aiFallbackGenerator";
 
 interface ChatMessage {
@@ -114,7 +114,7 @@ export function AskFinLensFeature() {
       }
 
       const domains = resolveRequiredDomains(text);
-      const context = await buildAiContext(analytics, domains);
+      const context = await buildAiContext(analytics, domains, text);
       
       try {
         const response = await askFinLensApi(text, context);
@@ -208,37 +208,39 @@ export function AskFinLensFeature() {
           Search & Ask FinLens
         </h1>
       </div>
-      
-      {(() => {
-        const showActionButton = mode === "ASK" || detectQueryIntent(query) === "ASK" || (Boolean(query.trim()) && mode === "SEARCH");
-        return (
-          <form onSubmit={handleQuerySubmit} className="relative flex items-center z-10">
-            <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 z-10 pointer-events-none" />
-            <input
-              type="text"
-              placeholder="Search or ask FinLens..."
-              value={query}
-              onChange={(e) => handleSetQuery(e.target.value)}
-              className={`w-full pl-11 ${showActionButton ? "pr-[130px]" : "pr-4"} py-3 bg-white/20 dark:bg-black/20 backdrop-blur-md border border-transparent dark:border-white/10 rounded-full text-[16px] focus:outline-none focus:ring-1 focus:ring-white transition-all text-white placeholder:text-white/70 shadow-sm`}
-            />
-            {showActionButton && (
-              <button 
-                type={mode === "ASK" || detectQueryIntent(query) === "ASK" ? "submit" : "button"}
-                onClick={mode === "ASK" || detectQueryIntent(query) === "ASK" ? undefined : () => submitQuestion(query)}
-                className="absolute right-1.5 top-1.5 bottom-1.5 flex items-center justify-center space-x-1.5 px-3 bg-gradient-to-r from-blue-500 to-cyan-500 text-white rounded-xl active:scale-95 transition-transform shadow-sm shrink-0"
-              >
-                <Sparkles size={14} className="animate-pulse shrink-0" />
-                <span className="text-[13px] font-bold tracking-wide whitespace-nowrap">Ask FinLens</span>
-              </button>
-            )}
-          </form>
-        );
-      })()}
     </header>
+  );
+
+  const searchForm = (() => {
+    const showActionButton = mode === "ASK" || detectQueryIntent(query) === "ASK" || (Boolean(query.trim()) && mode === "SEARCH");
+    return (
+      <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/80 backdrop-blur-md border-t border-border z-30 pb-[calc(env(safe-area-inset-bottom)+16px)]">
+        <form onSubmit={handleQuerySubmit} className="relative flex items-center z-10">
+          <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary z-10 pointer-events-none" />
+          <input
+            type="text"
+            placeholder="Search or ask FinLens..."
+            value={query}
+            onChange={(e) => handleSetQuery(e.target.value)}
+            className={`w-full pl-11 ${showActionButton ? "pr-[130px]" : "pr-4"} py-3 bg-surface border border-border rounded-full text-[16px] focus:outline-none focus:ring-1 focus:ring-primary transition-all text-text-primary placeholder:text-text-secondary shadow-sm`}
+          />
+          {showActionButton && (
+            <button 
+              type={mode === "ASK" || detectQueryIntent(query) === "ASK" ? "submit" : "button"}
+              onClick={mode === "ASK" || detectQueryIntent(query) === "ASK" ? undefined : () => submitQuestion(query)}
+              className="absolute right-1.5 top-1.5 bottom-1.5 flex items-center justify-center space-x-1.5 px-3 bg-gradient-to-r from-blue-500 to-cyan-500 text-white rounded-xl active:scale-95 transition-transform shadow-sm shrink-0"
+            >
+              <Sparkles size={14} className="animate-pulse shrink-0" />
+              <span className="text-[13px] font-bold tracking-wide whitespace-nowrap">Ask FinLens</span>
+            </button>
+          )}
+        </form>
+      </div>
     );
+  })();
 
   const renderIdle = () => (
-    <div className="pt-8 space-y-8">
+    <div className="pt-8 pb-32 space-y-8">
       <section>
         <div className="flex items-center space-x-2 mb-4 text-primary">
           <Sparkles size={16} />
@@ -272,7 +274,7 @@ export function AskFinLensFeature() {
     
     if (isEmpty) {
       return (
-        <div className="flex flex-col items-center justify-center pt-20 text-text-secondary space-y-4">
+        <div className="flex flex-col items-center justify-center pt-20 pb-32 text-text-secondary space-y-4">
           <Search size={40} className="opacity-30 text-text-primary" />
           <p className="text-[15px]">No results found</p>
           
@@ -290,7 +292,7 @@ export function AskFinLensFeature() {
     }
     
     return (
-      <div className="space-y-6 pt-4 pb-4">
+      <div className="space-y-6 pt-4 pb-32">
         {results.transactions.length > 0 && (
           <section>
             <h3 className="text-[13px] font-bold text-text-secondary uppercase tracking-widest mb-3 ml-1">Transactions</h3>
@@ -417,7 +419,7 @@ export function AskFinLensFeature() {
   };
 
   const renderConversation = () => (
-    <div className="space-y-6 pt-4 pb-4">
+    <div className="space-y-6 pt-4 pb-32">
       {messages.map((msg) => (
         <motion.div
           key={msg.id}
@@ -449,11 +451,11 @@ export function AskFinLensFeature() {
                   </p>
                   
                   {msg.structured.points.length > 0 && (
-                    <div className="space-y-3">
+                    <div className="space-y-4">
                       {msg.structured.points.map((pt, i) => (
-                        <div key={i} className="flex justify-between items-center text-[14px] bg-background p-3 rounded-xl border border-border">
-                          <span className="text-text-secondary">{pt.label}</span>
-                          <span className="font-bold text-text-primary">{pt.explanation}</span>
+                        <div key={i} className="flex flex-col space-y-1 bg-background p-4 rounded-xl border border-border shadow-sm">
+                          <span className="text-[13px] font-bold text-text-secondary uppercase tracking-wider">{pt.label}</span>
+                          <span className="text-[15px] font-medium text-text-primary leading-relaxed">{pt.explanation}</span>
                         </div>
                       ))}
                     </div>
@@ -491,6 +493,8 @@ export function AskFinLensFeature() {
       {mode === "IDLE" && renderIdle()}
       {mode === "SEARCH" && renderSearch()}
       {mode === "ASK" && renderConversation()}
+
+      {searchForm}
 
       <AnimatePresence>
         {selectedTx && (

@@ -22,6 +22,15 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>finlens</string>
+			</array>
+		</dict>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
@@ -66,5 +75,11 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>FinLens needs camera access to scan receipts for AI extraction.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>FinLens needs access to save receipts to your library.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>FinLens needs access to your photo library to import receipts.</string>
 </dict>
 </plist>

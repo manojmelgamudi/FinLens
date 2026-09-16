@@ -5,6 +5,7 @@ import { APP_LOGO } from "@/src/features/core/constants/branding";
 import { Button } from "@/src/features/core/components/Button";
 import { useAuth } from "@/src/features/auth/context/AuthContext";
 import { usePWAInstall } from "@/src/features/pwa/hooks/usePWAInstall";
+import { Capacitor } from "@capacitor/core";
 
 interface OnboardingProps {
   onComplete: () => void;
@@ -279,8 +280,170 @@ export function Onboarding({ onComplete }: OnboardingProps) {
     </div>
   );
 
+  const androidWidgetPage = (
+    <div key="page-widgets" className="flex flex-col items-center h-full text-center px-6 w-full overflow-y-auto pt-[130px] pb-6 scrollbar-hide" style={{ touchAction: 'pan-y' }}>
+      <div className="flex flex-col items-center w-full mt-2 pb-2">
+        <h1 className="text-[26px] font-bold text-white tracking-tight mb-2 text-center leading-tight">Your finances, at a glance.</h1>
+        <p className="text-white/80 text-[14px] leading-relaxed max-w-[280px] mb-6">
+          Stay on top of your money without opening FinLens.
+        </p>
+
+        {/* Widget Preview Container */}
+        <div className="w-full max-w-[320px] flex flex-col gap-3 relative z-10 mx-auto mt-2">
+           {/* Top Row */}
+           <div className="grid grid-cols-2 gap-3">
+             {/* Quick Actions Widget */}
+             <div className="bg-gradient-to-br from-blue-400/40 to-blue-600/40 backdrop-blur-xl border border-white/20 rounded-[24px] p-4 flex flex-col shadow-lg">
+                <div className="flex justify-between items-center mb-3">
+                  <span className="text-white font-bold text-[11px] tracking-wide">FinLens ✦</span>
+                  <span className="text-white/70 font-bold text-[11px]">•••</span>
+                </div>
+                <div className="grid grid-cols-2 gap-y-3 gap-x-2 my-auto">
+                  <div className="flex flex-col items-center">
+                    <div className="w-10 h-10 bg-[#1e293b]/90 rounded-full flex items-center justify-center mb-1 shadow-sm">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                    </div>
+                    <span className="text-white font-medium text-[9px]">Expense</span>
+                  </div>
+                  <div className="flex flex-col items-center">
+                    <div className="w-10 h-10 bg-[#1e293b]/90 rounded-full flex items-center justify-center mb-1 shadow-sm">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+                    </div>
+                    <span className="text-white font-medium text-[9px]">Income</span>
+                  </div>
+                  <div className="flex flex-col items-center">
+                    <div className="w-10 h-10 bg-[#1e293b]/90 rounded-full flex items-center justify-center mb-1 shadow-sm">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    </div>
+                    <span className="text-white font-medium text-[9px]">Scan</span>
+                  </div>
+                  <div className="flex flex-col items-center">
+                    <div className="w-10 h-10 bg-[#1e293b]/90 rounded-full flex items-center justify-center mb-1 shadow-sm">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a855f7" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    </div>
+                    <span className="text-white font-medium text-[9px]">Open</span>
+                  </div>
+                </div>
+             </div>
+             
+             {/* Upcoming Widget */}
+             <div className="bg-gradient-to-br from-emerald-400/40 to-teal-600/40 backdrop-blur-xl border border-white/20 rounded-[24px] p-4 flex flex-col shadow-lg">
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-white font-bold text-[11px] tracking-wide">FinLens ✦ Upcoming</span>
+                  <span className="text-white/70 font-bold text-[11px]">•••</span>
+                </div>
+                
+                <div className="flex flex-col flex-1">
+                  {/* Transaction 1 */}
+                  <div className="flex items-center gap-2.5 py-2">
+                    <div className="w-5 h-5 flex items-center justify-center shrink-0 opacity-90">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+                    </div>
+                    <div className="flex-1 flex flex-col text-left">
+                      <div className="flex justify-between items-center">
+                        <span className="text-white font-medium text-[10px] leading-tight">Mobile Recharge</span>
+                        <span className="text-white font-bold text-[10px]">₹180</span>
+                      </div>
+                      <span className="text-white/70 text-[8px] mt-[2px]">May 3, 10:00 AM</span>
+                    </div>
+                  </div>
+                  
+                  <div className="w-full h-[1px] bg-white/20" />
+                  
+                  {/* Transaction 2 */}
+                  <div className="flex items-center gap-2.5 py-2">
+                    <div className="w-5 h-5 flex items-center justify-center shrink-0 opacity-90">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>
+                    </div>
+                    <div className="flex-1 flex flex-col text-left">
+                      <div className="flex justify-between items-center">
+                        <span className="text-white font-medium text-[10px] leading-tight">Food</span>
+                        <span className="text-white font-bold text-[10px]">₹200</span>
+                      </div>
+                      <span className="text-white/70 text-[8px] mt-[2px]">Sep 5, 10:00 AM</span>
+                    </div>
+                  </div>
+                  
+                  <div className="w-full h-[1px] bg-white/20" />
+                  
+                  {/* Transaction 3 */}
+                  <div className="flex items-center gap-2.5 py-2">
+                    <div className="w-5 h-5 flex items-center justify-center shrink-0 opacity-90">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>
+                    </div>
+                    <div className="flex-1 flex flex-col text-left">
+                      <div className="flex justify-between items-center">
+                        <span className="text-white font-medium text-[10px] leading-tight">Wifi</span>
+                        <span className="text-white font-bold text-[10px]">₹15</span>
+                      </div>
+                      <span className="text-white/70 text-[8px] mt-[2px]">Sep 5, 10:00 AM</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="mt-1 flex justify-between items-center pt-2">
+                  <span className="text-white/80 text-[8px]">+6 more payments</span>
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </div>
+             </div>
+           </div>
+           
+           {/* Bottom Row */}
+           <div className="flex justify-center w-full mt-1">
+             {/* Balance Widget */}
+             <div className="w-[calc(50%-6px)] bg-gradient-to-br from-teal-300/40 to-blue-500/50 backdrop-blur-xl border border-white/30 rounded-[24px] p-4 flex flex-col relative overflow-hidden shadow-xl text-left">
+                {/* Area Chart Background */}
+                <svg className="absolute bottom-[35%] left-0 right-0 w-full h-[65px] opacity-70 pointer-events-none" viewBox="0 0 100 40" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="chart-fill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="white" stopOpacity="0.3" />
+                      <stop offset="100%" stopColor="white" stopOpacity="0.0" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M0,35 C20,35 30,35 45,25 C55,18 65,22 75,10 C85,-2 95,5 100,5 L100,40 L0,40 Z" fill="url(#chart-fill)" />
+                  <path d="M0,35 C20,35 30,35 45,25 C55,18 65,22 75,10 C85,-2 95,5 100,5" fill="none" stroke="white" strokeWidth="1.5" strokeOpacity="0.6" />
+                </svg>
+                
+                <div className="flex justify-between items-center mb-1 relative z-10">
+                  <span className="text-white font-bold text-[11px] tracking-wide">FinLens ✦</span>
+                  <span className="text-white/90 font-bold text-[11px]">•••</span>
+                </div>
+                
+                <span className="text-white/90 text-[10px] relative z-10 mt-1.5">Total Balance</span>
+                <span className="text-white font-bold text-[24px] relative z-10 tracking-tight leading-none mb-auto mt-0.5 drop-shadow-sm">₹0</span>
+                
+                <div className="w-full h-[1px] bg-white/20 my-2.5 relative z-10" />
+                
+                <div className="flex relative z-10 items-stretch">
+                  <div className="flex flex-col flex-1">
+                    <span className="text-white/90 text-[9px] mb-0.5">This month</span>
+                    <span className="text-white font-bold text-[10px]">₹0 spent</span>
+                    <div className="flex items-center gap-1 text-red-300 mt-1">
+                      <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                      <span className="text-[8px] font-bold">0%</span>
+                    </div>
+                  </div>
+                  
+                  <div className="w-[1px] bg-white/20 mx-2" />
+                  
+                  <div className="flex flex-col flex-1 pl-1">
+                    <span className="text-white/90 text-[9px] mb-0.5">Income</span>
+                    <span className="text-white font-bold text-[10px]">₹0</span>
+                    <div className="flex items-center gap-1 text-[#4ADE80] mt-1">
+                      <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                      <span className="text-[8px] font-bold">0%</span>
+                    </div>
+                  </div>
+                </div>
+             </div>
+           </div>
+        </div>
+      </div>
+    </div>
+  );
+
   const pages = [...basePages];
-  pages.splice(pages.length - 1, 0, pwaPage);
+  pages.splice(pages.length - 1, 0, androidWidgetPage);
 
   const nextStep = () => {
     if (currentStep < pages.length - 1) {
@@ -294,7 +457,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
   return (
     <div className="fixed inset-0 z-[9999] bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 flex flex-col overflow-hidden">
       {/* Top Bar */}
-      <div className="absolute top-0 left-0 right-0 px-5 pt-[calc(env(safe-area-inset-top,0px)+64px)] flex justify-between items-center z-50">
+      <div className="absolute top-0 left-0 right-0 px-5 pt-[calc(env(safe-area-inset-top,0px)+24px)] flex justify-between items-center z-50">
         {currentStep > 0 && currentStep < pages.length - 1 ? (
           <button onClick={prevStep} className="p-2 text-white/80 hover:text-white transition-colors rounded-full hover:bg-surface/10">
             <ChevronLeft size={28} />
@@ -346,7 +509,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
             onClick={nextStep}
             className="bg-white text-black font-bold hover:bg-gray-100 active:scale-95 py-4 rounded-[20px] shadow-lg text-[18px] tracking-wide border-0"
           >
-            {currentStep === 0 ? "Get Started" : currentStep === pages.length - 1 ? "Start Using FinLens" : currentStep === pages.length - 2 ? "Skip" : "Continue"}
+            {currentStep === 0 ? "Get Started" : currentStep === pages.length - 1 ? "Start Using FinLens" : currentStep === 5 ? (localName.trim() ? "Continue" : "Skip") : "Continue"}
           </Button>
         </div>
       </div>

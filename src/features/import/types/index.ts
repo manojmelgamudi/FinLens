@@ -37,4 +37,5 @@ export interface ImportExtractionResult {
   sourceDetected: string;
   candidates: ImportTransactionCandidate[];
   rawText?: string;
+  previewUrl?: string;
 }

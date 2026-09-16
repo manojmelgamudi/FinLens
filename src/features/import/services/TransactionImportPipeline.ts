@@ -1,10 +1,8 @@
 import { ImportExtractionResult, ImportTransactionCandidate } from "../types";
-import { TransactionOcrService, DetailedOcrResult } from "./TransactionOcrService";
-import { ImagePreprocessor, OcrPassMode } from "../utils/image-preprocess";
-import { TransactionSourceDetector } from "./TransactionSourceDetector";
-import { TransactionGroupingService } from "./TransactionGroupingService";
-import { ImportDebugData, OcrPassDebug } from "../components/ImportDebugPanel";
+import { ImagePreprocessor } from "../utils/image-preprocess";
+import { ImportDebugData } from "../components/ImportDebugPanel";
 import { Capacitor } from "@capacitor/core";
+import { extractTransactionsFromImage } from "../../ai/services/transactionExtractionService";
 
 export class ImportDiagnosticError extends Error {
   public debugData: ImportDebugData;
@@ -45,29 +43,11 @@ class DiagnosticLogger {
     console.log(`[AI IMPORT PLATFORM]`, this.data.platform);
   }
 
-  logPass(mode: string, success: boolean, ocrResult?: DetailedOcrResult) {
-    console.log(`OCR PASS: ${mode}`);
-    console.log(`- completed: ${success}`);
-    if (ocrResult) {
-      console.log(`- text length: ${ocrResult.text.length}`);
-      console.log(`- first 500 characters:\n${ocrResult.text.substring(0, 500)}`);
-      this.data.passes.push({
-        mode,
-        success,
-        textLength: ocrResult.text.length,
-        confidence: 0, // confidence not directly exposed in lines easily yet
-        first500Chars: ocrResult.text.substring(0, 500)
-      });
-    } else {
-      this.data.passes.push({ mode, success, textLength: 0, confidence: 0, first500Chars: "" });
-    }
-  }
-
   logFinal(result: string, count: number) {
-    console.log("FINAL OCR RESULT");
+    console.log("FINAL AI VISION RESULT");
     console.log(`- text length: ${result.length}`);
     console.log(`- normalized text:\n${result}`);
-    console.log("PARSER RESULT");
+    console.log("AI RESULT");
     console.log(`- detected transaction count: ${count}`);
     console.log("========== AI IMPORT END ==========");
     this.data.finalText = result;
@@ -76,107 +56,82 @@ class DiagnosticLogger {
 }
 
 export class TransactionImportPipeline {
-  
-  private static isTextUsable(text: string): boolean {
-    if (!text || text.trim().length < 5) return false;
-    const hasLetters = /[a-zA-Z]/.test(text);
-    const hasNumbers = /\d/.test(text);
-    const hasCurrency = /[₹$€£]|Rs|INR/i.test(text);
-    return hasLetters && (hasNumbers || hasCurrency);
-  }
-
   static async processImage(
     file: File,
     onProgress?: (status: string) => void,
     onDebug?: (log: string) => void
   ): Promise<ImportExtractionResult> {
     const logger = new DiagnosticLogger(file);
-    const passes: OcrPassMode[] = ['original', 'enhanced', 'alternative'];
-    let finalOcrResult: DetailedOcrResult | null = null;
-    let finalSourceDetected = "generic";
-    let finalCandidates: ImportTransactionCandidate[] = [];
     
     try {
-      // OCR Fallback Loop
-      for (let i = 0; i < passes.length; i++) {
-        const mode = passes[i];
-        if (onDebug) onDebug(`Running OCR Pass ${i+1}: ${mode}`);
-        if (onProgress) {
-          if (i === 0) onProgress("Normalizing image...");
-          else onProgress(`Retrying with ${mode} enhancement...`);
-        }
-
-        const preprocessedDataUrl = await ImagePreprocessor.preprocessForOcr(file, mode);
-        
-        if (onProgress && i === 0) onProgress("Reading text from image...");
-        const ocrResult = await TransactionOcrService.extractDetailed(preprocessedDataUrl);
-        
-        const isUsable = this.isTextUsable(ocrResult.text);
-        logger.logPass(mode, isUsable, ocrResult);
-
-        let passCandidates: ImportTransactionCandidate[] = [];
-
-        if (ocrResult.lines.length > 0 && isUsable) {
-          finalOcrResult = ocrResult;
-          if (onProgress) onProgress("Identifying source...");
-          finalSourceDetected = TransactionSourceDetector.detect(ocrResult.text);
-          
-          if (onProgress) onProgress("Organizing transaction details...");
-          const groups = TransactionGroupingService.groupLines(ocrResult.lines, finalSourceDetected);
-
-          if (onProgress) onProgress("Finalizing details...");
-          const ParserClass = TransactionSourceDetector.getParser(finalSourceDetected);
-          
-          for (const group of groups) {
-            const candidate = ParserClass.parseGroup(group, ocrResult.text);
-            if (candidate) passCandidates.push(candidate);
-          }
-
-          if (passCandidates.length === 0) {
-            const fallbackCandidate = ParserClass.parseGroup(ocrResult.lines, ocrResult.text);
-            if (fallbackCandidate) passCandidates.push(fallbackCandidate);
-            
-            if (passCandidates.length === 0 && finalSourceDetected !== 'generic') {
-               const GenericParser = TransactionSourceDetector.getParser('generic');
-               const genericCandidate = GenericParser.parseGroup(ocrResult.lines, ocrResult.text);
-               if (genericCandidate) passCandidates.push(genericCandidate);
-            }
-          }
-          
-          const hasReady = passCandidates.some(c => c.status === "ready");
-          if (hasReady) {
-            finalCandidates = passCandidates;
-            break;
-          } else if (passCandidates.length > 0 && finalCandidates.length === 0) {
-            // Keep the partial candidate in case other passes fail entirely
-            finalCandidates = passCandidates;
-          }
-        }
+      if (!navigator.onLine) {
+        throw new Error("OPENROUTER_NETWORK_ERROR");
       }
 
-      logger.logFinal(finalOcrResult?.text || "", finalCandidates.length);
-
-      if (!finalOcrResult || !this.isTextUsable(finalOcrResult.text)) {
-        throw new ImportDiagnosticError("No readable text found in the image.", logger.data);
+      if (onProgress) onProgress("Normalizing image...");
+      let normalizedImage: { blob: Blob; previewUrl: string };
+      let aiBase64: string;
+      try {
+        normalizedImage = await ImagePreprocessor.normalizeImportImage(file);
+        
+        // Convert Blob to base64
+        aiBase64 = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result as string);
+          reader.onerror = () => reject(new Error("IMAGE_BASE64_ENCODE_ERROR"));
+          reader.readAsDataURL(normalizedImage.blob);
+        });
+      } catch (err: any) {
+        if (err.message === "HEIC_CONVERSION_ERROR") {
+          throw new ImportDiagnosticError("Couldn’t process this HEIC image. Please try again or choose JPG/PNG.", logger.data);
+        } else if (err.message === "IMAGE_DECODE_ERROR" || err.message === "IMAGE_UNSUPPORTED") {
+          throw new ImportDiagnosticError("This image format could not be processed.", logger.data);
+        }
+        throw new ImportDiagnosticError("Image preprocessing failed.", logger.data, err);
       }
+
+      if (onProgress) onProgress("FinLens AI is analyzing your image...");
       
-      if (finalCandidates.length === 0) {
-        throw new ImportDiagnosticError("We found text, but couldn't identify a transaction.", logger.data);
+      try {
+        const aiResult = await extractTransactionsFromImage(aiBase64);
+        
+        logger.logFinal(aiResult.rawText || "AI Extraction successful", aiResult.candidates.length);
+        
+        if (aiResult.candidates.length === 0) {
+           throw new ImportDiagnosticError("No financial transactions were detected in this image.", logger.data);
+        }
+        
+        return {
+          sourceDetected: aiResult.documentType || "ai-vision",
+          candidates: aiResult.candidates,
+          rawText: aiResult.rawText || "",
+          previewUrl: normalizedImage.previewUrl,
+        };
+      } catch(aiErr: any) {
+        if (aiErr instanceof ImportDiagnosticError) throw aiErr;
+        console.warn("AI extraction failed with error:", aiErr);
+        
+        let userMsg = "FinLens AI could not confidently read the transaction details.";
+        if (aiErr?.status === 401 || aiErr?.status === 403 || aiErr?.code === 'API_KEY_MISSING') {
+          userMsg = "FinLens AI authentication failed. Check your API key.";
+        } else if (aiErr?.status === 402) {
+          userMsg = "FinLens AI is out of credits.";
+        } else if (aiErr?.status === 429) {
+          userMsg = "FinLens AI is temporarily rate-limited. Please try again shortly.";
+        } else if (!navigator.onLine) {
+          userMsg = "FinLens AI could not connect. Check your internet connection.";
+        }
+        
+        throw new ImportDiagnosticError(userMsg, logger.data, aiErr);
       }
-
-      return {
-        sourceDetected: finalSourceDetected,
-        candidates: finalCandidates,
-        rawText: finalOcrResult.text,
-      };
-
     } catch (err: any) {
       if (!(err instanceof ImportDiagnosticError)) {
-        // Unexpected platform error, worker crash, memory error
         console.error("[AI IMPORT ERROR]", err);
-        logger.data.rawError = err.message || err.toString();
+        let userMsg = err.message || "Unknown error";
+        if (err.message === "OPENROUTER_NETWORK_ERROR") userMsg = "FinLens AI could not connect. Check your internet connection.";
+        logger.data.rawError = userMsg;
         logger.data.errorStack = err.stack || "";
-        throw new ImportDiagnosticError(err.message || "Unknown error", logger.data, err);
+        throw new ImportDiagnosticError(userMsg, logger.data, err);
       }
       throw err;
     }

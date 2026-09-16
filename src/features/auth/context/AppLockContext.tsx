@@ -1,18 +1,13 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { isAppLockEnabled, verifyPin, getAutoLockTiming, verifyRecoveryKey, disableAppLock } from "@/src/native";
+import { isAppLockEnabled, getAutoLockTiming, authenticateBiometric, setAppPrivacyScreen } from "@/src/native";
 
 interface AppLockContextType {
   isChecking: boolean;
   isLocked: boolean;
-  pinEnabled: boolean;
-  failedAttempts: number;
-  cooldownUntil: number | null;
-  verifyAndUnlock: (pin: string) => Promise<boolean>;
-  verifyAndUnlockWithRecoveryKey: (key: string) => Promise<boolean>;
+  appLockEnabled: boolean;
+  verifyAndUnlock: () => Promise<boolean>;
   lock: () => void;
   refreshState: () => Promise<void>;
-  incrementFailedAttempt: () => void;
-  getCooldownRemaining: () => number;
 }
 
 const AppLockContext = createContext<AppLockContextType | undefined>(undefined);
@@ -20,27 +15,11 @@ const AppLockContext = createContext<AppLockContextType | undefined>(undefined);
 export function AppLockProvider({ children }: { children: React.ReactNode }) {
   const [isChecking, setIsChecking] = useState(true);
   const [isLocked, setIsLocked] = useState(false);
-  const [pinEnabled, setPinEnabled] = useState(false);
-  const [failedAttempts, setFailedAttempts] = useState(0);
-  const [cooldownUntil, setCooldownUntil] = useState<number | null>(null);
+  const [appLockEnabled, setAppLockEnabled] = useState(false);
 
   const refreshState = useCallback(async () => {
     const enabled = await isAppLockEnabled();
-    setPinEnabled(enabled);
-
-    const savedFails = localStorage.getItem("finlens_failed_attempts");
-    if (savedFails) setFailedAttempts(parseInt(savedFails, 10));
-
-    const savedCooldown = localStorage.getItem("finlens_cooldown_until");
-    if (savedCooldown) {
-      const until = parseInt(savedCooldown, 10);
-      if (until > Date.now()) {
-        setCooldownUntil(until);
-      } else {
-        localStorage.removeItem("finlens_cooldown_until");
-        setCooldownUntil(null);
-      }
-    }
+    setAppLockEnabled(enabled);
 
     if (enabled) {
       const lastBackgroundStr = localStorage.getItem("app_background_time");
@@ -71,6 +50,10 @@ export function AppLockProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    setAppPrivacyScreen(isLocked);
+  }, [isLocked]);
+
+  useEffect(() => {
     refreshState();
   }, [refreshState]);
 
@@ -79,7 +62,7 @@ export function AppLockProvider({ children }: { children: React.ReactNode }) {
       if (document.visibilityState === "hidden") {
         localStorage.setItem("app_background_time", Date.now().toString());
       } else if (document.visibilityState === "visible") {
-        if (pinEnabled && !isLocked) {
+        if (appLockEnabled && !isLocked) {
           refreshState();
         }
       }
@@ -89,93 +72,37 @@ export function AppLockProvider({ children }: { children: React.ReactNode }) {
     return () => {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [pinEnabled, isLocked, refreshState]);
+  }, [appLockEnabled, isLocked, refreshState]);
 
-  const incrementFailedAttempt = () => {
-    const newFails = failedAttempts + 1;
-    setFailedAttempts(newFails);
-    localStorage.setItem("finlens_failed_attempts", newFails.toString());
-
-    // Cooldown logic: 
-    if (newFails >= 3) {
-      let cooldownSec = 30;
-      if (newFails === 4) cooldownSec = 60;
-      else if (newFails === 5) cooldownSec = 300;
-      else if (newFails === 6) cooldownSec = 900;
-      else if (newFails >= 7) cooldownSec = 3600;
-
-      const until = Date.now() + cooldownSec * 1000;
-      setCooldownUntil(until);
-      localStorage.setItem("finlens_cooldown_until", until.toString());
-    }
-  };
-
-  const getCooldownRemaining = () => {
-    if (!cooldownUntil) return 0;
-    const rem = cooldownUntil - Date.now();
-    return rem > 0 ? rem : 0;
-  };
-
-  const verifyAndUnlock = async (pin: string) => {
-    if (getCooldownRemaining() > 0) return false;
-
-    const isValid = await verifyPin(pin);
-    if (isValid) {
-      setIsLocked(false);
-      localStorage.removeItem("app_background_time");
-      setFailedAttempts(0);
-      setCooldownUntil(null);
-      localStorage.removeItem("finlens_failed_attempts");
-      localStorage.removeItem("finlens_cooldown_until");
-      return true;
-    } else {
-      incrementFailedAttempt();
-      return false;
-    }
-  };
-
-  const verifyAndUnlockWithRecoveryKey = async (key: string) => {
-    const isValid = await verifyRecoveryKey(key);
-    if (isValid) {
-      // Unlocks but doesn't reset the PIN. The caller should navigate to Reset Pin.
-      // Actually we just unlock.
-      setIsLocked(false);
-      localStorage.removeItem("app_background_time");
-      setFailedAttempts(0);
-      setCooldownUntil(null);
-      localStorage.removeItem("finlens_failed_attempts");
-      localStorage.removeItem("finlens_cooldown_until");
-      return true;
-    } else {
-      incrementFailedAttempt();
+  const verifyAndUnlock = async () => {
+    try {
+      const isValid = await authenticateBiometric();
+      if (isValid) {
+        setIsLocked(false);
+        localStorage.removeItem("app_background_time");
+      }
+      return isValid;
+    } catch (e: any) {
       return false;
     }
   };
 
   const lock = () => {
-    if (pinEnabled) {
+    if (appLockEnabled) {
       setIsLocked(true);
       localStorage.setItem("app_background_time", "0"); // Forces lock on next check
     }
   };
-
-  // We block rendering the app until `isChecking` is false
-  // However, we must render the Provider itself.
   
   return (
-    <AppLockContext.Provider
+      <AppLockContext.Provider
       value={{
         isChecking,
         isLocked,
-        pinEnabled,
-        failedAttempts,
-        cooldownUntil,
+        appLockEnabled,
         verifyAndUnlock,
-        verifyAndUnlockWithRecoveryKey,
         lock,
         refreshState,
-        incrementFailedAttempt,
-        getCooldownRemaining,
       }}
     >
       {children}
@@ -190,3 +117,4 @@ export function useAppLock() {
   }
   return context;
 }
+

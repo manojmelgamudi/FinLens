@@ -45,7 +45,6 @@ import { PWAInstallPrompt } from "@/src/features/core/components/PWAInstallPromp
 import { FeedbackSuggestionsForm } from "../components/FeedbackSuggestionsForm";
 import { UserGuide } from "../components/UserGuide";
 import { GlobalStatementSheet } from "../components/GlobalStatementSheet";
-import { ReminderDebugPanel } from "@/src/features/notifications/components/ReminderDebugPanel";
 import {
   downloadFinLensBackup,
   downloadFinLensBackupCSV,
@@ -57,7 +56,6 @@ export function Settings() {
   const localName = localStorage.getItem("preferredLocalName");
   const localAvatar = localStorage.getItem("preferredLocalAvatar");
   const { theme, setTheme } = useTheme();
-  const { pinEnabled, setPin } = useAppLock();
   /* Mock states for toggles */ const [_pinEnabled, _setPinEnabled] =
     useState(false);
     const backupInputRef = useRef<HTMLInputElement>(null);
@@ -121,20 +119,7 @@ export function Settings() {
     setShowExportOptions(true);
   };
 
-  const handlePinToggle = () => {
-    if (!pinEnabled) {
-      const pin = prompt("Enter a new 4-digit PIN:");
-      if (pin && pin.length === 4 && /^\d+$/.test(pin)) {
-        setPin(pin);
-        toast("PIN set successfully.");
-      } else if (pin) {
-        toast.error("Invalid PIN. It must be exactly 4 digits.");
-      }
-    } else {
-      setPin(null);
-      toast("PIN disabled.");
-    }
-  };
+
   
   const [showConfirmReset, setShowConfirmReset] = useState(false);
   const handleResetData = () => {
@@ -195,7 +180,7 @@ export function Settings() {
                 </header>
               </div>
 
-              <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-6 space-y-6 bg-background">
+              <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-4 space-y-6 bg-background">
               <section>
                 <h2 className="text-[14px] font-bold text-text-secondary uppercase tracking-widest mb-4 ml-1">
                   User Manual
@@ -285,7 +270,7 @@ export function Settings() {
                 </header>
               </div>
 
-              <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-6 space-y-6 bg-background">
+              <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-4 space-y-6 bg-background">
               <div className="flex flex-col items-center w-full max-w-sm mx-auto">
               {" "}
               <img
@@ -366,7 +351,7 @@ export function Settings() {
                 </header>
               </div>
 
-              <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-6 space-y-6 bg-background">
+              <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-4 space-y-6 bg-background">
               <section>
                 <div className="bg-surface rounded-[24px] border border-border shadow-sm divide-y divide-border/50 overflow-hidden">
                   <button
@@ -511,7 +496,7 @@ export function Settings() {
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
               className="relative bg-surface rounded-t-[32px] overflow-hidden shadow-2xl pb-safe z-50"
             >
-              <div className="p-6 space-y-6">
+              <div className="p-6 pb-8 space-y-6">
                 <div className="flex justify-between items-center">
                   <h2 className="text-xl font-bold text-text-primary">Export Format</h2>
                 </div>
@@ -575,6 +560,7 @@ export function Settings() {
                     key={c.code}
                     onClick={() => {
                       setCurrency(c.code);
+                      toast.success(`Currency changed to ${c.code}`);
                       setShowCurrencySheet(false);
                     }}
                     className={`w-full flex items-center justify-between p-4 rounded-[20px] border transition-colors text-left ${
@@ -608,7 +594,7 @@ export function Settings() {
 
         <GlobalStatementSheet isOpen={showStatementSheet} onClose={() => setShowStatementSheet(false)} />
       </AnimatePresence>
-      <AppLayout hideBottomNav={false} header={null} className="bg-surface p-0">
+      <AppLayout hideBottomNav={false} header={null} className="bg-surface p-0 overscroll-y-none">
         <div className="relative w-full">
           <div className="absolute top-0 left-0 right-0 h-[380px] bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 z-0 rounded-b-[40px]" />
           
@@ -817,7 +803,6 @@ export function Settings() {
             </div>
           </div>
 
-          <ReminderDebugPanel />
         </div>
       </AppLayout>
     </>

@@ -22,7 +22,7 @@ export function PaymentNotificationDeepLinkHandler() {
     setLoading(true);
 
     try {
-      let cleanId = rawPaymentId.replace(/^(rec_|rem_)/, "");
+      let cleanId = rawPaymentId.replace(/^(occ_|tx_|rec_|rem_)/, "");
 
       // 1. Check db.transactions
       const tx = await db.transactions.get(cleanId);
@@ -42,8 +42,27 @@ export function PaymentNotificationDeepLinkHandler() {
         return;
       }
 
-      // 2. Check db.recurringItems
+      // 2. Check db.recurringOccurrences (preferred for occ_ IDs)
       try {
+        const occ = await db.recurringOccurrences.get(cleanId);
+        if (occ) {
+          const item = await db.recurringItems.get(occ.recurringId);
+          setPaymentDetails({
+            type: "recurring_occurrence",
+            raw: occ,
+            title: item?.name || "Subscription",
+            amount: occ.amount,
+            date: occ.occurrenceDate,
+            status: occ.status,
+            isDeleted: occ.isDeleted,
+            category: item?.category || "Subscription",
+            accountId: (item as any)?.accountId // For marking paid automatically
+          });
+          setLoading(false);
+          return;
+        }
+        
+        // Fallback to db.recurringItems for legacy notification IDs
         const rec = await db.recurringItems.get(cleanId);
         if (rec) {
           const recAny = rec as any;
@@ -56,6 +75,7 @@ export function PaymentNotificationDeepLinkHandler() {
             status: rec.status === "active" ? "pending" : rec.status,
             isDeleted: rec.isDeleted,
             category: "Subscription",
+            accountId: (rec as any).accountId
           });
           setLoading(false);
           return;
@@ -133,10 +153,22 @@ export function PaymentNotificationDeepLinkHandler() {
 
     try {
       if (paymentDetails.type === "transaction" && paymentDetails.raw?.id) {
-        await db.transactions.update(paymentDetails.raw.id, {
-          updatedAt: Date.now(),
+        await TransactionEngine.update(paymentDetails.raw.id, {
+          isPending: false,
+          dueDate: undefined
+        });
+      } else if (paymentDetails.type === "recurring_occurrence" && paymentDetails.raw?.id) {
+        const occ = paymentDetails.raw;
+        const { RecurringOccurrenceService } = await import("@/src/features/recurring/services/RecurringOccurrenceService");
+        await RecurringOccurrenceService.markPaid(occ.id, {
+          amount: occ.amount,
+          date: occ.occurrenceDate,
+          accountId: paymentDetails.accountId || "default_cash", // Fallback, will be replaced by TransactionEngine if empty
+          category: paymentDetails.category,
+          note: paymentDetails.title
         });
       } else if (paymentDetails.type === "recurring" && paymentDetails.raw?.id) {
+        // Fallback for legacy notification format
         await db.recurringItems.update(paymentDetails.raw.id, {
           updatedAt: Date.now(),
         });

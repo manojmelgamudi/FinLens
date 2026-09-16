@@ -1,7 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { Download, X, Share } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import { Capacitor } from "@capacitor/core";
+
 export function PWAInstallPrompt() {
+  if (Capacitor.isNativePlatform()) {
+    return null;
+  }
+
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [showPrompt, setShowPrompt] = useState(false);
   const [isIOS, setIsIOS] = useState(false);

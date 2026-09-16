@@ -61,7 +61,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           WebPushManager.linkAccount(firebaseUser.uid).catch(console.error);
         });
         import("@/src/features/notifications/services/PaymentReminderSync").then(({ PaymentReminderSync }) => {
-          PaymentReminderSync.syncUpcomingPaymentReminders(firebaseUser.uid).catch(console.error);
+          PaymentReminderSync.syncUpcomingPaymentReminders().catch(console.error);
         });
       } else {
         setUser(null);
@@ -80,10 +80,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await signInWithNativeGoogle();
         return;
       } catch (nativeError: any) {
-        console.error("Native Google Sign-In failed:", nativeError);
-        toast("Native Sign-In failed: " + (nativeError?.message || "Please check GoogleService-Info.plist configuration."), "error");
-        setIsLoading(false);
-        return;
+        console.warn("Native Google Sign-In failed, falling back to Web SDK:", nativeError);
+        // Do NOT return here. Fall through to the Web popup/redirect fallback below.
       }
     }
 

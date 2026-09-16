@@ -241,7 +241,7 @@ export function AddTransaction() {
            EventBus.emit("bill_added", null);
         }
       }
-      navigate(-1);
+      window.history.state?.idx > 0 ? navigate(-1) : navigate('/', { replace: true });
     } catch (error: any) {
       console.error("Failed to save transaction:", error);
       toast(error.message || "An error occurred", "error");
@@ -251,7 +251,7 @@ export function AddTransaction() {
     if (id) {
       await TransactionEngine.delete(id);
       toast(`${TYPE_LABELS[type]} deleted`, "success");
-      navigate(-1);
+      window.history.state?.idx > 0 ? navigate(-1) : navigate('/', { replace: true });
     }
   };
   const handleReceiptUpload = (file: File) => {
@@ -272,7 +272,7 @@ export function AddTransaction() {
         <div className="w-[44px] flex-shrink-0">
           <motion.button
             whileTap={{ scale: 0.9 }}
-            onClick={() => navigate(-1)}
+            onClick={() => window.history.state?.idx > 0 ? navigate(-1) : navigate('/', { replace: true })}
             className="p-2 -ml-2 text-white/90 hover:text-white"
           >
             <ChevronLeft size={28} strokeWidth={2.5} />
@@ -333,7 +333,7 @@ export function AddTransaction() {
                   required
                   value={category}
                   onChange={handleCategoryChange}
-                  className="flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium text-text-primary "
+                  className={`flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium ${!category ? "text-text-secondary/60" : "text-text-primary"}`}
                 >
                   <option value="" disabled>Select Category</option>
                   {filteredCategories.map(c => (
@@ -349,7 +349,7 @@ export function AddTransaction() {
                   <select
                     value={accountId}
                     onChange={(e) => setAccountId(e.target.value)}
-                    className="flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium text-text-primary "
+                    className={`flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium ${!accountId ? "text-text-secondary/60" : "text-text-primary"}`}
                   >
                     {" "}
                     <option value="">
@@ -370,7 +370,7 @@ export function AddTransaction() {
                   <select
                     value={toAccountId}
                     onChange={(e) => setToAccountId(e.target.value)}
-                    className="flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium text-text-primary "
+                    className={`flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium ${!toAccountId ? "text-text-secondary/60" : "text-text-primary"}`}
                   >
                     {" "}
                     <option value="" disabled>
@@ -394,7 +394,7 @@ export function AddTransaction() {
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
                   onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}
-                  className="flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium text-text-primary"
+                  className={`flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium ${!date ? "text-text-secondary/60" : "text-text-primary"}`}
                 />{" "}
               </div>{" "}
             </div>{" "}
@@ -420,7 +420,7 @@ export function AddTransaction() {
                       <select
                         value={recurringFrequency}
                         onChange={(e) => setRecurringFrequency(e.target.value as RecurringFrequency)}
-                        className="flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium text-text-primary "
+                        className={`flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium ${!recurringFrequency ? "text-text-secondary/60" : "text-text-primary"}`}
                       >
                         <option value="daily">Daily</option>
                         <option value="weekly">Weekly</option>
@@ -432,8 +432,8 @@ export function AddTransaction() {
                     <div className="flex items-center px-4 py-3">
                       <Calendar size={20} className="text-primary mr-4" />
                       <div className="flex flex-col flex-1">
-                        <span className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1">
-                          Next Due
+                        <span className="text-[16px] text-text-secondary/60 mb-1">
+                          Due Date
                         </span>
                         <input
                           type="datetime-local"
@@ -441,7 +441,7 @@ export function AddTransaction() {
                           value={nextDueDate}
                           onChange={(e) => setNextDueDate(e.target.value)}
                           onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}
-                          className="w-full bg-transparent border-none focus:outline-none text-[17px] font-medium text-text-primary"
+                          className={`w-full bg-transparent border-none focus:outline-none text-[17px] font-medium ${!nextDueDate ? "text-text-secondary/60" : "text-text-primary"}`}
                         />
                       </div>
                     </div>
@@ -480,15 +480,15 @@ export function AddTransaction() {
               {!isRecurring && (
                 <div className="flex items-center px-4 py-3 border-t border-border/50">
                   {" "}
-                  <span className="text-[13px] font-semibold text-text-secondary mr-4 uppercase tracking-widest">
-                    Due (Opt)
+                  <span className="text-[16px] text-text-secondary/60 mr-4">
+                    Due Date (Optional)
                   </span>{" "}
                   <input
                     type="datetime-local"
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}
                     onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}
-                    className="flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium text-text-primary"
+                    className={`flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium ${!dueDate ? "text-text-secondary/60" : "text-text-primary"}`}
                   />{" "}
                 </div>
               )}{" "}

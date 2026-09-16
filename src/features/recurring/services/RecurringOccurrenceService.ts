@@ -222,6 +222,13 @@ export const RecurringOccurrenceService = {
     });
     
     EventBus.emit("recurring_bill_paid", occurrence);
+
+    try {
+      const { PaymentReminderSync } = await import("@/src/features/notifications/services/PaymentReminderSync");
+      await PaymentReminderSync.syncUpcomingPaymentReminders();
+    } catch (err) {
+      console.error("Failed to sync payment reminders after marking occurrence paid:", err);
+    }
   },
 
   /**
@@ -248,6 +255,13 @@ export const RecurringOccurrenceService = {
         nextDueDate: nextDate,
         updatedAt: Date.now(),
       });
+    }
+
+    try {
+      const { PaymentReminderSync } = await import("@/src/features/notifications/services/PaymentReminderSync");
+      await PaymentReminderSync.syncUpcomingPaymentReminders();
+    } catch (err) {
+      console.error("Failed to sync payment reminders after skipping occurrence:", err);
     }
   },
 

@@ -1,8 +1,8 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, useDragControls } from "motion/react";
 import { X, ChevronLeft } from "lucide-react";
-import { backdropVariants, sheetVariants } from "../motion/motionSystem";
+import { backdropVariants, sheetVariants, SPRINGS } from "../motion/motionSystem";
 
 interface SafeSheetLayoutProps {
   title?: string;
@@ -18,6 +18,7 @@ interface SafeSheetLayoutProps {
 }
 
 import { lockScroll, unlockScroll } from "../utils/scrollLock";
+import { useHardwareBack } from "../hooks/useHardwareBack";
 
 export function SafeSheetLayout({
   title,
@@ -32,6 +33,11 @@ export function SafeSheetLayout({
   zIndex = 110,
 }: SafeSheetLayoutProps) {
   const dragControls = useDragControls();
+  const sheetRef = useRef<HTMLElement>(null);
+  const [snapState, setSnapState] = useState<"full" | "half">("full");
+  const [halfOffset, setHalfOffset] = useState(0);
+
+  useHardwareBack(true, onClose);
 
   useEffect(() => {
     lockScroll();
@@ -48,7 +54,33 @@ export function SafeSheetLayout({
   }, [onClose]);
 
   const handleDragEnd = (_: any, info: any) => {
-    if (info.offset.y > 100 || info.velocity.y > 600) onClose();
+    const isSwipeDown = info.offset.y > 100 || info.velocity.y > 500;
+    const isSwipeUp = info.offset.y < -50 || info.velocity.y < -500;
+
+    const sheetHeight = sheetRef.current?.getBoundingClientRect().height || window.innerHeight;
+    const isLargeSheet = sheetHeight > window.innerHeight * 0.65;
+    const calcHalfY = sheetHeight * 0.45;
+
+    if (snapState === "full") {
+      if (isSwipeDown) {
+        if (isLargeSheet) {
+          setHalfOffset(calcHalfY);
+          setSnapState("half");
+        } else {
+          onClose();
+        }
+      }
+    } else if (snapState === "half") {
+      if (isSwipeDown) {
+        onClose();
+      } else if (isSwipeUp) {
+        setSnapState("full");
+      }
+    }
+  };
+
+  const handlePointerDown = (e: React.PointerEvent) => {
+    if (isDragEnabled) dragControls.start(e);
   };
 
   const dragProps = isDragEnabled
@@ -76,13 +108,20 @@ export function SafeSheetLayout({
         className="fixed inset-0 cursor-default bg-black/40 dark:bg-black/45"
       />
       <motion.section
+        ref={sheetRef as any}
         key="safesheet-content"
         role="dialog"
         aria-modal="true"
         aria-label={title || "Dialog"}
-        variants={sheetVariants}
+        custom={halfOffset}
+        variants={{
+          initial: sheetVariants.initial,
+          animate: sheetVariants.animate,
+          exit: sheetVariants.exit,
+          half: (yOffset: number) => ({ y: yOffset, opacity: 1, transition: SPRINGS.sheet })
+        }}
         initial="initial"
-        animate="animate"
+        animate={snapState === "full" ? "animate" : "half"}
         exit="exit"
         {...dragProps}
         style={{
@@ -104,16 +143,24 @@ export function SafeSheetLayout({
         
         {/* Header */}
         {typeLabel ? (
-          <div className="flex-none pt-6 pb-6 px-5 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] flex flex-col items-center justify-center text-white rounded-b-[32px] relative shadow-sm">
+          <div 
+            onPointerDown={handlePointerDown}
+            className="flex-none pt-6 pb-6 px-5 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] flex flex-col items-center justify-center text-white rounded-b-[32px] relative shadow-sm touch-none"
+          >
             <span className="inline-block text-[13px] font-bold text-white uppercase tracking-widest bg-surface/20 dark:bg-[#0F1728]/72 px-4 py-2 rounded-xl border border-white/20 dark:border-white/10 shadow-sm backdrop-blur-sm mb-3">
               {typeLabel}
             </span>
             {title && <h2 className="text-xl font-bold relative z-10 text-white text-center">{title}</h2>}
           </div>
         ) : customHeader ? (
-           customHeader
+          <div onPointerDown={handlePointerDown} className="w-full flex-none touch-none">
+            {customHeader}
+          </div>
         ) : (title || subtitle) ? (
-          <div className="flex-none flex items-center justify-between px-4 pt-5 pb-4 border-b border-border/50 dark:border-white/10 bg-surface dark:bg-transparent z-10 sticky top-0">
+          <div 
+            onPointerDown={handlePointerDown}
+            className="flex-none flex items-center justify-between px-4 pt-5 pb-4 border-b border-border/50 dark:border-white/10 bg-surface dark:bg-transparent z-10 sticky top-0 touch-none"
+          >
             <div className="flex items-center space-x-3">
               {onBack && (
                 <button 

@@ -63,8 +63,6 @@ export function RecurringList() {
   const navigate = useNavigate();
   const items = useLiveQuery(() => db.recurringItems.orderBy("createdAt").reverse().toArray()) || [];
   const occurrences = useLiveQuery(() => db.recurringOccurrences.toArray()) || [];
-  const [isAddOpen, setIsAddOpen] = useState(false);
-  const [returnUrl, setReturnUrl] = useState<string | null>(null);
   const [selectedItem, setSelectedItem] = useState<RecurringItem | null>(null);
   const [selectedOccurrenceId, setSelectedOccurrenceId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"expense" | "income">("expense");
@@ -91,21 +89,7 @@ export function RecurringList() {
         }
       }
     }
-    
-    if (location.state?.openAddMenu) {
-      setIsAddOpen(true);
-      if (location.state?.returnUrl) setReturnUrl(location.state.returnUrl);
-      navigate(location.pathname, { replace: true, state: { ...location.state, openAddMenu: undefined, returnUrl: undefined } });
-    }
   }, [location.state, items, occurrences, navigate]);
-
-  const handleCloseAddSheet = (saved?: boolean) => {
-    setIsAddOpen(false);
-    if (returnUrl) {
-      setReturnUrl(null);
-      navigate(returnUrl);
-    }
-  };
 
   const filteredItems = items.filter((item) => {
     if (item.isDeleted) return false;
@@ -126,10 +110,11 @@ export function RecurringList() {
     .sort((a, b) => new Date(a.occurrenceDate).getTime() - new Date(b.occurrenceDate).getTime());
   // Removed unused typeIcons dictionary
   return (
-    <div className="flex flex-col absolute inset-0 w-full min-h-0 bg-background overflow-hidden">
-      <div className="bg-background">
-        <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] rounded-b-[32px] shadow-sm dark:shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
-          <div className="px-6 pt-28 pb-6 flex flex-col w-full">
+    <div className="fixed inset-0 w-full h-full flex flex-col bg-background overflow-hidden z-50">
+      {/* Solid background wrapper for header to prevent any overlapping or smearing from corners */}
+      <div className="shrink-0 bg-background z-30 relative">
+        <header className="flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] rounded-b-[32px] shadow-sm dark:shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
+          <div className="w-full max-w-lg mx-auto px-5 pt-28 pb-6 flex flex-col box-border">
             <div className="flex items-center justify-between w-full">
               <div className="flex items-center min-w-0 flex-1">
                 <button
@@ -143,14 +128,14 @@ export function RecurringList() {
                 </h1>
               </div>
               <button
-                onClick={() => setIsAddOpen(true)}
+                onClick={() => navigate('/recurring/add?type=' + activeTab)}
                 className="w-10 h-10 rounded-full bg-surface/20 dark:bg-[#0F1728]/72 border border-transparent dark:border-white/10 text-white flex items-center justify-center hover:bg-surface/30 dark:hover:bg-white/10 transition-colors shrink-0"
               >
                 <Plus size={20} />
               </button>
             </div>
             
-            <div className="flex bg-surface/20 dark:bg-[#0F1728]/72 border border-transparent dark:border-white/10 rounded-[20px] p-[4px] backdrop-blur-md mt-6">
+            <div className="flex bg-surface/20 dark:bg-[#0F1728]/72 border border-transparent dark:border-white/10 rounded-[20px] p-[4px] backdrop-blur-md mt-6 w-full box-border">
               {[
                 { id: "expense", label: "Expense" },
                 { id: "income", label: "Income" }
@@ -168,16 +153,17 @@ export function RecurringList() {
         </header>
       </div>
 
-      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] space-y-8 bg-background">
-        <div className="bg-surface border border-border rounded-[24px] p-5 shadow-sm relative overflow-hidden flex flex-col items-center justify-center">
-            <h3 className="text-text-secondary text-sm font-medium mb-1">
+      <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar bg-background relative z-0 transform-gpu">
+        <div className="w-full max-w-lg mx-auto px-5 pt-8 pb-[calc(env(safe-area-inset-bottom,0px)+2rem)] flex flex-col gap-6 box-border">
+        <div className="w-full min-h-[180px] shrink-0 box-border bg-surface border border-border rounded-[32px] py-10 px-5 shadow-sm relative overflow-hidden flex flex-col items-center justify-center">
+            <h3 className="text-text-secondary text-[15px] font-bold uppercase tracking-wider mb-3 text-center w-full">
               Total Recurring {activeTab === "income" ? "Income" : "Expenses"}
             </h3>
-            <p className="text-3xl font-bold text-text-primary">
+            <p className="text-[42px] font-black tracking-tight text-text-primary text-center w-full">
               {formatCurrency(filteredItems.reduce((sum, item) => sum + item.amount, 0))}
             </p>
         </div>
-        <section className="bg-surface border border-border rounded-[28px] p-5 shadow-sm">
+        <section className="w-full box-border bg-surface border border-border rounded-[28px] p-5 md:p-6 shadow-sm relative z-0">
           <div 
             className="flex items-center justify-between cursor-pointer"
             onClick={() => setIsUpcomingOpen(!isUpcomingOpen)}
@@ -206,7 +192,7 @@ export function RecurringList() {
                 initial={{ height: 0, opacity: 0, marginTop: 0 }}
                 animate={{ height: "auto", opacity: 1, marginTop: 16 }}
                 exit={{ height: 0, opacity: 0, marginTop: 0 }}
-                className="overflow-hidden space-y-3"
+                className="overflow-hidden flex flex-col gap-3"
               >
                 {pendingOccurrences.map((occ) => {
                   const item = items.find(i => i.id === occ.recurringId);
@@ -216,7 +202,7 @@ export function RecurringList() {
                   <div
                     key={occ.id}
                     onClick={() => setSelectedOccurrenceId(occ.id!)}
-                    className={`bg-surface border ${isOverdue ? "border-red-500/50" : "border-primary/30"} rounded-[20px] p-4 flex items-center justify-between shadow-sm cursor-pointer hover:bg-black/5 dark:hover:bg-surface/5 transition-colors`}
+                    className={`w-full box-border bg-surface border ${isOverdue ? "border-red-500/50" : "border-primary/30"} rounded-[20px] p-4 flex items-center justify-between shadow-sm cursor-pointer hover:bg-black/5 dark:hover:bg-surface/5 transition-colors`}
                   >
                     <div className="flex-1 min-w-0 pr-3">
                       <p className="text-[16px] font-bold text-text-primary mb-1 truncate flex items-center gap-2">
@@ -240,80 +226,69 @@ export function RecurringList() {
           </AnimatePresence>
         </section>
         <section>
-          {" "}
           {filteredItems.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
-              {" "}
               <div className="w-20 h-20 bg-surface rounded-full flex items-center justify-center mb-5 text-text-secondary shadow-sm border border-border">
-                {" "}
-                <CalendarClock size={36} strokeWidth={1.5} />{" "}
-              </div>{" "}
+                <CalendarClock size={36} strokeWidth={1.5} />
+              </div>
               <h3 className="text-[19px] font-bold text-text-primary mb-2">
                 No Recurring Items
-              </h3>{" "}
+              </h3>
               <p className="text-[15px] text-text-secondary max-w-[240px] leading-relaxed mb-8">
                 Manage bills, subscriptions, and regular incomes easily.
-              </p>{" "}
+              </p>
               <motion.button
                 whileTap={{ scale: 0.95 }}
-                onClick={() => setIsAddOpen(true)}
-                className="px-6 py-3.5 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[15px] font-bold shadow-sm transition-all flex items-center"
+                onClick={() => navigate('/recurring/add?type=' + activeTab)}
+                className="px-6 py-3.5 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[15px] shadow-sm transition-all flex items-center"
               >
-                {" "}
-                <Plus size={20} className="mr-2" /> Add Recurring Item{" "}
-              </motion.button>{" "}
+                <Plus size={20} className="mr-2" /> Add Recurring Item
+              </motion.button>
             </div>
           ) : (
-            <div className="space-y-3">
-              {" "}
-              <h2 className="text-[14px] font-bold text-text-secondary uppercase tracking-widest mb-4 ml-1">
+            <div className="flex flex-col gap-3">
+              <h2 className="text-[14px] font-bold text-text-secondary uppercase tracking-widest mb-2 ml-1">
                 Your Subscriptions & Payments
-              </h2>{" "}
+              </h2>
               {filteredItems.map((item) => (
                 <div
                   key={item.id}
                   onClick={() => setSelectedItem(item)}
-                  className={`bg-surface border border-border rounded-[24px] p-5 cursor-pointer active:scale-[0.98] transition-all shadow-sm ${item.status === "paused" ? "opacity-60 grayscale-[0.5]" : ""}`}
+                  className={`w-full box-border bg-surface border border-border rounded-[28px] p-5 md:p-6 cursor-pointer active:scale-[0.98] transition-all shadow-sm ${item.status === "paused" ? "opacity-60 grayscale-[0.5]" : ""}`}
                 >
-                  {" "}
-                  <div className="flex items-start justify-between mb-3 min-w-0">
-                    <div className="flex items-center space-x-3 min-w-0 flex-1">
-                      <TransactionDisplayIcon 
-                        category={item.category} 
-                        subcategory={item.name} 
-                        transactionType={item.type === "recurring_income" ? "income" : "expense"}
-                        className="w-12 h-12 rounded-full shrink-0"
-                      />
-                      <div className="min-w-0 flex-1 pr-3">
-                        <h3 className="text-[17px] font-bold text-text-primary leading-tight truncate">
-                          {item.name}
-                        </h3>
-                        <span className="text-[13px] font-medium text-text-secondary capitalize block truncate">
-                          {item.frequency}{" "}
-                          {item.frequency === "custom" &&
-                          item.customIntervalDays
-                            ? `(${item.customIntervalDays}d)`
-                            : ""}{" "}
-                          • {item.category}
-                        </span>
-                      </div>
+                  <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-3 items-center">
+                    <TransactionDisplayIcon 
+                      category={item.category} 
+                      subcategory={item.name} 
+                      transactionType={item.type === "recurring_income" ? "income" : "expense"}
+                      className="w-12 h-12 rounded-full shrink-0"
+                    />
+                    <div className="min-w-0 flex flex-col pr-1">
+                      <h3 className="text-[17px] font-bold text-text-primary leading-tight truncate">
+                        {item.name}
+                      </h3>
+                      <span className="text-[13px] font-medium text-text-secondary capitalize block truncate mt-0.5">
+                        {item.frequency}
+                        {item.frequency === "custom" && item.customIntervalDays
+                          ? ` (${item.customIntervalDays}d)`
+                          : ""}
+                        <span className="opacity-50 mx-1.5">•</span>
+                        {item.category}
+                      </span>
                     </div>
-                    <div className="text-right shrink-0 max-w-[40%]">
+                    <div className="text-right shrink-0">
                       <p
                         className={`text-[17px] font-bold tracking-tight truncate ${item.type === "recurring_income" ? "text-success" : "text-text-primary"}`}
                       >
                         {formatCurrency(item.amount)}
                       </p>
                     </div>
-                  </div>{" "}
-                  <div className="flex items-center justify-between text-[13px] text-text-secondary bg-background/50 px-3 py-2 rounded-xl border border-border/30">
-                    {" "}
-                    <div className="flex items-center">
-                      {" "}
-                      <CalendarClock size={14} className="mr-2" />{" "}
+                  </div>
+                  <div className="flex items-center justify-between text-[13px] font-medium text-text-secondary bg-background/60 px-4 py-3 rounded-2xl mt-4 border border-border/40 w-full box-border">
+                    <div className="flex items-center min-w-0">
+                      <CalendarClock size={15} className="mr-2.5 opacity-70 shrink-0" />
                       <span className="truncate">
-                        Next:{" "}
-                        {new Date(item.nextDueDate).toLocaleDateString(
+                        Next: {new Date(item.nextDueDate).toLocaleDateString(
                           undefined,
                           {
                             month: "short",
@@ -322,25 +297,22 @@ export function RecurringList() {
                             minute: "2-digit",
                           },
                         )}
-                      </span>{" "}
-                    </div>{" "}
+                      </span>
+                    </div>
                     {item.status === "paused" && (
-                      <span className="font-bold flex items-center">
+                      <span className="font-bold flex items-center shrink-0 ml-2">
                         <Pause size={14} className="mr-1" /> Paused
                       </span>
-                    )}{" "}
-                  </div>{" "}
+                    )}
+                  </div>
                 </div>
-              ))}{" "}
+              ))}
             </div>
-          )}{" "}
-        </section>{" "}
+          )}
+        </section>
+        </div>
       </main>
-      <AnimatePresence>
-        {isAddOpen && (
-          <AddRecurringSheet onClose={handleCloseAddSheet} initialTab={activeTab} />
-        )}
-      </AnimatePresence>
+
       <AnimatePresence>
         {selectedItem && (
           <RecurringDetailSheet
@@ -363,438 +335,6 @@ export function RecurringList() {
     </div>
   );
 }
-export function AddRecurringSheet({
-  onClose,
-  initialItem,
-  initialTab = "expense",
-}: {
-  onClose: (saved?: boolean) => void;
-  initialItem?: RecurringItem;
-  initialTab?: "expense" | "income";
-}) {
-  const { toast } = useToast();
-  const [name, setName] = useState(initialItem?.name || "");
-  const [type, setType] = useState<RecurringType>(
-    initialItem?.type || (initialTab === "income" ? "recurring_income" : "subscription"),
-  );
-  
-  const isIncome = type === "recurring_income";
-  const [amount, setAmount] = useState(initialItem?.amount?.toString() || "");
-  const [frequency, setFrequency] = useState<RecurringFrequency>(
-    initialItem?.frequency || "monthly",
-  );
-  const [customIntervalDays, setCustomIntervalDays] = useState(
-    initialItem?.customIntervalDays?.toString() || "14",
-  );
-  const [category, setCategory] = useState(initialItem?.category || "");
-  const [newCategoryPrompt, setNewCategoryPrompt] = useState(false);
-  const [newCategoryName, setNewCategoryName] = useState("");
-  const [nextDueDate, setNextDueDate] = useState(() => {
-    if (initialItem?.nextDueDate)
-      return toLocalDatetime(initialItem.nextDueDate);
-    const d = new Date();
-    return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
-      .toISOString()
-      .slice(0, 16);
-  });
-  const [remindersEnabled, setRemindersEnabled] = useState(
-    initialItem?.remindersEnabled ?? true,
-  );
-  const [notes, setNotes] = useState(initialItem?.notes || "");
-  const [receiptUrl, setReceiptUrl] = useState(initialItem?.receiptUrl || "");
-  const [showReceiptPicker, setShowReceiptPicker] = useState(false);
-  const categories = useLiveQuery(() => db.categories.toArray()) || [];
-
-  const handleCategoryChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const val = e.target.value;
-    if (val === "___NEW___") {
-      setNewCategoryPrompt(true);
-      setNewCategoryName("");
-    } else {
-      setCategory(val);
-      const cat = categories.find((c) => c.name === val);
-      if (cat) {
-        setType(
-          cat.type === "income"
-            ? "recurring_income"
-            : "recurring_expense",
-        );
-      }
-    }
-  };
-
-  const handleCreateNewCategory = async () => {
-    if (newCategoryName && newCategoryName.trim()) {
-        const newCat = {
-          id: uuidv4(),
-          name: newCategoryName.trim(),
-          icon: "Tag",
-          color: "#6b7280",
-          type: (isIncome ? "income" : "expense") as "income" | "expense" | "both",
-          createdAt: Date.now(),
-          updatedAt: Date.now()
-        };
-        await db.categories.add(newCat);
-        setCategory(newCategoryName.trim());
-        setType(isIncome ? "recurring_income" : "recurring_expense");
-    } else {
-        setCategory("");
-    }
-    setNewCategoryPrompt(false);
-  };
-
-  const frequencies: { id: RecurringFrequency; label: string }[] = [
-    { id: "daily", label: "Daily" },
-    { id: "weekly", label: "Weekly" },
-    { id: "monthly", label: "Monthly" },
-    { id: "quarterly", label: "Quarterly" },
-    { id: "yearly", label: "Yearly" },
-    { id: "custom", label: "Custom" },
-  ];
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name || !amount || !nextDueDate) return;
-    if (initialItem?.id) {
-      await db.recurringItems.update(initialItem.id, {
-        name,
-        type,
-        amount: Number(amount),
-        frequency,
-        customIntervalDays:
-          frequency === "custom" ? Number(customIntervalDays) : undefined,
-        category,
-        nextDueDate: new Date(nextDueDate).toISOString(),
-        remindersEnabled,
-        notes,
-        receiptUrl,
-        updatedAt: Date.now(),
-      });
-      const updatedItem = await db.recurringItems.get(initialItem.id);
-      if (updatedItem) EventBus.emit("bill_edited", updatedItem);
-    } else {
-      const newItemId = uuidv4();
-      const newItem = {
-        id: newItemId,
-        name,
-        type,
-        amount: Number(amount),
-        frequency,
-        customIntervalDays:
-          frequency === "custom" ? Number(customIntervalDays) : undefined,
-        category,
-        nextDueDate: new Date(nextDueDate).toISOString(),
-        status: "active",
-        remindersEnabled,
-        notes,
-        receiptUrl,
-        createdAt: Date.now(),
-        updatedAt: Date.now(),
-      };
-      await db.recurringItems.add(newItem as any);
-      EventBus.emit("bill_created", newItem);
-    }
-    toast(initialItem?.id ? "Recurring payment updated" : "Recurring payment added", "success");
-    onClose(true);
-  };
-  return createPortal(
-    <motion.div
-      initial={{ opacity: 0, y: "100%" }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: "100%" }}
-      transition={{ type: "spring", damping: 25, stiffness: 200 }}
-      className="fixed inset-0 z-[100] flex flex-col h-full bg-background pb-[0px]"
-    >
-      {/* Fixed Blue Background */}
-      <div className="absolute top-0 left-0 right-0 h-[45vh] bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] z-0" />
-
-      <header className="flex items-center justify-between px-4 pt-safe-top-16 pb-4 z-20 w-full relative">
-        <div className="w-[44px] flex-shrink-0">
-          <motion.button
-            whileTap={{ scale: 0.9 }}
-            onClick={() => onClose(false)}
-            className="p-2 -ml-2 rounded-full hover:bg-surface/10 dark:hover:bg-white/10 transition-colors text-white/90 hover:text-white"
-          >
-            <ChevronLeft size={28} strokeWidth={2.5} />
-          </motion.button>
-        </div>
-        
-        <div className="flex-1 flex justify-center">
-          <span className="inline-block text-[11px] font-bold text-white uppercase tracking-widest bg-surface/20 dark:bg-[#0F1728]/72 px-3 py-1.5 rounded-full border border-white/20 dark:border-white/10 shadow-sm backdrop-blur-sm">
-            RECURRING
-          </span>
-        </div>
-
-        <div className="w-[44px] flex justify-end flex-shrink-0"></div>
-      </header>
-
-      <main className="flex-1 overflow-y-auto overflow-x-hidden z-10 flex flex-col relative">
-        <form id="add-recurring-form" onSubmit={handleSave} className="flex flex-col flex-1">
-          {/* Big Amount Area */}
-          <div className="pb-8 px-6 flex flex-col items-center text-white">
-            <div className="mt-2 flex items-center justify-center">
-              <span className="text-3xl font-semibold mr-1 text-white/90">
-                {getCurrencyConfig().symbol}
-              </span>
-              <input
-                type="number"
-                step="0.01"
-                required
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                style={{ width: `${Math.max(4, (amount?.toString() || "").length + 1.5)}ch` }}
-                className="bg-transparent text-[clamp(2.5rem,10vw,4rem)] font-bold focus:outline-none text-white text-center placeholder:text-white/50 border-none appearance-none shadow-none"
-                placeholder="0.00"
-              />
-            </div>
-          </div>
-
-          <div className="flex-1 px-4 pt-6 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] space-y-5 bg-background rounded-t-[40px] shadow-[0_-8px_30px_rgba(0,0,0,0.08)] relative z-20">
-            {/* Main Details */}
-            {/* Main Details */}
-            <div className="bg-surface p-4 rounded-[32px] border border-border shadow-sm flex flex-col space-y-6">
-              <div>
-                <label className="block text-[14px] font-bold text-text-secondary uppercase tracking-widest mb-3 ml-1">
-                  Type
-                </label>
-                <div className="flex bg-background p-1 rounded-2xl shadow-sm border border-border">
-                  {[
-                    { id: "expense", label: "Expense" },
-                    { id: "income", label: "Income" }
-                  ].map((v) => {
-                    const isActive = isIncome ? v.id === "income" : v.id === "expense";
-                    return (
-                      <button
-                        key={v.id}
-                        type="button"
-                        onClick={() => setType(v.id === "income" ? "recurring_income" : "subscription")}
-                        className={`flex-1 py-2 text-[14px] font-bold rounded-xl transition-all ${
-                          isActive
-                            ? "bg-surface dark:bg-white/15 text-text-primary dark:text-white shadow-sm border border-black/[0.04]"
-                            : "text-text-secondary hover:bg-black/5"
-                        }`}
-                      >
-                        {v.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[14px] font-semibold text-text-secondary mb-2 ml-1">
-                  Category
-                </label>
-                <select
-                  value={category}
-                  onChange={handleCategoryChange}
-                  required
-                  className="w-full min-w-0 px-5 py-4 bg-background border border-border rounded-2xl text-[17px] focus:outline-none focus:ring-2 focus:ring-primary/20 text-text-primary"
-                >
-                <option value="" disabled>
-                  Select Category
-                </option>
-                {categories.filter(c => !c.isArchived && (c.type === "both" || c.type === (isIncome ? "income" : "expense"))).map((c) => (
-                  <option key={c.id} value={c.name}>
-                    {c.name}
-                  </option>
-                ))}
-                <option value="___NEW___">+ Create New Category</option>
-              </select>
-              </div>
-            </div>
-            <div className="space-y-4">
-              {" "}
-              <input
-                type="text"
-                required
-                placeholder="Name (e.g. Netflix)"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full min-w-0 px-5 py-4 bg-background border border-border rounded-2xl text-[17px] focus:outline-none focus:ring-2 focus:ring-primary/20"
-              />{" "}
-              <div className="min-w-0">
-                <label className="block text-[14px] font-semibold text-text-secondary mb-2 ml-1">
-                  Attachment
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setShowReceiptPicker(true)}
-                  className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative"
-                >
-                  {receiptUrl ? (
-                    <img src={receiptUrl} alt="Receipt" className="max-h-full object-contain" />
-                  ) : (
-                    <>
-                      <Camera size={24} className="mb-2 text-text-secondary" />
-                      <span className="text-[14px] font-semibold text-text-secondary">Attach Receipt</span>
-                    </>
-                  )}
-                </button>
-              </div>{" "}
-              {/* Amount is now in the header */}
-              <div>
-                {" "}
-                <label className="block text-[14px] font-semibold text-text-secondary mb-2 ml-1">
-                  Frequency
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {frequencies.map((f) => {
-                    const isActive = frequency === f.id;
-                    return (
-                      <button
-                        key={f.id}
-                        type="button"
-                        onClick={() => setFrequency(f.id)}
-                        className={`
-                          relative flex flex-col items-center justify-center p-3 h-[48px] rounded-xl text-[13px] font-bold transition-all focus:outline-none border
-                          ${
-                            isActive
-                              ? "bg-brand-gradient text-black border-0 shadow-sm"
-                              : "bg-surface text-text-secondary border-border hover:text-text-primary"
-                          }
-                        `}
-                      >
-                        {f.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>{" "}
-              {frequency === "custom" && (
-                <div className="flex items-center space-x-3">
-                  {" "}
-                  <input
-                    type="number"
-                    required
-                    placeholder="Days"
-                    value={customIntervalDays}
-                    onChange={(e) => setCustomIntervalDays(e.target.value)}
-                    className="w-24 min-w-0 shrink-0 px-4 py-3 bg-background border border-border rounded-xl text-[15px] focus:outline-none focus:ring-2 focus:ring-primary/20"
-                  />{" "}
-                  <span className="text-[14px] text-text-secondary font-medium">
-                    Days interval
-                  </span>{" "}
-                </div>
-              )}{" "}
-              <div className="min-w-0">
-                <label className="block text-[14px] font-semibold text-text-secondary mb-2 ml-1">
-                  Next Due Date
-                </label>
-                <input
-                  type="datetime-local"
-                  required
-                  value={nextDueDate}
-                  onChange={(e) => setNextDueDate(e.target.value)}
-                  onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}
-                  className="w-full min-w-0 px-5 py-4 bg-background border border-border rounded-2xl text-[17px] focus:outline-none focus:ring-2 focus:ring-primary/20"
-                />
-              </div>{" "}
-
-
-              <div className="flex items-center justify-between p-4 bg-background border border-border rounded-2xl">
-                {" "}
-                <div className="flex items-center space-x-3 text-text-primary">
-                  {" "}
-                  {remindersEnabled ? (
-                    <Bell size={20} className="text-primary" />
-                  ) : (
-                    <BellOff size={20} className="text-text-secondary" />
-                  )}{" "}
-                  <span className="text-[15px] font-semibold">
-                    Reminders
-                  </span>{" "}
-                </div>{" "}
-                <button
-                  type="button"
-                  onClick={() => setRemindersEnabled(!remindersEnabled)}
-                  className={`w-12 h-7 rounded-full transition-colors relative flex items-center px-1 ${remindersEnabled ? "bg-brand-gradient border-transparent" : "bg-surface border border-border"}`}
-                >
-                  {" "}
-                  <motion.div
-                    layout
-                    className={`w-5 h-5 rounded-full shadow-sm ${remindersEnabled ? "bg-surface" : "bg-text-secondary"}`}
-                    animate={{ x: remindersEnabled ? 20 : 0 }}
-                    transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                  />{" "}
-                </button>{" "}
-              </div>{" "}
-              <textarea
-                placeholder="Notes"
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                className="w-full min-w-0 px-5 py-4 bg-background border border-border rounded-2xl text-[16px] placeholder:text-text-secondary/70 focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[100px]"
-              />{" "}
-              
-              <motion.button
-                whileTap={{ scale: 0.98 }}
-                type="submit"
-                className="w-full py-4 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[17px] shadow-sm mt-4"
-              >
-                Save Item
-              </motion.button>
-            </div>{" "}
-          </div>
-        </form>
-      </main>
-
-      {newCategoryPrompt && createPortal(
-        <div className="fixed inset-0 bg-black/60 z-[9999] flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="bg-surface w-full max-w-sm rounded-[24px] p-6 shadow-2xl border border-border">
-            <h3 className="text-xl font-bold text-text-primary mb-4">New Category</h3>
-            <input
-              type="text"
-              autoFocus
-              placeholder="Category Name"
-              value={newCategoryName}
-              onChange={(e) => setNewCategoryName(e.target.value)}
-              className="w-full px-4 py-3 bg-background border border-border rounded-xl text-[16px] focus:outline-none focus:ring-2 focus:ring-primary/50 text-text-primary mb-6"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  handleCreateNewCategory();
-                }
-              }}
-            />
-            <div className="flex justify-end space-x-3">
-              <Button 
-                variant="secondary"
-                type="button"
-                onClick={() => {
-                  setNewCategoryPrompt(false);
-                  setCategory("");
-                }}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="button"
-                onClick={handleCreateNewCategory}
-              >
-                Create
-              </Button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
-
-      {showReceiptPicker && (
-        <ReceiptSourcePicker
-          onClose={() => setShowReceiptPicker(false)}
-          onFileSelected={(file) => {
-            const reader = new FileReader();
-            reader.onloadend = () => {
-              setReceiptUrl(reader.result as string);
-              setShowReceiptPicker(false);
-            };
-            reader.readAsDataURL(file);
-          }}
-        />
-      )}
-    </motion.div>,
-    document.body
-  );
-}
 function RecurringDetailSheet({
   itemId,
   onClose,
@@ -802,9 +342,9 @@ function RecurringDetailSheet({
   itemId: string;
   onClose: () => void;
 }) {
+  const navigate = useNavigate();
   const item = useLiveQuery(() => db.recurringItems.get(itemId), [itemId]);
   const { toast } = useToast();
-  const [isEditing, setIsEditing] = useState(false);
 
   useEffect(() => {
     if (item?.isDeleted) {
@@ -846,16 +386,6 @@ function RecurringDetailSheet({
       toast("Skipped next occurrence", "success");
     } catch(e) { toast("Failed to skip", "error"); }
   };
-  if (isEditing) {
-    return (
-      <AddRecurringSheet
-        initialItem={item}
-        onClose={() => {
-          setIsEditing(false);
-        }}
-      />
-    );
-  }
   return (
     <>
       <SafeSheetLayout
@@ -895,27 +425,27 @@ function RecurringDetailSheet({
           </div>
         }
       >
-        <div className="space-y-6">
-          {" "}
+        <div className="flex flex-col gap-6">
+          
           <div className="bg-background rounded-[24px] p-6 text-center border border-border">
-            {" "}
+            
             <p className="text-[11px] font-bold text-text-secondary uppercase tracking-widest mb-2">
               Amount
-            </p>{" "}
+            </p>
             <h3
               className={`text-3xl font-black tracking-tight leading-none truncate px-4 ${item.type === "recurring_income" ? "text-success" : "text-text-primary"}`}
             >
-              {" "}
-              {formatCurrency(item.amount)}{" "}
-            </h3>{" "}
-          </div>{" "}
+              
+              {formatCurrency(item.amount)}
+            </h3>
+          </div>
           <div className="bg-background rounded-[24px] p-5 border border-border flex flex-col [&>div]:py-3 [&>div:first-child]:pt-0 [&>div:last-child]:pb-0 divide-y divide-border/50">
-            {" "}
+            
             <div className="flex justify-between items-center">
-              {" "}
+              
               <span className="text-[15px] text-text-secondary flex items-center">
                 <CalendarClock size={16} className="mr-2" /> Next Due Date
-              </span>{" "}
+              </span>
               <span className="text-[15px] font-semibold text-text-primary">
                 {new Date(item.nextDueDate).toLocaleDateString("en-US", {
                   month: "short",
@@ -924,43 +454,43 @@ function RecurringDetailSheet({
                   hour: "numeric",
                   minute: "2-digit",
                 })}
-              </span>{" "}
-            </div>{" "}
+              </span>
+            </div>
             <div className="flex justify-between items-center">
-              {" "}
+              
               <span className="text-[15px] text-text-secondary flex items-center">
                 <CheckCircle2 size={16} className="mr-2" /> Status
-              </span>{" "}
+              </span>
               <span
                 className={`text-[15px] font-bold capitalize ${item.status === "active" ? "text-success" : "text-warning"}`}
               >
                 {item.status}
-              </span>{" "}
-            </div>{" "}
+              </span>
+            </div>
             <div className="flex justify-between items-center">
-              {" "}
+              
               <span className="text-[15px] text-text-secondary flex items-center">
                 <Bell size={16} className="mr-2" /> Reminders
-              </span>{" "}
+              </span>
               <span className="text-[15px] font-semibold text-text-primary">
                 {item.remindersEnabled ? "On" : "Off"}
-              </span>{" "}
-            </div>{" "}
-          </div>{" "}
+              </span>
+            </div>
+          </div>
           {item.receiptUrl && (
             <div className="flex justify-center">
               <ReceiptViewer receiptUrl={item.receiptUrl} />
             </div>
-          )}{" "}
+          )}
           {item.notes && (
             <div className="bg-background rounded-[20px] p-4 border border-border">
-              {" "}
+              
               <span className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest block mb-2">
                 Notes
-              </span>{" "}
-              <p className="text-[15px] text-text-primary">{item.notes}</p>{" "}
+              </span>
+              <p className="text-[15px] text-text-primary">{item.notes}</p>
             </div>
-          )}{" "}
+          )}
           <div className="grid grid-cols-4 gap-2 pt-2">
             <button
               onClick={toggleStatus}
@@ -983,7 +513,7 @@ function RecurringDetailSheet({
               <span className="text-[11px] truncate w-full px-1">Skip Next</span>
             </button>
             <button
-              onClick={() => setIsEditing(true)}
+              onClick={() => { navigate('/recurring/edit/' + item.id); onClose(); }}
               className="flex flex-col items-center justify-center p-3 bg-surface text-text-primary rounded-[16px] border border-border font-bold transition-transform active:scale-95 min-w-0"
             >
               <Edit size={20} className="mb-1 shrink-0" />
@@ -993,10 +523,10 @@ function RecurringDetailSheet({
               onClick={deleteItem}
               className="flex flex-col items-center justify-center p-3 bg-danger-bg text-danger rounded-[16px] font-bold transition-transform active:scale-95 border border-transparent"
             >
-              {" "}
-              <Trash2 size={20} className="mb-1" />{" "}
-              <span className="text-[12px]">Delete</span>{" "}
-            </button>{" "}
+              
+              <Trash2 size={20} className="mb-1" />
+              <span className="text-[12px]">Delete</span>
+            </button>
           </div>
           
           <PaymentHistorySection itemId={item.id!} />
@@ -1021,7 +551,7 @@ function PaymentHistorySection({ itemId }: { itemId: string }) {
       <h4 className="text-[14px] font-bold text-text-secondary uppercase tracking-widest mb-4 ml-1">
         Payment History
       </h4>
-      <div className="space-y-3">
+      <div className="flex flex-col gap-3">
         {pastOccurrences.map(occ => (
           <div key={occ.id} className="flex justify-between items-center bg-background rounded-2xl p-4 border border-border">
             <div>

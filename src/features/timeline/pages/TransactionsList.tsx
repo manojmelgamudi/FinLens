@@ -50,6 +50,7 @@ import { useTransactionDisplayContext } from "@/src/features/timeline/utils/useT
 import { TransactionListItem } from "@/src/features/timeline/components/TransactionListItem";
 
 import { usePageState } from "@/src/features/core/hooks/usePageState";
+import { useScrollRestoration } from "@/src/features/core/hooks/useScrollRestoration";
 
 export function TransactionsList() {
   const allTransactions = useLiveQuery(() => db.transactions.orderBy("date").reverse().toArray(), []) || [];
@@ -66,6 +67,9 @@ export function TransactionsList() {
   const hasOpenedRef = React.useRef(false);
   const [lastDeletedId, setLastDeletedId] = useState<string | null>(null);
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
+  const mainRef = React.useRef<HTMLElement>(null);
+
+  useScrollRestoration("transactions-list", mainRef);
 
   useEffect(() => {
     if (location.state?.openEntityId && transactions.length > 0 && !hasOpenedRef.current) {
@@ -203,7 +207,7 @@ export function TransactionsList() {
   return (
     <div className="flex flex-col absolute inset-0 w-full bg-background overflow-hidden">
       {" "}
-      <header className="sticky top-0 z-30 flex flex-col pb-16 pt-safe-top-32">
+      <header className="sticky top-0 z-30 flex flex-col pb-16 pt-safe-top-16">
         <div className="absolute top-0 left-0 right-0 bottom-0 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] -z-10 pointer-events-none" />
         <div className="px-6 pb-2 flex items-center justify-between">
           <h1 className="text-[28px] font-bold text-white tracking-wide">
@@ -285,12 +289,9 @@ export function TransactionsList() {
         </div>
       </header>
       <main 
+        ref={mainRef}
         className="flex-1 min-h-0 overflow-y-auto no-scrollbar bg-surface z-40 relative rounded-t-[40px] -mt-12 pt-4 shadow-[0_-8px_30px_rgba(0,0,0,0.08)]"
         style={{ paddingBottom: "calc(72px + env(safe-area-inset-bottom, 0px) / 2)" }}
-        onScroll={(e) => {
-          const target = e.target as HTMLElement;
-          window.dispatchEvent(new CustomEvent("finlens-scroll", { detail: { scrollTop: target.scrollTop } }));
-        }}
       >
         {" "}
         {filteredTransactions.length === 0 ? (

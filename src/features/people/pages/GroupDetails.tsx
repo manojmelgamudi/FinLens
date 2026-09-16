@@ -84,7 +84,7 @@ export function GroupDetails() {
   const header = (
     <>
       <div className="bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] rounded-b-[40px] shadow-sm dark:shadow-[0_12px_32px_rgba(0,0,0,0.18)] relative overflow-hidden flex flex-col w-full text-white">
-      <header className="px-5 pt-safe-top-32 pb-4 flex items-center justify-between relative z-50 w-full">
+      <header className="px-5 pt-safe-top-16 pb-4 flex items-center justify-between relative z-50 w-full">
         <div className="flex items-center">
           <button
             onClick={() => navigate(-1)}
