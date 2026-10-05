@@ -110,9 +110,9 @@ export function Home() {
       const finalName = sanitizeName(localPrefName) || sanitizeName(authDisplayName);
 
       if (finalName) {
-        setGreetingText(`${prefix}, ${finalName}`);
+        setGreetingText(`${prefix}, ${finalName} 👋`);
       } else {
-        setGreetingText(prefix);
+        setGreetingText(`${prefix} 👋`);
       }
     };
 
@@ -222,7 +222,7 @@ export function Home() {
     <AppLayout className="bg-background !px-0 overscroll-y-none" hideBottomNav={false}>
       {/* Top Header Section with Dynamic Gradient Background */}
       <div className="relative w-full z-0 mb-4 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] rounded-b-[40px] shadow-sm dark:shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
-         <div className="relative z-10 w-full pt-safe-top-16 pb-8">
+         <div className="relative z-10 w-full pt-safe-top-56 pb-8">
           {/* Top Bar */}
           <div className="flex items-start justify-between px-6 mb-8 gap-4">
             <div className="flex flex-col flex-1 min-w-0">

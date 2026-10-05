@@ -180,6 +180,31 @@
     -webkit-tap-highlight-color: transparent;
   }
   
+  @media (display-mode: standalone) {
+    html {
+      /* 
+       * Force iOS system UI (status bar safe area) to use dark material in PWA mode.
+       * iOS relies on the root element's color-scheme to tint the translucent status bar.
+       */
+      color-scheme: dark;
+    }
+    html:not(.dark) body {
+      /* Restore light color-scheme for app content (inputs, scrollbars) in light theme */
+      color-scheme: light;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: env(safe-area-inset-top, 0px);
+      background: var(--brand-gradient);
+      z-index: 999999;
+      pointer-events: none;
+    }
+  }
+  
   /* Hide number input arrows globally */
   input[type="number"]::-webkit-inner-spin-button,
   input[type="number"]::-webkit-outer-spin-button {
@@ -196,6 +221,11 @@
 
   * {
     @apply border-border;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    user-drag: none;
   }
 
   body {
@@ -203,14 +233,11 @@
     background: hsl(var(--bg-primary));
     overscroll-behavior-y: none;
     overscroll-behavior-x: none;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
   }
 
-  input, textarea {
-    user-select: auto;
+  input, textarea, [contenteditable="true"] {
     -webkit-user-select: auto;
+    user-select: auto;
   }
 
   #root {
@@ -391,4 +418,13 @@
 }
 .pt-safe-top-32 {
   padding-top: calc(env(safe-area-inset-top, 0px) + 32px);
+}
+
+
+
+.pt-safe-top-48 {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 48px);
+}
+.pt-safe-top-56 {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 56px);
 }

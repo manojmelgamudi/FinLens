@@ -137,7 +137,7 @@ export function People() {
     <div className="bg-background">
       <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] pb-6 shadow-sm dark:shadow-[0_12px_32px_rgba(0,0,0,0.18)] rounded-b-[32px]">
         {" "}
-        <div className="px-6 pt-safe-top-16 pb-2 flex items-center justify-between z-0">
+        <div className="px-6 pt-safe-top-56 pb-2 flex items-center justify-between z-0">
           <h1 className="text-[28px] font-bold text-white tracking-wide">
             People & Groups
           </h1>{" "}
@@ -149,7 +149,7 @@ export function People() {
                 openCreateGroupSheet();
               }
             }}
-            className="p-2.5 bg-surface/20 dark:bg-[#0F1728]/72 dark:backdrop-blur-md dark:border dark:border-white/10 text-white rounded-full hover:bg-surface/30 dark:hover:bg-white/10 transition-colors"
+            className="p-2.5 bg-surface/20 dark:bg-black/20 dark:backdrop-blur-md dark:border dark:border-white/10 text-white rounded-full hover:bg-surface/30 dark:hover:bg-white/10 transition-colors"
           >
             {" "}
             {viewMode === "people" ? (
@@ -163,7 +163,7 @@ export function People() {
         <div className="space-y-4 z-10">
           {/* Toggle between People and Groups */}
           <div className="px-6">
-            <div className="flex bg-white/20 dark:bg-[#0F1728]/72 dark:border dark:border-white/10 rounded-[20px] p-[4px] backdrop-blur-md">
+            <div className="flex bg-white/20 dark:bg-black/20 dark:border dark:border-white/10 rounded-[20px] p-[4px] backdrop-blur-md">
               <button 
                 onClick={() => setViewMode("people")} 
                 className={`flex-1 py-1.5 text-[15px] font-bold rounded-[16px] transition-colors ${viewMode === "people" ? "bg-white/30 dark:bg-white/20 text-white shadow-sm" : "text-white/90 hover:text-white hover:bg-white/10 font-semibold"}`}

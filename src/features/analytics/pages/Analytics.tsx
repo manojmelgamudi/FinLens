@@ -40,7 +40,7 @@ export function Analytics() {
   const analytics = useAnalyticsEngine(period);
 
   const header = (
-    <header className="relative w-full overflow-visible pt-safe-top-16 pb-16 px-5 flex flex-col space-y-4">
+    <header className="relative w-full overflow-visible pt-safe-top-56 pb-16 px-5 flex flex-col space-y-4">
       {/* Background Layer */}
       <div className="absolute inset-0 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 shadow-sm z-0" />
 
@@ -53,45 +53,9 @@ export function Analytics() {
         </div>
       </div>
 
-      {/* Bottom Row: Period Selector & Tabs */}
+      {/* Bottom Row: Tabs */}
       <div className="relative z-[60] flex items-center space-x-2 mb-1 overflow-x-auto no-scrollbar w-full rounded-full">
-        {/* Period Selector */}
-        <div className="relative flex-shrink-0">
-          <button 
-            onClick={() => setShowPeriodMenu(!showPeriodMenu)}
-            className="relative flex items-center justify-center space-x-2 bg-white/20 dark:bg-black/20 hover:bg-white/30 dark:hover:bg-white/10 backdrop-blur-md h-[36px] px-4 rounded-full text-[13px] font-medium tracking-wide text-white active:scale-[0.96] transition-all duration-100 ease-out border border-transparent dark:border-white/10"
-          >
-            <CalendarIcon size={14} strokeWidth={2.5} />
-            <span className="whitespace-nowrap">{period}</span>
-            <ChevronDown size={14} strokeWidth={3} className="opacity-70 ml-1" />
-          </button>
 
-          {showPeriodMenu && (
-            <>
-              <div 
-                className="fixed inset-0 z-40" 
-                onClick={() => setShowPeriodMenu(false)}
-              />
-              <div className="absolute left-0 mt-2 w-full min-w-[12rem] bg-surface border border-border rounded-3xl shadow-xl z-50 overflow-hidden py-2 text-text-primary">
-                {PERIODS.map(p => (
-                  <button
-                    key={p}
-                    onClick={() => {
-                      setPeriod(p);
-                      setShowPeriodMenu(false);
-                    }}
-                    className={`w-full text-left px-4 py-2 text-[14px] ${period === p ? 'text-blue-600 font-bold bg-blue-50 dark:bg-blue-500/15' : 'text-text-secondary font-medium hover:bg-background'}`}
-                  >
-                    {p}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-
-        {/* Separator / Spacer */}
-        <div className="w-px h-6 bg-white/20 dark:bg-white/10 flex-shrink-0 mx-1"></div>
 
         {/* Tabs */}
         {TABS.map((tab) => (
@@ -128,8 +92,8 @@ export function Analytics() {
         <>
           {activeTab === "Overview" && <OverviewTab analytics={analytics} />}
           {activeTab === "Spending" && <SpendingTab spending={analytics.spending} budget={analytics.budget} transactions={analytics.transactions} insights={analytics.insights} />}
-          {activeTab === "Cash Flow" && <CashFlowTab cashFlow={analytics.cashFlow} insights={analytics.insights} />}
-          {activeTab === "Wealth" && <WealthTab wealth={analytics.wealth} insights={analytics.insights} />}
+          {activeTab === "Cash Flow" && <CashFlowTab cashFlow={analytics.cashFlow} />}
+          {activeTab === "Wealth" && <WealthTab wealth={analytics.wealth} />}
         </>
       )}
 
