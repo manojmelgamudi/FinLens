@@ -325,7 +325,7 @@ export function TransactionsList() {
                       transition={{ type: "spring", stiffness: 450, damping: 35, mass: 0.8 }}
                       className="mb-2 last:mb-0"
                     >
-                      <div className={`px-4 pb-2 bg-background/50 border-b border-border text-[14px] font-bold text-text-primary sticky top-[0px] z-20 backdrop-blur-md ${groupIndex === 0 ? 'pt-6' : 'pt-2'}`}>
+                      <div className={`px-4 pb-2 bg-background/50 border-b border-border text-[14px] font-bold text-text-primary sticky top-[0px] z-20 backdrop-blur-md ${groupIndex === 0 ? 'pt-6 text-center' : 'pt-2 text-left'}`}>
                         {date}
                       </div>
                       <motion.div layout="position" className="flex flex-col">
