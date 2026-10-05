@@ -6,6 +6,7 @@ import { Button } from "@/src/features/core/components/Button";
 import { useAuth } from "@/src/features/auth/context/AuthContext";
 import { usePWAInstall } from "@/src/features/pwa/hooks/usePWAInstall";
 import { Capacitor } from "@capacitor/core";
+import { isNativeApp } from "@/src/native";
 
 interface OnboardingProps {
   onComplete: () => void;
@@ -443,7 +444,9 @@ export function Onboarding({ onComplete }: OnboardingProps) {
   );
 
   const pages = [...basePages];
-  pages.splice(pages.length - 1, 0, androidWidgetPage);
+  if (isNativeApp()) {
+    pages.splice(pages.length - 1, 0, androidWidgetPage);
+  }
 
   const nextStep = () => {
     if (currentStep < pages.length - 1) {
