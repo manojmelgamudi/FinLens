@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Bell, X, ShieldCheck } from "lucide-react";
-import { isNativeApp } from "@/src/native/platform";
+import { isNativeApp, isPWA } from "@/src/native/platform";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { Capacitor } from "@capacitor/core";
 import { useNotificationSettings } from "../store/NotificationSettingsStore";
@@ -13,18 +13,25 @@ export function NotificationOnboardingModal() {
 
   useEffect(() => {
     const checkAndShow = async () => {
-      if (!isNativeApp()) return;
+      if (!isNativeApp() && !isPWA()) return;
       
       const hasSeenOnboarding = localStorage.getItem("finlens_notification_onboarding_seen");
       if (hasSeenOnboarding === "true") return;
       let permStatus = "notDetermined";
-      if (Capacitor.getPlatform() === 'ios') {
-        const { FinLensNotificationScheduler } = await import('../services/FinLensNotificationSchedulerPlugin');
-        const perm = await FinLensNotificationScheduler.getPermissionStatus();
-        permStatus = perm.status;
-      } else {
+      
+      if (isNativeApp()) {
         const perm = await LocalNotifications.checkPermissions();
         permStatus = perm.display;
+      } else if (isPWA()) {
+        const { NotificationPermissionService } = await import('../services/NotificationPermissionService');
+        const status = NotificationPermissionService.getPermissionStatus();
+        if (status === "default") {
+          permStatus = "notDetermined";
+        } else if (status === "granted") {
+          permStatus = "granted";
+        } else {
+          permStatus = "denied";
+        }
       }
       
       // Only show if we haven't requested permission yet
@@ -40,21 +47,18 @@ export function NotificationOnboardingModal() {
     setShow(false);
     localStorage.setItem("finlens_notification_onboarding_seen", "true");
     
+    let isGranted = false;
     if (isNativeApp()) {
-      let isGranted = false;
-      if (Capacitor.getPlatform() === 'ios') {
-        const { FinLensNotificationScheduler } = await import('../services/FinLensNotificationSchedulerPlugin');
-        const perm = await FinLensNotificationScheduler.requestPermission();
-        isGranted = perm.granted;
-      } else {
-        const perm = await LocalNotifications.requestPermissions();
-        isGranted = perm.display === "granted";
-      }
+      const perm = await LocalNotifications.requestPermissions();
+      isGranted = perm.display === "granted";
+    } else if (isPWA()) {
+      const { NotificationPermissionService } = await import('../services/NotificationPermissionService');
+      isGranted = await NotificationPermissionService.requestPermission();
+    }
 
-      if (isGranted) {
-        updateSettings({ pushNotifications: true, paymentReminders: true });
-        await PaymentReminderSync.syncUpcomingPaymentReminders();
-      }
+    if (isGranted) {
+      updateSettings({ pushNotifications: true, paymentReminders: true });
+      await PaymentReminderSync.syncUpcomingPaymentReminders();
     }
   };
 
@@ -79,12 +83,7 @@ export function NotificationOnboardingModal() {
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-[340px] bg-surface rounded-[32px] p-6 shadow-2xl z-[210] border border-border"
           >
-            <button
-              onClick={handleDismiss}
-              className="absolute top-4 right-4 p-2 text-text-secondary hover:bg-border rounded-full transition-colors"
-            >
-              <X size={20} />
-            </button>
+
 
             <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center mb-5 mx-auto shadow-lg shadow-blue-500/20">
               <Bell size={32} className="text-white" />
