@@ -207,7 +207,7 @@ export function TransactionsList() {
   return (
     <div className="flex flex-col absolute inset-0 w-full bg-background overflow-hidden">
       {" "}
-      <header className="sticky top-0 z-30 flex flex-col pb-16 pt-safe-top-56 relative">
+      <header className="sticky top-0 z-30 flex flex-col pb-16 pt-safe-top-48 relative">
         <div className="absolute top-0 left-0 right-0 bottom-0 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] -z-10 pointer-events-none" />
         <div className="px-6 pb-2 flex items-center justify-between">
           <h1 className="text-[28px] font-bold text-white tracking-wide">
