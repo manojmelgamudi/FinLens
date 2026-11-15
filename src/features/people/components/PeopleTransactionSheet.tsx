@@ -19,6 +19,7 @@ import { Person,
 } from "@/src/features/core/types/types";
 import { TransactionDisplayIcon } from "@/src/features/timeline/components/TransactionDisplayIcon";
 import { ReceiptSourcePicker } from "@/src/features/core/components/ReceiptSourcePicker";
+import { CategorySelect } from "../../categories/components/CategorySelect";
 import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
 import { FieldLabel } from "@/src/features/core/components/FieldLabel";
 import { formatCurrency, getCurrencyConfig } from "@/src/features/core/utils/utils";
@@ -82,7 +83,7 @@ export function PeopleTransactionSheet({
   >("lend");
   const [selectedLoanId, setSelectedLoanId] = useState<string | null>(null);
   const [amount, setAmount] = useState("");
-  const [date, setDate] = useState(() => DateUtils.getLocalDatetimeInput(new Date().toISOString()));
+  const [date, setDate] = useState(() => DateUtils.getLocalDatetimeInput(new Date().toISOString()).slice(0, 10));
   const [note, setNote] = useState("");
   const [receiptUrl, setReceiptUrl] = useState("");
   /* Repayment State */ const [repaymentType, setRepaymentType] = useState<
@@ -637,11 +638,15 @@ export function PeopleTransactionSheet({
                     Transaction Date
                   </label>{" "}
                   <input
-                    type="datetime-local"
+                    type="date"
                     required
-                    max={DateUtils.getLocalDatetimeInput(new Date().toISOString())}
+                    max={DateUtils.getLocalDatetimeInput(new Date().toISOString()).slice(0, 10)}
                     value={date}
-                    onChange={(e) => setDate(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val && val > DateUtils.getLocalDatetimeInput(new Date().toISOString()).slice(0, 10)) return;
+                      setDate(val);
+                    }}
                     onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}
                     className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px]"
                   />{" "}
@@ -665,17 +670,12 @@ export function PeopleTransactionSheet({
                 <FieldLabel className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1" required>
                   Category
                 </FieldLabel>
-                <select
-                  required
+                <CategorySelect
                   value={selectedCategory}
-                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  onChange={(e: any) => setSelectedCategory(e.target.value)}
+                  type={txType === "borrow" ? "income" : "expense"}
                   className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px]"
-                >
-                  <option value="" disabled>Select Category</option>
-                  {sortedCategories.map((c) => (
-                    <option key={c.id} value={c.name}>{c.name}</option>
-                  ))}
-                </select>
+                />
               </div>
 
               <div>
@@ -708,7 +708,7 @@ export function PeopleTransactionSheet({
                         Due Date
                       </label>{" "}
                       <input
-                        type="datetime-local"
+                        type="date"
                         value={dueDate}
                         onChange={(e) => setDueDate(e.target.value)}
                         onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}
@@ -781,7 +781,7 @@ export function PeopleTransactionSheet({
                           EMI Start Date (Optional)
                         </label>{" "}
                         <input
-                          type="datetime-local"
+                          type="date"
                           value={emiStartDate}
                           onChange={(e) => setEmiStartDate(e.target.value)}
                           onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}
@@ -855,7 +855,7 @@ export function PeopleTransactionSheet({
                           EMI Start Date (Optional)
                         </label>{" "}
                         <input
-                          type="datetime-local"
+                          type="date"
                           value={emiStartDate}
                           onChange={(e) => setEmiStartDate(e.target.value)}
                           onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}

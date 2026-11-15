@@ -6,10 +6,9 @@ import { calculatePercentageChange } from "../../utils/periodUtils";
 
 interface SpendingChangeProps {
   categories: CategorySpend[];
-  onSelectCategory: (categoryId: string) => void;
 }
 
-export function SpendingChange({ categories, onSelectCategory }: SpendingChangeProps) {
+export function SpendingChange({ categories }: SpendingChangeProps) {
   // Find categories with the biggest absolute difference in spending
   const categoriesWithDiff = categories.map(cat => ({
     ...cat,
@@ -32,10 +31,9 @@ export function SpendingChange({ categories, onSelectCategory }: SpendingChangeP
           const pct = calculatePercentageChange(cat.amount, cat.previousAmount);
           
           return (
-            <button 
+            <div 
               key={cat.categoryId}
-              onClick={() => onSelectCategory(cat.categoryId)}
-              className="w-full flex items-center justify-between active:scale-[0.98] transition-transform text-left"
+              className="w-full flex items-center justify-between text-left"
             >
               <div className="flex items-center space-x-2">
                 <div className={`w-8 h-8 rounded-full flex items-center justify-center ${isIncrease ? 'bg-danger/10 text-danger' : 'bg-success/10 text-success'}`}>
@@ -53,7 +51,7 @@ export function SpendingChange({ categories, onSelectCategory }: SpendingChangeP
                   </span>
                 )}
               </div>
-            </button>
+            </div>
           );
         })}
       </div>

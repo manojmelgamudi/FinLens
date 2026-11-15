@@ -121,7 +121,11 @@ export function ImportTransactionEditor({ candidate, onSave, onCancel }: ImportT
             type="date" 
             value={date}
             max={today}
-            onChange={(e) => setDate(e.target.value)}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (val && val > today) return;
+              setDate(val);
+            }}
             className={`w-full bg-card-bg border rounded-[16px] h-[60px] px-4 text-[16px] font-semibold text-text-primary outline-none transition-colors ${candidate.fieldStatus.date.isMissing || (candidate.fieldStatus.date.confidence ?? 1) < 0.8 ? 'border-orange-500/50 focus:border-orange-500' : 'border-border-color focus:border-primary'}`}
           />
         </div>

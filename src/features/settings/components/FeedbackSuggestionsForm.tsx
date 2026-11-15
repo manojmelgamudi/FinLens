@@ -104,13 +104,12 @@ export function FeedbackSuggestionsForm({ onClose }: FeedbackSuggestionsFormProp
 
   return (
     <AppLayout
-      hideBottomNav
       disableScrollRestore
       className="bg-background pb-4 px-5 py-6"
       header={
         <div className="bg-background">
           <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
-            <div className="px-6 pt-safe-top-32 pb-6 flex items-center">
+            <div className="px-6 pt-safe-top-8 pb-6 flex items-center">
               <button
                 onClick={onClose}
                 className="p-2 -ml-2 mr-2 text-white hover:bg-surface/20 rounded-full transition-colors"

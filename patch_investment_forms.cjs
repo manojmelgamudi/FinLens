@@ -1,57 +1,53 @@
 const fs = require('fs');
-const glob = require('glob');
 
-const files = glob.sync('src/features/investments/components/forms/*Form.tsx');
+const forms = [
+  'src/features/investments/components/forms/GoldForm.tsx',
+  'src/features/investments/components/forms/RealEstateForm.tsx',
+  'src/features/investments/components/forms/FixedIncomeForm.tsx',
+  'src/features/investments/components/forms/MarketInvestmentForm.tsx',
+  'src/features/investments/components/forms/RetirementForm.tsx'
+];
 
-for (const file of files) {
-  let content = fs.readFileSync(file, 'utf-8');
+// Target fields (some forms might not have all)
+// Amount (Total Cost / Invested Amount)
+// Asset Name (Transaction Name)
+// Date (Investment Date / Date)
+// Category (Category)
+// Account (N/A)
+// Tags (N/A)
+// Due Date (N/A)
+// Attach Receipt (Attachment)
+
+function reorderForm(filePath) {
+  let content = fs.readFileSync(filePath, 'utf8');
+
+  // We find the two main containers:
+  // 1. <div className="bg-surface p-4 rounded-[32px] border border-border shadow-sm flex flex-col gap-6">
+  // 2. <div className="flex flex-col gap-4">
   
-  if (!content.includes('Camera')) {
-    content = content.replace(/import {/, 'import { Camera } from "lucide-react";\nimport {');
+  const topStartStr = '<div className="bg-surface p-4 rounded-[32px] border border-border shadow-sm flex flex-col gap-6">';
+  const topStart = content.indexOf(topStartStr);
+  const bottomStartStr = '<div className="flex flex-col gap-4">';
+  const bottomStart = content.indexOf(bottomStartStr, topStart);
+  
+  if (topStart === -1 || bottomStart === -1) {
+    console.log(`Could not find containers in ${filePath}`);
+    return;
   }
   
-  if (!content.includes('receiptUrl')) {
-    const stateTarget = `  const [notes, setNotes] = useState(editingInvestment?.notes || "");`;
-    const newState = stateTarget + `\n  const [receiptUrl, setReceiptUrl] = useState(editingInvestment?.receiptUrl || "");`;
-    content = content.replace(stateTarget, newState);
-    
-    const uiTarget = `        {/* Notes */}`;
-    const newUI = `        {/* Attachment */}
-        <div>
-          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">
-            Attachment
-          </label>
-          <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative">
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) {
-                  const reader = new FileReader();
-                  reader.onloadend = () => setReceiptUrl(reader.result as string);
-                  reader.readAsDataURL(file);
-                }
-              }}
-            />
-            {receiptUrl ? (
-              <img src={receiptUrl} alt="Receipt" className="max-h-full object-contain" />
-            ) : (
-              <>
-                <Camera size={24} className="mb-2 text-text-secondary" />
-                <span className="text-[14px] font-semibold text-text-secondary">Attach Receipt</span>
-              </>
-            )}
-          </label>
-        </div>
-        ` + uiTarget;
-    content = content.replace(uiTarget, newUI);
-    
-    // update submission
-    content = content.replace(/notes,\n/g, 'notes,\n        receiptUrl,\n');
+  const bottomEnd = content.indexOf('</div>\n\n      {showReceiptPicker', bottomStart);
+  
+  if (bottomEnd === -1) {
+    console.log(`Could not find bottomEnd in ${filePath}`);
+    return;
   }
   
-  fs.writeFileSync(file, content);
+  const topContent = content.substring(topStart + topStartStr.length, bottomStart - 12);
+  const bottomContent = content.substring(bottomStart + bottomStartStr.length, bottomEnd);
+  
+  const combinedContent = topContent + '\n' + bottomContent;
+  
+  // We need to split the combinedContent into independent blocks.
+  // We can do this by splitting on "<div>" or "<div className="grid" or "{!editingInvestment && ("
+  // But parsing JSX with Regex is hard.
 }
-console.log("Patched all investment forms");

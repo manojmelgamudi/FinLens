@@ -9,7 +9,9 @@ export function initializeAppLifecycle(
   if (!isNativeApp()) return;
 
   App.addListener('appStateChange', ({ isActive }) => {
-    if (isActive && onResume) onResume();
+    if (isActive) {
+      if (onResume) onResume();
+    }
     if (!isActive && onPause) onPause();
   });
 

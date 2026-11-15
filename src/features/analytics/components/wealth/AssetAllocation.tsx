@@ -1,11 +1,9 @@
 import React from "react";
 import { formatCurrency } from "@/src/features/core/utils/utils";
 import { WealthAnalyticsResult } from "../../utils/wealthAnalytics";
-import { ChevronRight } from "lucide-react";
 
 interface AssetAllocationProps {
   wealth: WealthAnalyticsResult;
-  onViewAll?: () => void;
 }
 
 const ALLOCATION_COLORS = [
@@ -18,7 +16,7 @@ const ALLOCATION_COLORS = [
   "bg-text-tertiary",
 ];
 
-export function AssetAllocation({ wealth, onViewAll }: AssetAllocationProps) {
+export function AssetAllocation({ wealth }: AssetAllocationProps) {
   if (wealth.totalAssets === 0) return null;
 
   // Build complete asset allocation
@@ -82,15 +80,6 @@ export function AssetAllocation({ wealth, onViewAll }: AssetAllocationProps) {
         ))}
       </div>
       
-      {onViewAll && (
-        <button 
-          onClick={onViewAll}
-          className="w-full mt-2 flex items-center justify-center space-x-1 text-[14px] font-semibold text-primary py-2 active:scale-95 transition-transform"
-        >
-          <span>View All</span>
-          <ChevronRight size={16} />
-        </button>
-      )}
     </section>
   );
 }

@@ -16,6 +16,8 @@ import {
   User,
   Repeat,
   Clock,
+  Check,
+  CalendarClock,
 } from "lucide-react";
 import { motion } from "motion/react";
 import { db } from "@/src/features/core/db/db";
@@ -25,6 +27,8 @@ import { EventBus } from "@/src/features/core/services/EventBus";
 import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
 import { Button } from "@/src/features/core/components/Button";
 import { ReceiptSourcePicker } from "@/src/features/core/components/ReceiptSourcePicker";
+import { CategorySelect } from "../../categories/components/CategorySelect";
+import { useStrictScrollBoundary } from "@/src/features/core/hooks/useStrictScrollBoundary";
 const TYPE_LABELS: Record<string, string> = {
   expense: "Expense",
   income: "Income",
@@ -55,6 +59,9 @@ export function AddTransaction() {
   const location = useLocation();
   const { id } = useParams();
   const [searchParams] = useSearchParams();
+  const pageContainerRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLElement>(null);
+  useStrictScrollBoundary(scrollContainerRef, pageContainerRef);
   const [amount, setAmount] = useState("");
   const [type, setType] = useState<TransactionType>("expense");
   const isIncomeLike = [
@@ -76,7 +83,7 @@ export function AddTransaction() {
     const d = new Date();
     return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
       .toISOString()
-      .slice(0, 16);
+      .slice(0, 10); // YYYY-MM-DD
   });
   const [dueDate, setDueDate] = useState(searchParams.get("dueDate") || "");
   const [tagsInput, setTagsInput] = useState("");
@@ -130,8 +137,8 @@ export function AddTransaction() {
           setToAccountId(t.toAccountId || "");
           setPersonId(t.personId || "");
           setNote(t.note || "");
-          setDate(toLocalDatetime(t.date));
-          setDueDate(t.dueDate ? toLocalDatetime(t.dueDate) : "");
+          setDate(toLocalDatetime(t.date).slice(0, 10));
+          setDueDate(t.dueDate ? toLocalDatetime(t.dueDate).slice(0, 10) : "");
           setTagsInput(t.tags ? t.tags.join(", ") : "");
           setReceiptUrl(t.receiptUrl || "");
         }
@@ -175,7 +182,7 @@ export function AddTransaction() {
         }
         if (payload.note) setNote(payload.note);
         if (payload.date) {
-           setDate(toLocalDatetime(payload.date));
+           setDate(toLocalDatetime(payload.date).slice(0, 10));
         }
         
         // Clear state so it doesn't loop on refresh
@@ -263,7 +270,8 @@ export function AddTransaction() {
     reader.readAsDataURL(file);
   };
   return (
-    <div className="flex flex-col h-full bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] text-white relative">
+    <div ref={pageContainerRef} className="flex flex-col absolute inset-0 w-full h-full bg-surface text-white z-0 overflow-hidden overscroll-none">
+      <div className="absolute top-0 left-0 right-0 h-[400px] bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] pointer-events-none -z-10" />
       {" "}
       <header 
         className="flex items-center justify-between px-4 pb-4 z-10 w-full"
@@ -280,7 +288,7 @@ export function AddTransaction() {
         </div>
 
         <div className="flex-1 flex justify-center">
-          <span className="inline-block text-[11px] font-bold text-white uppercase tracking-widest bg-surface/20 dark:bg-[#0F1728]/72 px-3 py-1.5 rounded-full border border-white/20 dark:border-white/10 shadow-sm backdrop-blur-sm">
+          <span className="inline-block text-[11px] font-bold text-white uppercase tracking-widest bg-surface/20 dark:bg-black/20 px-3 py-1.5 rounded-full border border-white/20 dark:border-white/10 shadow-sm backdrop-blur-sm">
             {TYPE_LABELS[type] || (type ? type.replace(/_/g, ' ') : "TRANSACTION")}
           </span>
         </div>
@@ -297,7 +305,7 @@ export function AddTransaction() {
           )}
         </div>
       </header>{" "}
-      <main className="flex-1 overflow-y-auto overflow-x-hidden z-0 flex flex-col">
+      <main ref={scrollContainerRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-y-contain overscroll-none z-0 flex flex-col">
         {" "}
         <form onSubmit={handleSubmit} className="flex flex-col flex-1">
           {" "}
@@ -321,83 +329,114 @@ export function AddTransaction() {
               />{" "}
             </div>{" "}
           </div>{" "}
-          <div className="flex-1 px-4 pt-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] space-y-5 bg-surface dark:bg-[#0f1728]/95 dark:backdrop-blur-xl rounded-t-[32px] border-t border-border dark:border-white/10 shadow-[0_-8px_30px_rgba(0,0,0,0.05)]">
+          <div className="flex-1 px-4 pt-6 pb-[max(16px,calc(env(safe-area-inset-bottom,0px)+8px))] space-y-5 bg-surface dark:bg-[#0f1728]/95 dark:backdrop-blur-xl rounded-t-[32px] border-t border-border dark:border-white/10 shadow-[0_-8px_30px_rgba(0,0,0,0.05)] relative">
             {" "}
-            {/* Main Details */}{" "}
+            {/* Main Details */}
             <div className="bg-background dark:bg-[#161E30]/75 p-2 rounded-[32px] border border-border dark:border-white/10 shadow-sm flex flex-col divide-y divide-border/50 dark:divide-white/5">
-              {" "}
+              {/* Transaction Name (Notes) */}
+              <div className="flex px-4 py-3">
+                <AlignLeft size={20} className="text-text-secondary mr-4 mt-0.5" />
+                <textarea
+                  placeholder="Transaction Label / Notes *"
+                  rows={2}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  className="flex-1 bg-transparent border-none focus:outline-none text-[16px] text-text-primary placeholder:text-text-secondary/60 resize-none"
+                />
+              </div>
+
+              {/* Date */}
               <div className="flex items-center px-4 py-3">
-                {" "}
-                <Hash size={20} className="text-text-secondary mr-4" />{" "}
-                <select
+                <Calendar size={20} className="text-text-secondary mr-4" />
+                <input
+                  type="date"
+                  max={getLocalTodayDate()}
                   required
+                  value={date}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (val && val > getLocalTodayDate()) return;
+                    setDate(val);
+                  }}
+                  onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}
+                  className={`flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium ${!date ? "text-text-secondary/60" : "text-text-primary"}`}
+                />
+              </div>
+
+              {/* Category */}
+              <div className="flex items-center px-4 py-3">
+                <Hash size={20} className="text-text-secondary mr-4" />
+                <CategorySelect
                   value={category}
                   onChange={handleCategoryChange}
-                  className={`flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium ${!category ? "text-text-secondary/60" : "text-text-primary"}`}
-                >
-                  <option value="" disabled>Select Category</option>
-                  {filteredCategories.map(c => (
-                    <option key={c.id} value={c.name}>{c.name}</option>
-                  ))}
-                  <option value="___NEW___">+ Create New Category</option>
-                </select>{" "}
-              </div>{" "}
+                  type={type}
+                  allowNew={true}
+                  className={`flex-1 bg-transparent border-none text-[17px] font-medium ${!category ? "text-text-secondary/60" : "text-text-primary"}`}
+                />
+              </div>
+
+              {/* Account (From) */}
               {showAccount && (
                 <div className="flex items-center px-4 py-3">
-                  {" "}
-                  <Wallet size={20} className="text-text-secondary mr-4" />{" "}
+                  <Wallet size={20} className="text-text-secondary mr-4" />
                   <select
                     value={accountId}
                     onChange={(e) => setAccountId(e.target.value)}
                     className={`flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium ${!accountId ? "text-text-secondary/60" : "text-text-primary"}`}
                   >
-                    {" "}
-                    <option value="">
-                      Select Account {type === "transfer" ? "(From)" : ""}
-                    </option>{" "}
+                    <option value="">Select Account {type === "transfer" ? "(From)" : ""}</option>
                     {accounts.map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.name}
-                      </option>
-                    ))}{" "}
-                  </select>{" "}
+                      <option key={a.id} value={a.id}>{a.name}</option>
+                    ))}
+                  </select>
                 </div>
-              )}{" "}
+              )}
+
+              {/* Account (To) */}
               {type === "transfer" && (
                 <div className="flex items-center px-4 py-3">
-                  {" "}
-                  <Wallet size={20} className="text-text-secondary mr-4" />{" "}
+                  <Wallet size={20} className="text-text-secondary mr-4" />
                   <select
                     value={toAccountId}
                     onChange={(e) => setToAccountId(e.target.value)}
                     className={`flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium ${!toAccountId ? "text-text-secondary/60" : "text-text-primary"}`}
                   >
-                    {" "}
-                    <option value="" disabled>
-                      Select Account (To)
-                    </option>{" "}
+                    <option value="" disabled>Select Account (To)</option>
                     {accounts.map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.name}
-                      </option>
-                    ))}{" "}
-                  </select>{" "}
+                      <option key={a.id} value={a.id}>{a.name}</option>
+                    ))}
+                  </select>
                 </div>
-              )}{" "}
+              )}
+
+              {/* Tags */}
               <div className="flex items-center px-4 py-3">
-                {" "}
-                <Calendar size={20} className="text-text-secondary mr-4" />{" "}
+                <TagIcon size={20} className="text-text-secondary mr-4" />
                 <input
-                  type="datetime-local"
-                  max={getLocalTodayDate() + "T23:59"}
-                  required
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}
-                  className={`flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium ${!date ? "text-text-secondary/60" : "text-text-primary"}`}
-                />{" "}
-              </div>{" "}
-            </div>{" "}
+                  type="text"
+                  placeholder="Tags (comma separated)"
+                  value={tagsInput}
+                  onChange={(e) => setTagsInput(e.target.value)}
+                  className="flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium text-text-primary placeholder:text-text-secondary/50"
+                />
+              </div>
+
+              {/* Due Date (Optional) */}
+              {!isRecurring && (
+                <div className="flex items-center px-4 py-3">
+                  <CalendarClock size={20} className="text-text-secondary mr-4 shrink-0" />
+                  <span className="text-[16px] text-text-secondary/60 mr-4 whitespace-nowrap">Due Date (Optional)</span>
+                  <input
+                    type="date"
+                    value={dueDate}
+                    onChange={(e) => setDueDate(e.target.value)}
+                    onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}
+                    className={`flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium ${!dueDate ? "text-text-secondary/60" : "text-text-primary"}`}
+                  />
+                </div>
+              )}
+            </div>
+
             {/* Recurring Toggle */}
             {!id && (
               <div className="bg-background dark:bg-[#161E30]/75 p-2 rounded-[32px] border border-border dark:border-white/10 shadow-sm flex flex-col divide-y divide-border/50 dark:divide-white/5 mb-4">
@@ -406,12 +445,12 @@ export function AddTransaction() {
                     <Repeat size={20} className="text-text-secondary mr-4" />
                     <span className="text-[17px] font-medium text-text-primary">Recurring Transaction?</span>
                   </div>
-                  <input
-                    type="checkbox"
-                    checked={isRecurring}
-                    onChange={(e) => setIsRecurring(e.target.checked)}
-                    className="w-6 h-6 rounded border-border text-primary focus:ring-primary/50 bg-transparent"
-                  />
+                  <div
+                    onClick={() => setIsRecurring(!isRecurring)}
+                    className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer transition-colors border ${isRecurring ? 'bg-primary border-primary' : 'bg-transparent border-border dark:border-white/20'}`}
+                  >
+                    {isRecurring && <Check size={16} className="text-white" strokeWidth={3} />}
+                  </div>
                 </div>
                 {isRecurring && (
                   <div className="flex flex-col divide-y divide-border/50 border-t border-border/50">
@@ -432,11 +471,9 @@ export function AddTransaction() {
                     <div className="flex items-center px-4 py-3">
                       <Calendar size={20} className="text-primary mr-4" />
                       <div className="flex flex-col flex-1">
-                        <span className="text-[16px] text-text-secondary/60 mb-1">
-                          Due Date
-                        </span>
+                        <span className="text-[16px] text-text-secondary/60 mb-1">Due Date</span>
                         <input
-                          type="datetime-local"
+                          type="date"
                           required
                           value={nextDueDate}
                           onChange={(e) => setNextDueDate(e.target.value)}
@@ -449,50 +486,6 @@ export function AddTransaction() {
                 )}
               </div>
             )}
-
-            {/* Optional Details */}{" "}
-            <div className="bg-background dark:bg-[#161E30]/75 p-2 rounded-[32px] border border-border dark:border-white/10 shadow-sm flex flex-col divide-y divide-border/50 dark:divide-white/5">
-              {" "}
-              <div className="flex px-4 py-3">
-                <AlignLeft
-                  size={20}
-                  className="text-text-secondary mr-4 mt-0.5"
-                />{" "}
-                <textarea
-                  placeholder="Transaction Label / Notes *"
-                  rows={2}
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  className="flex-1 bg-transparent border-none focus:outline-none text-[16px] text-text-primary placeholder:text-text-secondary/60 resize-none"
-                />{" "}
-              </div>{" "}
-              <div className="flex items-center px-4 py-3">
-                {" "}
-                <TagIcon size={20} className="text-text-secondary mr-4" />{" "}
-                <input
-                  type="text"
-                  placeholder="Tags (comma separated)"
-                  value={tagsInput}
-                  onChange={(e) => setTagsInput(e.target.value)}
-                  className="flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium text-text-primary placeholder:text-text-secondary/50"
-                />{" "}
-              </div>{" "}
-              {!isRecurring && (
-                <div className="flex items-center px-4 py-3 border-t border-border/50">
-                  {" "}
-                  <span className="text-[16px] text-text-secondary/60 mr-4">
-                    Due Date (Optional)
-                  </span>{" "}
-                  <input
-                    type="datetime-local"
-                    value={dueDate}
-                    onChange={(e) => setDueDate(e.target.value)}
-                    onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}
-                    className={`flex-1 bg-transparent border-none focus:outline-none text-[17px] font-medium ${!dueDate ? "text-text-secondary/60" : "text-text-primary"}`}
-                  />{" "}
-                </div>
-              )}{" "}
-            </div>{" "}
             {/* Receipt Attachment */}{" "}
             <div className="bg-background dark:bg-[#161E30]/75 p-4 rounded-[32px] border border-border dark:border-white/10 shadow-sm">
               {" "}
@@ -519,7 +512,7 @@ export function AddTransaction() {
                 </button>
               </div>{" "}
             </div>{" "}
-            <div className="pt-2 pb-6">
+            <div className="pt-2 pb-0">
               {" "}
               <motion.button
                 whileTap={{ scale: 0.98 }}

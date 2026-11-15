@@ -193,7 +193,7 @@ export function SavingsGoals() {
     <div className="flex flex-col absolute inset-0 w-full min-h-0 bg-background overflow-hidden">
       <div className="bg-background">
         <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] rounded-b-[32px] shadow-sm dark:shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
-          <div className="px-6 pt-28 pb-6 flex items-center justify-between">
+          <div className="px-6 pt-safe-top-32 pb-6 flex items-center justify-between">
             <div className="flex items-center min-w-0 flex-1">
               <button
                 onClick={() => navigate(-1)}
@@ -207,7 +207,7 @@ export function SavingsGoals() {
             </div>
             <button
               onClick={() => setIsAddingGoal(true)}
-              className="w-10 h-10 rounded-full bg-surface/20 dark:bg-[#0F1728]/72 border border-transparent dark:border-white/10 text-white flex items-center justify-center hover:bg-surface/30 dark:hover:bg-white/10 transition-colors"
+              className="w-10 h-10 rounded-full bg-surface/20 dark:bg-black/20 border border-transparent dark:border-white/10 text-white flex items-center justify-center hover:bg-surface/30 dark:hover:bg-white/10 transition-colors"
             >
               <Plus size={20} />
             </button>
@@ -309,16 +309,6 @@ export function SavingsGoals() {
         >
           <div className="space-y-4">
             <div>
-              <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Goal Name</label>
-              <input
-                type="text"
-                value={newGoalName}
-                onChange={(e) => setNewGoalName(e.target.value)}
-                placeholder="e.g. Emergency Fund"
-                className="w-full min-w-0 bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
-              />
-            </div>
-            <div>
               <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Target Amount</label>
               <input
                 type="number"
@@ -329,24 +319,38 @@ export function SavingsGoals() {
               />
             </div>
             <div>
-              <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Already Saved</label>
+              <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Goal Name</label>
               <input
-                type="number"
-                value={newGoalCurrent}
-                onChange={(e) => setNewGoalCurrent(e.target.value)}
-                placeholder="0.00"
+                type="text"
+                value={newGoalName}
+                onChange={(e) => setNewGoalName(e.target.value)}
+                placeholder="e.g. Emergency Fund"
                 className="w-full min-w-0 bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
               />
             </div>
             <div>
-              <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Monthly Contribution</label>
+              <FieldLabel required>Target Date</FieldLabel>
               <input
-                type="number"
-                value={newGoalContribution}
-                onChange={(e) => setNewGoalContribution(e.target.value)}
-                placeholder="e.g. 20000"
-                className="w-full min-w-0 bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                type="date"
+                value={newGoalDate}
+                onChange={(e) => setNewGoalDate(e.target.value)}
+                className="block w-full max-w-full overflow-hidden appearance-none min-w-0 bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary focus:outline-none focus:border-primary transition-all [&::-webkit-calendar-picker-indicator]:dark:invert"
               />
+            </div>
+            <div>
+              <FieldLabel required>Category</FieldLabel>
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="w-full bg-surface border border-border rounded-xl px-4 py-3 text-[16px] text-text-primary focus:outline-none appearance-none"
+              >
+                <option value="" disabled>Select a Category...</option>
+                <option value="Savings">Savings</option>
+                <option value="Emergency Fund">Emergency Fund</option>
+                <option value="Vacation">Vacation</option>
+                <option value="Vehicle">Vehicle</option>
+                <option value="Housing">Housing</option>
+              </select>
             </div>
 
             {!showAdvanced ? (
@@ -356,27 +360,23 @@ export function SavingsGoals() {
             ) : (
               <div className="animate-in fade-in space-y-4 pt-2">
                 <div>
-                  <FieldLabel required>Category</FieldLabel>
-                  <select
-                    value={selectedCategory}
-                    onChange={(e) => setSelectedCategory(e.target.value)}
-                    className="w-full bg-surface border border-border rounded-xl px-4 py-3 text-[16px] text-text-primary focus:outline-none appearance-none"
-                  >
-                    <option value="" disabled>Select a Category...</option>
-                    <option value="Savings">Savings</option>
-                    <option value="Emergency Fund">Emergency Fund</option>
-                    <option value="Vacation">Vacation</option>
-                    <option value="Vehicle">Vehicle</option>
-                    <option value="Housing">Housing</option>
-                  </select>
+                  <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Already Saved</label>
+                  <input
+                    type="number"
+                    value={newGoalCurrent}
+                    onChange={(e) => setNewGoalCurrent(e.target.value)}
+                    placeholder="0.00"
+                    className="w-full min-w-0 bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                  />
                 </div>
                 <div>
-                  <FieldLabel required>Target Date</FieldLabel>
+                  <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Monthly Contribution</label>
                   <input
-                    type="datetime-local"
-                    value={newGoalDate}
-                    onChange={(e) => setNewGoalDate(e.target.value)}
-                    className="block w-full max-w-full overflow-hidden appearance-none min-w-0 bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary focus:outline-none focus:border-primary transition-all [&::-webkit-calendar-picker-indicator]:dark:invert"
+                    type="number"
+                    value={newGoalContribution}
+                    onChange={(e) => setNewGoalContribution(e.target.value)}
+                    placeholder="e.g. 20000"
+                    className="w-full min-w-0 bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
                   />
                 </div>
               </div>

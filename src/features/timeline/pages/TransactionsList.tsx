@@ -205,10 +205,10 @@ export function TransactionsList() {
     }
   };
   return (
-    <div className="flex flex-col absolute inset-0 w-full bg-background overflow-hidden">
+    <div className="flex flex-col absolute inset-0 w-full bg-surface overflow-hidden">
       {" "}
-      <header className="sticky top-0 z-30 flex flex-col pb-16 pt-safe-top-48 relative">
-        <div className="absolute top-0 left-0 right-0 bottom-0 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] -z-10 pointer-events-none" />
+      <header className="sticky top-0 z-30 flex flex-col pb-8 pt-safe-top-8 relative">
+        <div className="absolute top-0 left-0 right-0 bottom-0 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] rounded-b-[40px] shadow-sm dark:shadow-[0_12px_32px_rgba(0,0,0,0.18)] -z-10 pointer-events-none" />
         <div className="px-6 pb-2 flex items-center justify-between">
           <h1 className="text-[28px] font-bold text-white tracking-wide">
             Timeline
@@ -290,7 +290,7 @@ export function TransactionsList() {
       </header>
       <main 
         ref={mainRef}
-        className="flex-1 min-h-0 overflow-y-auto no-scrollbar bg-surface z-40 relative rounded-t-[40px] -mt-12 shadow-[0_-8px_30px_rgba(0,0,0,0.08)]"
+        className="flex-1 min-h-0 overflow-y-auto no-scrollbar relative z-40 bg-surface"
         style={{ paddingBottom: "calc(72px + env(safe-area-inset-bottom, 0px) / 2)" }}
       >
         {" "}
@@ -325,7 +325,7 @@ export function TransactionsList() {
                       transition={{ type: "spring", stiffness: 450, damping: 35, mass: 0.8 }}
                       className="mb-2 last:mb-0"
                     >
-                      <div className={`px-4 pb-2 bg-background/50 border-b border-border text-[14px] font-bold text-text-primary sticky top-[0px] z-20 backdrop-blur-md ${groupIndex === 0 ? 'pt-6 text-center' : 'pt-2 text-left'}`}>
+                      <div className={`px-4 pb-2 bg-background/50 border-b border-border text-[14px] font-bold text-text-primary sticky top-[0px] z-20 backdrop-blur-md text-left ${groupIndex === 0 ? 'pt-6' : 'pt-2'}`}>
                         {date}
                       </div>
                       <motion.div layout="position" className="flex flex-col">

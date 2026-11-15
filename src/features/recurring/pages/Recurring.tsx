@@ -114,7 +114,7 @@ export function RecurringList() {
       {/* Solid background wrapper for header to prevent any overlapping or smearing from corners */}
       <div className="shrink-0 bg-background z-30 relative">
         <header className="flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] rounded-b-[32px] shadow-sm dark:shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
-          <div className="w-full max-w-lg mx-auto px-5 pt-28 pb-6 flex flex-col box-border">
+          <div className="w-full max-w-lg mx-auto px-5 pt-safe-top-32 pb-6 flex flex-col box-border">
             <div className="flex items-center justify-between w-full">
               <div className="flex items-center min-w-0 flex-1">
                 <button
@@ -129,13 +129,13 @@ export function RecurringList() {
               </div>
               <button
                 onClick={() => navigate('/recurring/add?type=' + activeTab)}
-                className="w-10 h-10 rounded-full bg-surface/20 dark:bg-[#0F1728]/72 border border-transparent dark:border-white/10 text-white flex items-center justify-center hover:bg-surface/30 dark:hover:bg-white/10 transition-colors shrink-0"
+                className="w-10 h-10 rounded-full bg-surface/20 dark:bg-black/20 border border-transparent dark:border-white/10 text-white flex items-center justify-center hover:bg-surface/30 dark:hover:bg-white/10 transition-colors shrink-0"
               >
                 <Plus size={20} />
               </button>
             </div>
             
-            <div className="flex bg-surface/20 dark:bg-[#0F1728]/72 border border-transparent dark:border-white/10 rounded-[20px] p-[4px] backdrop-blur-md mt-6 w-full box-border">
+            <div className="flex bg-surface/20 dark:bg-black/20 border border-transparent dark:border-white/10 rounded-[20px] p-[4px] backdrop-blur-md mt-6 w-full box-border">
               {[
                 { id: "expense", label: "Expense" },
                 { id: "income", label: "Income" }
@@ -155,11 +155,11 @@ export function RecurringList() {
 
       <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar bg-background relative z-0 transform-gpu">
         <div className="w-full max-w-lg mx-auto px-5 pt-8 pb-[calc(env(safe-area-inset-bottom,0px)+2rem)] flex flex-col gap-6 box-border">
-        <div className="w-full min-h-[180px] shrink-0 box-border bg-surface border border-border rounded-[32px] py-10 px-5 shadow-sm relative overflow-hidden flex flex-col items-center justify-center">
-            <h3 className="text-text-secondary text-[15px] font-bold uppercase tracking-wider mb-3 text-center w-full">
+        <div className="w-full bg-surface border border-border rounded-[20px] py-4 px-5 shadow-sm relative overflow-hidden flex flex-col items-center justify-center">
+            <h3 className="text-text-secondary text-[12px] font-bold uppercase tracking-wider mb-1 text-center w-full">
               Total Recurring {activeTab === "income" ? "Income" : "Expenses"}
             </h3>
-            <p className="text-[42px] font-black tracking-tight text-text-primary text-center w-full">
+            <p className="text-2xl font-bold tracking-tight text-text-primary text-center w-full">
               {formatCurrency(filteredItems.reduce((sum, item) => sum + item.amount, 0))}
             </p>
         </div>
@@ -192,18 +192,19 @@ export function RecurringList() {
                 initial={{ height: 0, opacity: 0, marginTop: 0 }}
                 animate={{ height: "auto", opacity: 1, marginTop: 16 }}
                 exit={{ height: 0, opacity: 0, marginTop: 0 }}
-                className="overflow-hidden flex flex-col gap-3"
+                className="overflow-hidden flex flex-col gap-1"
               >
-                {pendingOccurrences.map((occ) => {
+                {pendingOccurrences.map((occ, index) => {
                   const item = items.find(i => i.id === occ.recurringId);
                   if (!item) return null;
                   const isOverdue = occ.status === "overdue";
                   return (
-                  <div
-                    key={occ.id}
-                    onClick={() => setSelectedOccurrenceId(occ.id!)}
-                    className={`w-full box-border bg-surface border ${isOverdue ? "border-red-500/50" : "border-primary/30"} rounded-[20px] p-4 flex items-center justify-between shadow-sm cursor-pointer hover:bg-black/5 dark:hover:bg-surface/5 transition-colors`}
-                  >
+                  <React.Fragment key={occ.id}>
+                    {index > 0 && <div className="w-[calc(100%-24px)] mx-auto h-[1px] bg-border/50 my-1" />}
+                    <div
+                      onClick={() => setSelectedOccurrenceId(occ.id!)}
+                      className={`flex items-center justify-between py-3 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-colors rounded-xl px-3 ${isOverdue ? 'bg-red-500/10 dark:bg-red-500/15' : ''}`}
+                    >
                     <div className="flex-1 min-w-0 pr-3">
                       <p className="text-[16px] font-bold text-text-primary mb-1 truncate flex items-center gap-2">
                         {item.name}
@@ -213,13 +214,16 @@ export function RecurringList() {
                         Due: {new Date(occ.occurrenceDate).toLocaleDateString()}
                       </p>
                     </div>
-                    <div className="flex space-x-2 shrink-0 items-center">
-                      <p className={`text-[18px] font-black truncate mr-2 ${item.type === "recurring_income" ? "text-success" : "text-text-primary"}`}>
-                        {formatCurrency(occ.amount)}
+                    <div className="flex flex-col shrink-0 items-end">
+                      <p className={`text-[16px] font-bold truncate ${item.type === "recurring_income" ? "text-financial-income" : "text-text-primary"}`}>
+                        {item.type === "recurring_income" ? "+" : ""}{formatCurrency(occ.amount)}
                       </p>
-                      <ChevronRight size={20} className="text-text-tertiary" />
+                      <span className="text-[12px] font-bold text-primary mt-1">
+                        {item.type === "recurring_income" ? "Receive" : "Pay Now"}
+                      </span>
                     </div>
-                  </div>
+                    </div>
+                  </React.Fragment>
                 )})}
               </motion.div>
             )}
@@ -227,7 +231,7 @@ export function RecurringList() {
         </section>
         <section>
           {filteredItems.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 text-center">
+            <div className="flex flex-col items-center justify-center py-8 text-center">
               <div className="w-20 h-20 bg-surface rounded-full flex items-center justify-center mb-5 text-text-secondary shadow-sm border border-border">
                 <CalendarClock size={36} strokeWidth={1.5} />
               </div>

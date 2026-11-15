@@ -8,6 +8,7 @@ import { db } from "@/src/features/core/db/db";
 import { APP_LOGO } from "@/src/features/core/constants/branding";
 import Cropper from "react-easy-crop";
 import { getCroppedImg } from "@/src/features/core/utils/cropUtils";
+import { isNativeApp } from "@/src/native/platform";
 
 export function Profile() {
   const navigate = useNavigate();
@@ -20,6 +21,13 @@ export function Profile() {
 
   const [localName, setLocalName] = React.useState(localStorage.getItem("preferredLocalName") || "");
   const [localAvatar, setLocalAvatar] = React.useState(localStorage.getItem("preferredLocalAvatar") || "");
+  const [notificationsEnabled, setNotificationsEnabled] = React.useState(false);
+
+  React.useEffect(() => {
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      setNotificationsEnabled(true);
+    }
+  }, []);
 
   const [crop, setCrop] = React.useState({ x: 0, y: 0 });
   const [zoom, setZoom] = React.useState(1);
@@ -64,11 +72,112 @@ export function Profile() {
     toast("Local profile saved!", "success");
   };
 
+  const handleFactoryReset = async () => {
+    try {
+      if (user) {
+        await signOut();
+      }
+      localStorage.clear();
+      sessionStorage.clear();
+      
+      // Close dexie connection before deleting
+      db.close();
+      
+      // Attempt to delete via indexedDB directly to avoid dexie hanging
+      const req = indexedDB.deleteDatabase("FinLensDB");
+      req.onsuccess = () => {
+        window.location.replace('/');
+      };
+      req.onerror = () => {
+        console.error("Failed to delete IndexedDB");
+        window.location.replace('/');
+      };
+      
+      // Fallback timeout in case events don't fire
+      setTimeout(() => {
+        window.location.replace('/');
+      }, 2000);
+      
+    } catch (e) {
+      console.error("Failed to factory reset", e);
+      window.location.replace('/');
+    }
+  };
+
+  const [isConnecting, setIsConnecting] = React.useState(false);
+
+  // Auto-reset connecting state after 5 seconds if login has not succeeded
+  React.useEffect(() => {
+    let timer: any;
+    if (isConnecting) {
+      timer = setTimeout(() => {
+        setIsConnecting(false);
+      }, 5000);
+    }
+    return () => clearTimeout(timer);
+  }, [isConnecting]);
+
+  // Reset if user is successfully logged in
+  React.useEffect(() => {
+    if (user) {
+      setIsConnecting(false);
+    }
+  }, [user]);
+
+  // Reset when window or app regains focus (e.g. Google dialog closed or dismissed)
+  React.useEffect(() => {
+    const handleFocus = () => {
+      if (!user) {
+        setTimeout(() => {
+          if (!user) {
+            setIsConnecting(false);
+          }
+        }, 500);
+      }
+    };
+    window.addEventListener("focus", handleFocus);
+    document.addEventListener("visibilitychange", handleFocus);
+
+    let appListenerHandle: any = null;
+    if (isNativeApp()) {
+      import('@capacitor/app').then(({ App }) => {
+        appListenerHandle = App.addListener('appStateChange', ({ isActive }) => {
+          if (isActive) {
+            handleFocus();
+          }
+        });
+      }).catch(console.error);
+    }
+
+    return () => {
+      window.removeEventListener("focus", handleFocus);
+      document.removeEventListener("visibilitychange", handleFocus);
+      if (appListenerHandle) {
+        appListenerHandle.then((h: any) => h?.remove?.()).catch(() => {});
+      }
+    };
+  }, [user]);
+
+  const handleGoogleSignIn = async () => {
+    setIsConnecting(true);
+    try {
+      await signInWithGoogle();
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setTimeout(() => {
+        setIsConnecting(false);
+      }, 500);
+    }
+  };
+
+  const buttonConnecting = isConnecting || (isLoading && !user);
+
   return (
     <div className="flex flex-col absolute inset-0 w-full bg-background overflow-hidden">
       <div className="bg-background">
         <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
-          <div className="px-6 pt-safe-top-32 pb-6 flex items-center">
+          <div className="px-6 pt-safe-top-8 pb-6 flex items-center">
             <button
               onClick={() => navigate(-1)}
               className="p-2 -ml-2 mr-2 text-white hover:bg-surface/20 rounded-full transition-colors"
@@ -97,9 +206,9 @@ export function Profile() {
                   FinLens runs on your local storage to maintain privacy. If you want to access your data across other devices, sign in with Google to sync your data securely.
                 </p>
                 <button
-                  onClick={signInWithGoogle}
-                  disabled={isLoading}
-                  className="w-full py-3.5 bg-border border border-border text-text-primary rounded-[16px] font-bold shadow-sm transition-all disabled:opacity-50 flex items-center justify-center"
+                  onClick={handleGoogleSignIn}
+                  disabled={buttonConnecting}
+                  className="w-full py-3.5 bg-border border border-border text-text-primary rounded-[16px] font-bold shadow-sm transition-all disabled:opacity-50 flex items-center justify-center active:scale-[0.98]"
                 >
                   <svg className="w-5 h-5 mr-3" viewBox="0 0 24 24">
                     <path
@@ -119,7 +228,7 @@ export function Profile() {
                       fill="#EA4335"
                     />
                   </svg>
-                  {isLoading ? "Connecting..." : "Continue with Google"}
+                  {buttonConnecting ? "Connecting..." : "Continue with Google"}
                 </button>
                 
                 <div className="w-full mt-8 pt-8 border-t border-border flex flex-col items-start text-left">
@@ -235,23 +344,29 @@ export function Profile() {
                     <div className="flex items-center text-text-secondary">
                       <Bell size={18} className="mr-3" />
                       <div className="flex flex-col">
-                        <span className="text-[15px] text-text-primary">Push Notifications</span>
+                        <span className="text-[15px] text-text-primary">Notifications</span>
                         <span className="text-xs text-text-secondary">Get alerts for upcoming payments</span>
                       </div>
                     </div>
                     <button
+                      disabled={notificationsEnabled}
                       onClick={async () => {
                         const { PushNotificationService } = await import("@/src/features/notifications/services/PushNotificationService");
                         const token = await PushNotificationService.requestPermissionAndGetToken();
                         if (token) {
+                          setNotificationsEnabled(true);
                           toast("Push notifications enabled!", "success");
                         } else {
                           toast("Failed to enable push notifications. Please check your browser permissions.", "error");
                         }
                       }}
-                      className="px-3 py-1.5 bg-border text-text-primary text-sm font-bold rounded-lg hover:bg-surface-hover transition-colors"
+                      className={`px-3 py-1.5 text-sm font-bold rounded-lg transition-colors ${
+                        notificationsEnabled 
+                          ? "bg-success/20 text-success cursor-default" 
+                          : "bg-border text-text-primary hover:bg-surface-hover"
+                      }`}
                     >
-                      Enable
+                      {notificationsEnabled ? "Enabled" : "Enable"}
                     </button>
                   </div>
                 </div>
@@ -334,10 +449,7 @@ export function Profile() {
                 Cancel
               </button>
               <button
-                onClick={async () => {
-                  await db.delete();
-                  window.location.reload();
-                }}
+                onClick={handleFactoryReset}
                 className="flex-1 py-3.5 bg-red-500 text-white rounded-xl font-bold active:scale-95 transition-transform"
               >
                 Delete

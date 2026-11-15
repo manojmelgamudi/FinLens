@@ -12,6 +12,7 @@ import { DateUtils } from "@/src/features/core/utils/dateUtils";
 import { getLocalTodayDate } from "@/src/features/core/utils/date-policy";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useToast } from "@/src/features/core/context/ToastContext";
+import { CategorySelect } from "../../../categories/components/CategorySelect";
 
 interface FixedIncomeFormProps {
   onClose: () => void;
@@ -127,55 +128,6 @@ export function FixedIncomeForm({ onClose, onBack, editingInvestment }: FixedInc
       }
     >
       <div className="space-y-4">
-        <div>
-          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Subtype</label>
-          <select
-            value={subtype}
-            onChange={(e) => setSubtype(e.target.value)}
-            className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
-          >
-            <option value="Fixed Deposit">Fixed Deposit (FD)</option>
-            <option value="Recurring Deposit">Recurring Deposit (RD)</option>
-            <option value="Government Bonds">Government Bonds</option>
-            <option value="Corporate Bonds">Corporate Bonds</option>
-          </select>
-        </div>
-
-
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <FieldLabel required>Investment Date</FieldLabel>
-            <input
-              type="date"
-              max={getLocalTodayDate()}
-              value={investmentDate}
-              onChange={(e) => setInvestmentDate(e.target.value)}
-              className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
-            />
-          </div>
-          <div>
-            <FieldLabel required>Transaction Label / Notes</FieldLabel>
-            <input
-              type="text"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="Description"
-              className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Asset Name</label>
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. SBI 5-Year FD"
-            className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
-          />
-        </div>
-        
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Principal</label>
@@ -199,6 +151,72 @@ export function FixedIncomeForm({ onClose, onBack, editingInvestment }: FixedInc
           </div>
         </div>
 
+        <div>
+          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Asset Name</label>
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="e.g. SBI FD, RBI Bonds"
+            className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <FieldLabel required>Investment Date</FieldLabel>
+            <input
+              type="date"
+              max={getLocalTodayDate()}
+              value={investmentDate}
+              onChange={(e) => {
+                const val = e.target.value;
+                if (val && val > getLocalTodayDate()) return;
+                setInvestmentDate(val);
+              }}
+              className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+            />
+          </div>
+          <div>
+            <FieldLabel required>Transaction Label / Notes</FieldLabel>
+            <input
+              type="text"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="Description"
+              className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+            />
+          </div>
+        </div>
+
+        {!editingInvestment && (
+          <div className="mb-4">
+            <FieldLabel className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1" required>
+              Category
+            </FieldLabel>
+            <CategorySelect
+              value={selectedCategory}
+              onChange={(e: any) => setSelectedCategory(e.target.value)}
+              type="expense"
+              className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px]"
+            />
+          </div>
+        )}
+
+        <div>
+          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Subtype</label>
+          <select
+            value={subtype}
+            onChange={(e) => setSubtype(e.target.value)}
+            className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+          >
+            <option value="Fixed Deposit">Fixed Deposit (FD)</option>
+            <option value="Bonds">Bonds</option>
+            <option value="PPF">PPF / EPF</option>
+            <option value="Savings Scheme">Post Office / Savings Scheme</option>
+          </select>
+        </div>
+
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Interest Rate %</label>
@@ -206,7 +224,8 @@ export function FixedIncomeForm({ onClose, onBack, editingInvestment }: FixedInc
               type="number"
               value={interestRate}
               onChange={(e) => setInterestRate(e.target.value)}
-              placeholder="e.g. 7.5"
+              placeholder="7.5"
+              step="0.1"
               className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
             />
           </div>
@@ -219,6 +238,17 @@ export function FixedIncomeForm({ onClose, onBack, editingInvestment }: FixedInc
               className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
             />
           </div>
+        </div>
+
+        <div>
+          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Transaction Label / Notes (Optional)</label>
+          <textarea
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Add any additional details..."
+            rows={2}
+            className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[15px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-none"
+          />
         </div>
 
         <div>
@@ -240,55 +270,6 @@ export function FixedIncomeForm({ onClose, onBack, editingInvestment }: FixedInc
             )}
           </button>
         </div>
-
-        <div>
-          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Transaction Label / Notes (Optional)</label>
-          <textarea
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Add any additional details..."
-            rows={2}
-            className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[15px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-none"
-          />
-        </div>
-      
-        {!editingInvestment && (
-          <div className="mb-4">
-            <FieldLabel className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1" required>
-              Category
-            </FieldLabel>
-            <select
-              required
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px]"
-            >
-              <option value="" disabled>Select Category</option>
-              {sortedCategories.map((c: any) => (
-                <option key={c.id} value={c.name}>{c.name}</option>
-              ))}
-            </select>
-          </div>
-        )}
-      
-        {!editingInvestment && (
-          <div className="mb-4">
-            <FieldLabel className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1" required>
-              Category
-            </FieldLabel>
-            <select
-              required
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px]"
-            >
-              <option value="" disabled>Select Category</option>
-              {sortedCategories.map((c: any) => (
-                <option key={c.id} value={c.name}>{c.name}</option>
-              ))}
-            </select>
-          </div>
-        )}
       </div>
 
       {showReceiptPicker && (

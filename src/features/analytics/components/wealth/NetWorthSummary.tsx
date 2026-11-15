@@ -1,8 +1,6 @@
 import React from "react";
 import { formatCurrency } from "@/src/features/core/utils/utils";
 import { WealthAnalyticsResult } from "../../utils/wealthAnalytics";
-import { useNavigate } from "react-router-dom";
-import { ChevronRight } from "lucide-react";
 
 interface NetWorthSummaryProps {
   wealth: WealthAnalyticsResult;
@@ -10,7 +8,6 @@ interface NetWorthSummaryProps {
 }
 
 export function NetWorthSummary({ wealth, previousNetWorth }: NetWorthSummaryProps) {
-  const navigate = useNavigate();
   let diff = 0;
   let pct = 0;
   
@@ -23,12 +20,10 @@ export function NetWorthSummary({ wealth, previousNetWorth }: NetWorthSummaryPro
 
   return (
     <section 
-      onClick={() => navigate("/analytics/net-worth")}
-      className="bg-surface rounded-3xl p-6 border border-border shadow-sm text-center cursor-pointer active:scale-[0.98] transition-transform hover:bg-surface/80"
+      className="bg-surface rounded-3xl p-6 border border-border shadow-sm text-center"
     >
-      <div className="flex items-center justify-center space-x-1 mb-1">
+      <div className="flex items-center justify-center mb-1">
         <h2 className="text-[14px] font-semibold text-text-secondary">Net Worth</h2>
-        <ChevronRight size={14} className="text-text-secondary opacity-50" />
       </div>
       <div className="text-[32px] font-extrabold tracking-tight text-text-primary mb-2">
         {formatCurrency(wealth.netWorth)}

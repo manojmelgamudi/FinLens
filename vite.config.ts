@@ -72,8 +72,9 @@ export default defineConfig(() => {
           }
         },
         injectManifest: {
-          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          globPatterns: ['**/*.{js,css,html,ico,png,svg}']
+          maximumFileSizeToCacheInBytes: 50 * 1024 * 1024,
+          globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+          globIgnores: ['**/apk-data*.js']
         }
       })
     ],

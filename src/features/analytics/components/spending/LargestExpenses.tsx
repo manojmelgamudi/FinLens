@@ -1,17 +1,12 @@
 import React from "react";
 import { formatCurrency } from "@/src/features/core/utils/utils";
 import { Transaction } from "@/src/features/core/types/types";
-import { ChevronRight } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 
 interface LargestExpensesProps {
   transactions: Transaction[];
-  onViewAll: () => void;
-  onSelectTransaction?: (tx: Transaction) => void;
 }
 
-export function LargestExpenses({ transactions, onViewAll, onSelectTransaction }: LargestExpensesProps) {
-  const navigate = useNavigate();
+export function LargestExpenses({ transactions }: LargestExpensesProps) {
   if (transactions.length === 0) return null;
 
   const topExpenses = transactions.slice(0, 3);
@@ -24,8 +19,7 @@ export function LargestExpenses({ transactions, onViewAll, onSelectTransaction }
         {topExpenses.map(t => (
           <div 
             key={t.id}
-            onClick={() => onSelectTransaction ? onSelectTransaction(t) : navigate(`/transactions?id=${t.id}`)}
-            className="w-full flex flex-col active:scale-[0.98] transition-transform text-left cursor-pointer"
+            className="w-full flex flex-col text-left"
           >
             <div className="flex items-center justify-between">
               <span className="text-[14px] font-medium text-text-primary truncate pr-4">{t.note || t.category || "Unknown"}</span>
@@ -38,15 +32,6 @@ export function LargestExpenses({ transactions, onViewAll, onSelectTransaction }
         ))}
       </div>
 
-      {transactions.length > 3 && (
-        <button 
-          onClick={onViewAll}
-          className="w-full mt-4 pt-3 border-t border-border/50 flex items-center justify-center text-[13px] font-semibold text-primary space-x-1 active:scale-95 transition-transform"
-        >
-          <span>View All Expenses</span>
-          <ChevronRight size={14} />
-        </button>
-      )}
     </section>
   );
 }

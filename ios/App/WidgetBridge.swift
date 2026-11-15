@@ -11,7 +11,7 @@ public class WidgetBridgePlugin: CAPPlugin {
             return
         }
         
-        let userDefaults = UserDefaults(suiteName: "group.com.saikiran.finlens")
+        let userDefaults = UserDefaults(suiteName: "group.com.finlens.app")
         userDefaults?.set(snapshot, forKey: "widget_snapshot")
         userDefaults?.synchronize()
         

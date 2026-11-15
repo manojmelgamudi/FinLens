@@ -8,7 +8,8 @@ import {
 } from "@/src/features/accounts/utils/balances";
 import { EventBus } from "@/src/features/core/services/EventBus";
 import { validateCompletedTransactionDate } from "@/src/features/core/utils/date-policy";
-
+import { PaymentReminderSync } from "@/src/features/notifications/services/PaymentReminderSync";
+import { calculateNextDueDate } from "@/src/features/recurring/services/RecurringOccurrenceService";
 export const TransactionEngine = {
   async getDefaultCashAccountId(): Promise<string> {
     const defaultCash = await db.accounts.get("default_cash");
@@ -39,8 +40,8 @@ export const TransactionEngine = {
       accountId = await this.getDefaultCashAccountId();
     }
     
-    // Global Date Validation for completed transactions
-    if (!data.isPending) {
+    // Global Date Validation for actual transaction date
+    if (data.date) {
       validateCompletedTransactionDate(data.date);
     }
 
@@ -89,9 +90,8 @@ export const TransactionEngine = {
       accountId = await this.getDefaultCashAccountId();
     }
 
-    // Global Date Validation for completed transactions
-    const isNowPending = data.isPending !== undefined ? data.isPending : original.isPending;
-    if (data.date && !isNowPending) {
+    // Global Date Validation for actual transaction date
+    if (data.date) {
       validateCompletedTransactionDate(data.date);
     }
 
@@ -124,7 +124,6 @@ export const TransactionEngine = {
             updatedAt: Date.now()
           });
           
-          const { calculateNextDueDate } = await import("@/src/features/recurring/services/RecurringOccurrenceService");
           const item = await db.recurringItems.get(occ.recurringId);
           if (item) {
             const nextDate = calculateNextDueDate(
@@ -141,7 +140,6 @@ export const TransactionEngine = {
       }
       
       try {
-        const { PaymentReminderSync } = await import("@/src/features/notifications/services/PaymentReminderSync");
         await PaymentReminderSync.syncUpcomingPaymentReminders();
       } catch (err) {
         console.error("Failed to sync payment reminders after transaction update:", err);
@@ -181,7 +179,6 @@ export const TransactionEngine = {
     }
 
     try {
-      const { PaymentReminderSync } = await import("@/src/features/notifications/services/PaymentReminderSync");
       await PaymentReminderSync.syncUpcomingPaymentReminders();
     } catch (err) {
       console.error("Failed to sync payment reminders after transaction delete:", err);

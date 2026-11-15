@@ -9,6 +9,7 @@ import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
 import { ReceiptSourcePicker } from "@/src/features/core/components/ReceiptSourcePicker";
 import { FieldLabel } from "@/src/features/core/components/FieldLabel";
 import { DateUtils } from "@/src/features/core/utils/dateUtils";
+import { CategorySelect } from "../../../categories/components/CategorySelect";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useToast } from "@/src/features/core/context/ToastContext";
 interface MarketInvestmentFormProps {
@@ -195,57 +196,6 @@ export function MarketInvestmentForm({
       }
     >
       <div className="space-y-4">
-        {/* Asset Type Selector */}
-        <div>
-          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">
-            Asset Type
-          </label>
-          <div className="flex flex-wrap gap-2">
-            {TYPE_OPTIONS.map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setType(opt.id)}
-                className={`px-4 py-2.5 rounded-xl text-[14px] font-bold transition-all ${
-                  type === opt.id
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "bg-surface border border-border text-text-secondary hover:text-text-primary"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Asset Name */}
-        <div>
-          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">
-            Asset Name *
-          </label>
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Apple Inc, Vanguard S&P 500"
-            className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
-          />
-        </div>
-
-        {/* Symbol / Ticker */}
-        <div>
-          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">
-            Symbol / Ticker (Optional)
-          </label>
-          <input
-            type="text"
-            value={symbol}
-            onChange={(e) => setSymbol(e.target.value)}
-            placeholder="e.g. AAPL, VOO, BTC"
-            className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all uppercase"
-          />
-        </div>
-
         {/* Invested Amount & Quantity */}
         <div className="grid grid-cols-2 gap-3">
           <div>
@@ -302,6 +252,85 @@ export function MarketInvestmentForm({
           </div>
         </div>
 
+        {/* Asset Name */}
+        <div>
+          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">
+            Asset Name *
+          </label>
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="e.g. Apple Inc, Vanguard S&P 500"
+            className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+          />
+        </div>
+
+        {/* Symbol / Ticker */}
+        <div>
+          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">
+            Symbol / Ticker (Optional)
+          </label>
+          <input
+            type="text"
+            value={symbol}
+            onChange={(e) => setSymbol(e.target.value)}
+            placeholder="e.g. AAPL, VOO, BTC"
+            className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all uppercase"
+          />
+        </div>
+
+        {!editingInvestment && (
+          <div className="mb-4">
+            <FieldLabel className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1" required>
+              Category
+            </FieldLabel>
+            <CategorySelect
+              value={selectedCategory}
+              onChange={(e: any) => setSelectedCategory(e.target.value)}
+              type="expense"
+              className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px]"
+            />
+          </div>
+        )}
+
+        {/* Asset Type Selector */}
+        <div>
+          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">
+            Asset Type
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {TYPE_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setType(opt.id)}
+                className={`px-4 py-2.5 rounded-xl text-[14px] font-bold transition-all ${
+                  type === opt.id
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "bg-surface border border-border text-text-secondary hover:text-text-primary"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Notes */}
+        <div>
+          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">
+            Transaction Label / Notes (Optional)
+          </label>
+          <textarea
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Add any additional details or purchase notes..."
+            rows={2}
+            className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[15px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-none"
+          />
+        </div>
+
         {/* Attachment */}
         <div>
           <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">
@@ -322,39 +351,6 @@ export function MarketInvestmentForm({
             )}
           </button>
         </div>
-        
-        {/* Notes */}
-        <div>
-          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">
-            Transaction Label / Notes (Optional)
-          </label>
-          <textarea
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Add any additional details or purchase notes..."
-            rows={2}
-            className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[15px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-none"
-          />
-        </div>
-      
-        {!editingInvestment && (
-          <div className="mb-4">
-            <FieldLabel className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1" required>
-              Category
-            </FieldLabel>
-            <select
-              required
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px]"
-            >
-              <option value="" disabled>Select Category</option>
-              {sortedCategories.map((c: any) => (
-                <option key={c.id} value={c.name}>{c.name}</option>
-              ))}
-            </select>
-          </div>
-        )}
       </div>
 
       {showReceiptPicker && (

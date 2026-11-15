@@ -5,6 +5,8 @@ import { UpcomingPaymentService } from "@/src/features/notifications/reminderEng
 import { FinancialEngine } from "@/src/features/core/utils/FinancialEngine";
 import { calculateTotalBalance } from "@/src/features/accounts/utils/balances";
 import { DateUtils } from "@/src/features/core/utils/dateUtils";
+import { calculateGroupBalances } from "@/src/features/people/utils/groupBalances";
+import { isAppLockEnabled } from "@/src/native";
 
 export class WidgetSnapshotService {
   private static debounceTimer: NodeJS.Timeout | null = null;
@@ -45,15 +47,26 @@ export class WidgetSnapshotService {
     
     let monthlyIncome = 0;
     let monthlyExpense = 0;
+    let monthlyExpenseCount = 0;
 
     activeTransactions.forEach(tx => {
       const calendarDate = DateUtils.getCalendarDate(tx.date);
       const [yearStr, monthStr] = calendarDate.split("-");
       if (Number(monthStr) - 1 === currentMonth && Number(yearStr) === currentYear) {
         monthlyIncome += FinancialEngine.getRecognizedIncome(tx);
-        monthlyExpense += FinancialEngine.getRecognizedExpense(tx);
+        const exp = FinancialEngine.getRecognizedExpense(tx);
+        monthlyExpense += exp;
+        if (exp > 0) {
+          monthlyExpenseCount++;
+        }
       }
     });
+
+    const monthNames = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    const currentMonthRangeText = `${monthNames[currentMonth]} 1–${now.getDate()}`;
 
     const recent = activeTransactions
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
@@ -89,6 +102,58 @@ export class WidgetSnapshotService {
       console.error("Failed to generate upcoming items for widget", err);
     }
 
+    // Canonical Outstanding Money calculation (People & Groups)
+    let outstandingReceivable = 0;
+    let outstandingPayable = 0;
+    try {
+      const allPeople = await db.people.toArray();
+      const allLoans = await db.loans.toArray();
+      const personBalances = new Map<string, number>();
+      allPeople.filter(p => !p.isDeleted).forEach(p => personBalances.set(p.id, 0));
+
+      const validTx = allTransactions.filter(t => !t.isDeleted);
+      validTx.forEach(tx => {
+        if (!tx.personId) return;
+        if (tx.type === "loan_given") {
+          personBalances.set(tx.personId, (personBalances.get(tx.personId) || 0) + tx.amount);
+        } else if (tx.type === "loan_received") {
+          personBalances.set(tx.personId, (personBalances.get(tx.personId) || 0) - tx.amount);
+        } else if (tx.type === "loan_payment") {
+          const loan = allLoans.find(l => l.id === tx.loanId);
+          if (loan) {
+            if (loan.type === "given") {
+              personBalances.set(tx.personId, (personBalances.get(tx.personId) || 0) - tx.amount);
+            } else {
+              personBalances.set(tx.personId, (personBalances.get(tx.personId) || 0) + tx.amount);
+            }
+          }
+        }
+      });
+
+      personBalances.forEach((bal) => {
+        if (bal > 0) outstandingReceivable += bal;
+        else if (bal < 0) outstandingPayable += Math.abs(bal);
+      });
+
+      const allGroups = await db.groups.toArray();
+      for (const group of allGroups.filter(g => !g.isDeleted)) {
+        const groupTxs = validTx.filter(t => t.groupId === group.id);
+        const groupBals = calculateGroupBalances(group.memberIds, groupTxs);
+        const youBal = groupBals["you"] || 0;
+        if (youBal > 0) outstandingReceivable += youBal;
+        else if (youBal < 0) outstandingPayable += Math.abs(youBal);
+      }
+    } catch (err) {
+      console.error("Failed to calculate outstanding money for snapshot", err);
+    }
+
+    let isAppLocked = false;
+    try {
+      isAppLocked = await isAppLockEnabled();
+    } catch {
+      // ignore
+    }
+
     const snapshot = {
       version: 1,
       updatedAt: Math.floor(Date.now()),
@@ -99,8 +164,13 @@ export class WidgetSnapshotService {
       balance: Number(balance) || 0,
       monthlyIncome: Number(monthlyIncome) || 0,
       monthlyExpense: Number(monthlyExpense) || 0,
+      monthlyExpenseCount: Number(monthlyExpenseCount) || 0,
+      currentMonthRangeText: String(currentMonthRangeText),
       recentTransactions: recent,
-      upcomingPayments: upcoming
+      upcomingPayments: upcoming,
+      outstandingReceivable: Number(outstandingReceivable) || 0,
+      outstandingPayable: Number(outstandingPayable) || 0,
+      isAppLocked: Boolean(isAppLocked)
     };
 
     try {

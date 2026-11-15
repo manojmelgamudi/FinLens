@@ -1,4 +1,5 @@
 import React from "react";
+import { BillsIcon } from "@/src/features/core/components/icons/BillsIcon";
 import {
   Utensils,
   ShoppingBasket,
@@ -53,7 +54,9 @@ export const getCategoryIcon = (
     return <Fuel size={size} strokeWidth={strokeWidth} className={className} />;
   if (cat.includes("travel") || cat.includes("flight") || cat.includes("hotel"))
     return <Plane size={size} strokeWidth={strokeWidth} className={className} />;
-  if (cat.includes("bill") || cat.includes("receipt"))
+  if (cat.includes("bill"))
+    return <BillsIcon size={size} strokeWidth={strokeWidth} className={className} />;
+  if (cat.includes("receipt"))
     return <ReceiptIndianRupee size={size} strokeWidth={strokeWidth} className={className} />;
   if (cat.includes("utilit"))
     return <Zap size={size} strokeWidth={strokeWidth} className={className} />;

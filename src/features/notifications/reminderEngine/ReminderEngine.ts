@@ -3,12 +3,13 @@ import { getCurrencyConfig } from "@/src/features/core/utils/utils";
 import { UpcomingItem } from "./UpcomingPaymentService";
 import { NotificationStorage } from "./NotificationStorage";
 import { WebNotificationProvider } from "./WebNotificationProvider";
+import { NotificationFormatter } from "../formatters/NotificationFormatter";
 
 export interface ReminderCandidate {
   reminderId: string;
   paymentId: string;
   sourceType: string;
-  reminderType: "three-days" | "tomorrow" | "today";
+  reminderType: "three-days" | "two-days" | "tomorrow" | "today";
   title: string;
   body: string;
   dueDate: Date;
@@ -16,6 +17,10 @@ export interface ReminderCandidate {
 }
 
 export class ReminderEngine {
+  static init() {
+    // Initialized for compatibility
+  }
+
   /**
    * Evaluates the upcoming items and determines exactly what reminder category they fall into.
    * Filters out already delivered notifications and dispatches remaining candidates.
@@ -78,6 +83,8 @@ export class ReminderEngine {
 
       if (daysDiff === 3) {
         reminderType = "three-days";
+      } else if (daysDiff === 2) {
+        reminderType = "two-days";
       } else if (daysDiff === 1) {
         reminderType = "tomorrow";
       } else if (daysDiff === 0) {
@@ -85,27 +92,19 @@ export class ReminderEngine {
       }
 
       if (reminderType) {
-        let title = "";
-        let body = "";
-
-        if (reminderType === "three-days") {
-          title = "Upcoming Payment";
-          body = `${amountStr} is due in 3 days for ${titleLabel}`;
-        } else if (reminderType === "tomorrow") {
-          title = "Payment Due Tomorrow";
-          body = `${amountStr} is due tomorrow for ${titleLabel}`;
-        } else if (reminderType === "today") {
-          title = "Payment Due Today";
-          body = `${amountStr} is due today for ${titleLabel}`;
-        }
+        const payload = NotificationFormatter.formatUpcomingPayment(
+          item,
+          reminderType,
+          daysDiff
+        );
 
         candidates.push({
           reminderId: `${item.id}:${reminderType}:${dueDateStr}`,
           paymentId: item.id,
           sourceType: item.entityType,
           reminderType,
-          title,
-          body,
+          title: payload.title,
+          body: payload.body,
           dueDate: item.dueDate,
           dueDateStr,
         });

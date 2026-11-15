@@ -2,6 +2,7 @@ import React, { forwardRef, useRef, useState, useLayoutEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { cn } from "@/src/features/core/utils/utils";
 import { useNavigationState } from "../context/NavigationContext";
+import { isNativeApp } from "@/src/native";
 
 interface AppLayoutProps extends React.HTMLAttributes<HTMLDivElement> {
   header?: React.ReactNode;

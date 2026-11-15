@@ -16,11 +16,12 @@ import {
   Sparkles,
   ArrowUpRight,
   ArrowDownLeft,
-  UserRound,
+  QrCode,
   Repeat,
   X,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import { UPIPayContainer } from "@/src/features/upi/components/UPIPayContainer";
 
 const AskFinLensIcon = ({ size = 24, className = "" }) => (
   <svg
@@ -76,7 +77,10 @@ export function Home() {
   const rawName = (localName || user?.displayName || user?.email?.split("@")[0] || "User").trim();
   const userName = rawName ? rawName.split(" ")[0] : "";
   const { setIsCenterOpen } = useNotificationStore();
-  const { openAddSheet, openPeopleAddMenu } = useSheet();
+  const { openAddSheet } = useSheet();
+
+  // UPI Pay scanner state - controlled from the quick action button
+  const [upiScannerOpen, setUpiScannerOpen] = useState(false);
 
   // Dynamic Time-Based Greeting
   const [greetingText, setGreetingText] = useState<string>("");
@@ -222,7 +226,7 @@ export function Home() {
     <AppLayout className="bg-background !px-0 overscroll-y-none" hideBottomNav={false}>
       {/* Top Header Section with Dynamic Gradient Background */}
       <div className="relative w-full z-0 mb-4 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] rounded-b-[40px] shadow-sm dark:shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
-         <div className="relative z-10 w-full pt-safe-top-48 pb-8">
+         <div className="relative z-10 w-full pt-safe-top-8 pb-8">
           {/* Top Bar */}
           <div className="flex items-start justify-between px-6 mb-8 gap-4">
             <div className="flex flex-col flex-1 min-w-0">
@@ -285,11 +289,11 @@ export function Home() {
                   </div>
                   <span className="text-[11px] font-bold text-text-primary">Recurring</span>
                 </button>
-                <button onClick={() => openPeopleAddMenu()} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
-                  <div className="w-11 h-11 rounded-full bg-financial-transfer/10 dark:bg-financial-transfer/15 flex items-center justify-center text-financial-transfer transition-colors">
-                    <UserRound size={18} />
+                <button onClick={() => setUpiScannerOpen(true)} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
+                  <div className="w-11 h-11 rounded-full bg-gradient-to-br from-blue-500/15 via-cyan-500/15 to-emerald-500/15 dark:from-blue-400/20 dark:via-cyan-400/20 dark:to-emerald-400/20 flex items-center justify-center transition-colors">
+                    <QrCode size={18} className="text-cyan-600 dark:text-cyan-400" />
                   </div>
-                  <span className="text-[11px] font-bold text-text-primary">People</span>
+                  <span className="text-[11px] font-bold text-text-primary">UPI Pay</span>
                 </button>
                 <button onClick={() => navigate('/import')} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
                   <div className="w-11 h-11 rounded-full bg-financial-pending/10 dark:bg-financial-pending/15 flex items-center justify-center text-financial-pending transition-colors">
@@ -302,6 +306,14 @@ export function Home() {
           </div>
         </div>
       </div>
+
+      {/* UPI Pay — scanner triggered from quick-action bar; no floating button */}
+      <UPIPayContainer
+        showRecoveryBanner={true}
+        showFloatingButton={false}
+        isScannerOpen={upiScannerOpen}
+        onScannerClose={() => setUpiScannerOpen(false)}
+      />
 
       {/* Upcoming Section */}
       <div className="mt-4 mb-3">

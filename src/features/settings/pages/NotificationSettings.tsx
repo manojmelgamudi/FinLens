@@ -4,7 +4,6 @@ import {
   ChevronLeft,
   Bell,
   Smartphone,
-  ReceiptIndianRupee,
   Users,
   PieChart,
   Sparkles,
@@ -20,6 +19,7 @@ import {
   Calendar,
   CalendarDays,
 } from "lucide-react";
+import { BillsIcon } from "@/src/features/core/components/icons/BillsIcon";
 import { motion, AnimatePresence } from "motion/react";
 import { useNotificationSettings } from "@/src/features/notifications/store/NotificationSettingsStore";
 import { useDynamicNotifications } from "@/src/features/notifications/hooks/useDynamicNotifications";
@@ -54,7 +54,7 @@ export function NotificationSettings() {
     <div className="flex flex-col absolute inset-0 w-full bg-background overflow-hidden">
       <div className="bg-background">
         <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
-          <div className="px-6 pt-safe-top-32 pb-6 flex items-center">
+          <div className="px-6 pt-safe-top-8 pb-6 flex items-center">
             <Link
               to="/settings"
               className="p-2 -ml-2 mr-2 text-white hover:bg-surface/20 rounded-full transition-colors"
@@ -88,7 +88,7 @@ export function NotificationSettings() {
 
           <section>
             <h2 className="text-[14px] font-bold text-text-secondary uppercase tracking-widest mb-4 ml-1 flex items-center gap-2">
-              <ReceiptIndianRupee size={16} /> Bills
+              <BillsIcon size={16} /> Bills
             </h2>
             <div className="bg-surface rounded-[24px] border border-border shadow-sm divide-y divide-border overflow-hidden">
               <ToggleRow
@@ -104,7 +104,7 @@ export function NotificationSettings() {
                     : ""
                 }`}
               >
-                <div className="pl-8 pr-5">
+                <div className="pl-8">
                   <ToggleRow
                     label="3 days before"
                     icon={<CalendarDays size={18} className="text-text-secondary" />}
@@ -284,6 +284,7 @@ export function NotificationSettings() {
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { Capacitor } from "@capacitor/core";
 import { isNativeApp } from "@/src/native/platform";
+import { Daily9AMNotificationService } from "@/src/features/notifications/services/Daily9AMNotificationService";
 
 function LockScreenPushSection() {
   const { settings, updateSettings } = useNotificationSettings();
@@ -291,31 +292,17 @@ function LockScreenPushSection() {
   const { toast } = useToast();
   const [status, setStatus] = useState<string>("disabled");
   const [isBusy, setIsBusy] = useState(false);
-  const [testing, setTesting] = useState(false);
-  const [showDetails, setShowDetails] = useState(false);
 
   const checkStatus = async () => {
     try {
       if (isNativeApp()) {
-        if (Capacitor.getPlatform() === 'ios') {
-          const { FinLensNotificationScheduler } = await import('@/src/features/notifications/services/FinLensNotificationSchedulerPlugin');
-          const perm = await FinLensNotificationScheduler.getPermissionStatus();
-          if (perm.status === "authorized") {
-            setStatus(settings.pushNotifications ? "enabled" : "disabled");
-          } else if (perm.status === "denied") {
-            setStatus("permission-denied");
-          } else {
-            setStatus("permission-required");
-          }
+        const perm = await LocalNotifications.checkPermissions();
+        if (perm.display === "granted") {
+          setStatus(settings.pushNotifications ? "enabled" : "disabled");
+        } else if (perm.display === "denied") {
+          setStatus("permission-denied");
         } else {
-          const perm = await LocalNotifications.checkPermissions();
-          if (perm.display === "granted") {
-            setStatus(settings.pushNotifications ? "enabled" : "disabled");
-          } else if (perm.display === "denied") {
-            setStatus("permission-denied");
-          } else {
-            setStatus("permission-required");
-          }
+          setStatus("permission-required");
         }
         return;
       }
@@ -346,32 +333,55 @@ function LockScreenPushSection() {
     setIsBusy(true);
     try {
       if (settings.pushNotifications) {
-        updateSettings({ pushNotifications: false });
-        toast("Push notifications disabled", "success");
+        // When Lock Screen Notifications is set to off, turn off all notification options under this page
+        updateSettings({
+          pushNotifications: false,
+          enableNotifications: false,
+          inAppNotifications: false,
+          paymentReminders: false,
+          paymentReminders3Days: false,
+          paymentReminders1Day: false,
+          paymentRemindersToday: false,
+          paymentReminders1Hour: false,
+          repaymentReminders: false,
+          budgetAlerts: false,
+          importNotifications: false,
+          cloudSync: false,
+          quietHoursEnabled: false,
+        });
+        toast("In-app notification turned off", "success");
         await checkStatus();
       } else {
         let granted = false;
         if (isNativeApp()) {
-          if (Capacitor.getPlatform() === 'ios') {
-            const { FinLensNotificationScheduler } = await import('@/src/features/notifications/services/FinLensNotificationSchedulerPlugin');
-            const res = await FinLensNotificationScheduler.requestPermission();
-            granted = res.granted;
-          } else {
-            const res = await LocalNotifications.requestPermissions();
-            granted = res.display === "granted";
-          }
+          const res = await LocalNotifications.requestPermissions();
+          granted = res.display === "granted";
         } else {
           const res = await WebNotificationProvider.requestPermission();
           granted = res === "granted";
         }
 
         if (granted) {
-          updateSettings({ pushNotifications: true, enableNotifications: true });
-          toast("Push notifications enabled!", "success");
-          await PaymentReminderSync.syncUpcomingPaymentReminders();
+          updateSettings({
+            pushNotifications: true,
+            enableNotifications: true,
+            inAppNotifications: true,
+            paymentReminders: true,
+            paymentReminders3Days: true,
+            paymentReminders1Day: true,
+            paymentRemindersToday: true,
+            paymentReminders1Hour: true,
+            repaymentReminders: true,
+            budgetAlerts: true,
+            importNotifications: true,
+            cloudSync: true,
+          });
+          toast("In-app notification turned on", "success");
+          await Daily9AMNotificationService.verifyAndCatchUp9AMCheck("settings-toggle");
+          await Daily9AMNotificationService.registerPeriodicBackgroundSync();
           await checkStatus();
         } else {
-          toast("Failed enabling push notifications. Permission denied.", "error");
+          toast("Failed enabling notifications. Permission denied.", "error");
           await checkStatus();
         }
       }
@@ -383,144 +393,19 @@ function LockScreenPushSection() {
     }
   };
 
-  const handleSendTestPush = async () => {
-    setTesting(true);
-    if (isNativeApp()) {
-      await LocalNotifications.schedule({
-        notifications: [
-          {
-            id: 99999,
-            title: "FinLens Test Notification",
-            body: "This is a test notification generated completely offline!",
-            schedule: { at: new Date(Date.now() + 2000) }, // 2 seconds from now
-            smallIcon: "ic_stat_notification",
-            iconColor: "#00bcd4",
-          }
-        ]
-      });
-      toast("Test notification scheduled! Check your device in 2s.", "success");
-    } else {
-      const success = await WebNotificationProvider.showNotification(
-        "FinLens Test Notification",
-        "This is a test notification generated completely offline!",
-        "test_123",
-        "TEST"
-      );
-      if (success) {
-        toast("Test notification sent! Check your device.", "success");
-      } else {
-        toast("Failed to send test notification.", "error");
-      }
-    }
-    setTesting(false);
-  };
-
   return (
     <section>
       <h2 className="text-[14px] font-bold text-text-secondary uppercase tracking-widest mb-4 ml-1 flex items-center gap-2">
-        <Smartphone size={16} /> Push Notifications
+        <Smartphone size={16} /> Lock Screen Notifications
       </h2>
 
-      <div className="bg-surface rounded-[24px] border border-border shadow-sm p-5 space-y-4 overflow-hidden">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-[17px] font-bold text-text-primary">
-                Enable Notifications
-              </span>
-            </div>
-            <span className="text-[13px] text-text-secondary font-medium block mt-0.5">
-              Receive payment reminders natively (offline)
-            </span>
-          </div>
-
-          <button
-            onClick={handleTogglePush}
-            disabled={isBusy}
-            className={`w-12 h-7 rounded-full transition-colors relative flex items-center px-1 shrink-0 ${
-              settings.pushNotifications
-                ? "bg-gradient-to-r from-blue-600 to-emerald-500 border-transparent"
-                : "bg-border border border-border"
-            } ${isBusy ? "opacity-50" : ""}`}
-          >
-            <motion.div
-              layout
-              className={`w-5 h-5 rounded-full shadow-sm ${
-                settings.pushNotifications ? "bg-surface" : "bg-border"
-              }`}
-              animate={{ x: settings.pushNotifications ? 20 : 0 }}
-              transition={{ type: "spring", stiffness: 500, damping: 30 }}
-            />
-          </button>
-        </div>
-
-        {/* Collapsible Additional Info Section */}
-        <AnimatePresence>
-          {showDetails && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.25, ease: "easeInOut" }}
-              className="space-y-4 overflow-hidden pt-2"
-            >
-              {/* Status Badge */}
-              <div className="flex items-center justify-between pt-3 border-t border-border text-[13px]">
-                <span className="text-text-secondary font-medium flex items-center gap-1.5">
-                  <ShieldCheck size={16} className="text-blue-600" /> Web Push Status
-                </span>
-                {status === "enabled" && settings.pushNotifications && (
-                  <span className="px-3 py-1 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 font-bold rounded-full flex items-center gap-1">
-                    <CheckCircle2 size={13} /> Enabled & Active
-                  </span>
-                )}
-                {status === "unsupported" && (
-                  <span className="px-3 py-1 bg-amber-50 dark:bg-amber-500/15 text-amber-700 font-bold rounded-full flex items-center gap-1">
-                    <AlertTriangle size={13} /> Unsupported Browser
-                  </span>
-                )}
-                {status === "permission-denied" && (
-                  <span className="px-3 py-1 bg-red-50 dark:bg-red-500/15 text-red-700 font-bold rounded-full flex items-center gap-1">
-                    <AlertTriangle size={13} /> Blocked in Browser
-                  </span>
-                )}
-                {status === "permission-required" && !settings.pushNotifications && (
-                  <span className="px-3 py-1 bg-blue-50 dark:bg-blue-500/15 text-blue-700 font-bold rounded-full">
-                    Ready to Enable
-                  </span>
-                )}
-                {status === "disabled" && (
-                  <span className="px-3 py-1 bg-border text-text-secondary font-bold rounded-full">
-                    Disabled
-                  </span>
-                )}
-              </div>
-
-              {/* Mode / Sign-in Status Info */}
-              <div className="bg-background rounded-2xl p-3.5 border border-border text-[13px] space-y-1">
-                <div className="flex items-center gap-2 font-bold text-text-primary">
-                  <Zap size={15} className="text-amber-500" />
-                  <span>Local-First Offline Mode</span>
-                </div>
-                <p className="text-text-secondary leading-relaxed pl-5">
-                  Notifications work completely offline/local-first without requiring Google sign-in or a backend connection.
-                </p>
-              </div>
-
-              {/* Test Push Button */}
-              {settings.pushNotifications && (
-                <button
-                  onClick={handleSendTestPush}
-                  disabled={testing}
-                  className="w-full py-2.5 px-4 bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100/80 text-indigo-700 rounded-xl font-bold text-[14px] transition-colors flex items-center justify-center gap-2"
-                >
-                  <Send size={15} />
-                  {testing ? "Sending Test Push..." : "Send Test Notification"}
-                </button>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
+      <div className="bg-surface rounded-[24px] border border-border shadow-sm overflow-hidden">
+        <ToggleRow
+          label="Notifications"
+          checked={settings.pushNotifications}
+          onChange={handleTogglePush}
+          disabled={isBusy}
+        />
       </div>
     </section>
   );
@@ -551,17 +436,15 @@ function ToggleRow({
       </div>
       <button
         onClick={onChange}
-        className={`w-12 h-7 rounded-full transition-colors relative flex items-center px-1 ${
+        className={`w-12 h-7 rounded-full transition-all relative flex items-center px-1 ${
           checked
-            ? "bg-gradient-to-r from-blue-600 to-cyan-500 border-transparent"
-            : "bg-border border border-border"
+            ? "bg-gradient-to-r from-blue-600 via-cyan-500 to-emerald-500"
+            : "bg-black/10 dark:bg-white/10"
         }`}
       >
         <motion.div
           layout
-          className={`w-5 h-5 rounded-full shadow-sm ${
-            checked ? "bg-surface" : "bg-border"
-          }`}
+          className={`w-5 h-5 rounded-full shadow-md bg-white`}
           animate={{ x: checked ? 20 : 0 }}
           transition={{ type: "spring", stiffness: 500, damping: 30 }}
         />

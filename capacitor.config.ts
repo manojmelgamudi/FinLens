@@ -22,6 +22,11 @@ const config: CapacitorConfig = {
       smallIcon: "ic_stat_notification",
       iconColor: "#00bcd4",
       sound: "beep.wav",
+      presentationOptions: ["badge", "sound", "banner", "list"],
+    },
+    FirebaseAuthentication: {
+      skipNativeAuth: false,
+      providers: ["google.com"],
     },
   },
 };

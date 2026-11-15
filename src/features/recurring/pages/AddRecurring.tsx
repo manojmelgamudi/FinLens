@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -12,6 +12,8 @@ import { getCurrencyConfig } from "@/src/features/core/utils/utils";
 import { EventBus } from "@/src/features/core/services/EventBus";
 import { Button } from "@/src/features/core/components/Button";
 import { ReceiptSourcePicker } from "@/src/features/core/components/ReceiptSourcePicker";
+import { CategorySelect } from "../../categories/components/CategorySelect";
+import { useStrictScrollBoundary } from "@/src/features/core/hooks/useStrictScrollBoundary";
 import { type RecurringType, type RecurringFrequency, type RecurringItem } from "@/src/features/core/types/types";
 
 const toLocalDatetime = (isoString?: string) => {
@@ -27,6 +29,9 @@ export function AddRecurring() {
   const navigate = useNavigate();
   const { id } = useParams();
   const [searchParams] = useSearchParams();
+  const pageContainerRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLElement>(null);
+  useStrictScrollBoundary(scrollContainerRef, pageContainerRef);
   
   const [initialItem, setInitialItem] = useState<RecurringItem | null>(null);
   const [name, setName] = useState("");
@@ -41,7 +46,7 @@ export function AddRecurring() {
     const d = new Date();
     return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
       .toISOString()
-      .slice(0, 16);
+      .slice(0, 10);
   });
   const [remindersEnabled, setRemindersEnabled] = useState(true);
   const [notes, setNotes] = useState("");
@@ -63,7 +68,7 @@ export function AddRecurring() {
           setFrequency(item.frequency);
           setCustomIntervalDays(item.customIntervalDays?.toString() || "14");
           setCategory(item.category);
-          setNextDueDate(item.nextDueDate ? toLocalDatetime(item.nextDueDate) : toLocalDatetime(new Date().toISOString()));
+          setNextDueDate(item.nextDueDate ? toLocalDatetime(item.nextDueDate).slice(0, 10) : toLocalDatetime(new Date().toISOString()).slice(0, 10));
           setRemindersEnabled(item.remindersEnabled ?? true);
           setNotes(item.notes || "");
           setReceiptUrl(item.receiptUrl || "");
@@ -169,7 +174,8 @@ export function AddRecurring() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] text-white relative">
+    <div ref={pageContainerRef} className="flex flex-col absolute inset-0 w-full h-full bg-surface text-white z-0 overflow-hidden overscroll-none">
+      <div className="absolute top-0 left-0 right-0 h-[400px] bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] pointer-events-none -z-10" />
       <header 
         className="flex items-center justify-between px-4 pb-4 z-10 w-full"
         style={{ paddingTop: 'var(--finlens-content-top-inset)' }}
@@ -185,7 +191,7 @@ export function AddRecurring() {
         </div>
         
         <div className="flex-1 flex justify-center">
-          <span className="inline-block text-[11px] font-bold text-white uppercase tracking-widest bg-surface/20 dark:bg-[#0F1728]/72 px-3 py-1.5 rounded-full border border-white/20 dark:border-white/10 shadow-sm backdrop-blur-sm">
+          <span className="inline-block text-[11px] font-bold text-white uppercase tracking-widest bg-surface/20 dark:bg-black/20 px-3 py-1.5 rounded-full border border-white/20 dark:border-white/10 shadow-sm backdrop-blur-sm">
             RECURRING
           </span>
         </div>
@@ -193,7 +199,7 @@ export function AddRecurring() {
         <div className="w-[44px] flex justify-end flex-shrink-0"></div>
       </header>
 
-      <main className="flex-1 overflow-y-auto overflow-x-hidden z-10 flex flex-col relative">
+      <main ref={scrollContainerRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-y-contain overscroll-none z-10 flex flex-col relative">
         <form id="add-recurring-form" onSubmit={handleSave} className="flex flex-col flex-1">
           {/* Big Amount Area */}
           <div className="pb-8 px-6 flex flex-col items-center text-white">
@@ -214,9 +220,18 @@ export function AddRecurring() {
             </div>
           </div>
 
-          <div className="flex-1 px-4 pt-6 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] flex flex-col gap-5 bg-background rounded-t-[40px] shadow-[0_-8px_30px_rgba(0,0,0,0.08)] relative z-20">
+          <div className="flex-1 px-4 pt-6 pb-[max(16px,calc(env(safe-area-inset-bottom,0px)+8px))] flex flex-col gap-5 bg-background rounded-t-[40px] shadow-[0_-8px_30px_rgba(0,0,0,0.08)] relative z-20">
             {/* Main Details */}
-            <div className="bg-surface p-4 rounded-[32px] border border-border shadow-sm flex flex-col flex flex-col gap-6">
+            <div className="bg-surface p-4 rounded-[32px] border border-border shadow-sm flex flex-col gap-6">
+              <input
+                type="text"
+                required
+                placeholder="Name (e.g. Netflix)"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full min-w-0 px-5 py-4 bg-background border border-border rounded-2xl text-[17px] focus:outline-none focus:ring-2 focus:ring-primary/20 text-text-primary"
+              />
+
               <div>
                 <label className="block text-[14px] font-bold text-text-secondary uppercase tracking-widest mb-3 ml-1">
                   Type
@@ -249,55 +264,16 @@ export function AddRecurring() {
                 <label className="block text-[14px] font-semibold text-text-secondary mb-2 ml-1">
                   Category
                 </label>
-                <select
+                <CategorySelect
                   value={category}
                   onChange={handleCategoryChange}
-                  required
+                  type={type}
+                  allowNew={true}
                   className={`w-full min-w-0 px-5 py-4 bg-background border border-border rounded-2xl text-[17px] focus:outline-none focus:ring-2 focus:ring-primary/20 ${!category ? "text-text-secondary/60" : "text-text-primary"}`}
-                >
-                <option value="" disabled>
-                  Select Category
-                </option>
-                {categories.filter(c => !c.isArchived && (c.type === "both" || c.type === (isIncome ? "income" : "expense"))).map((c) => (
-                  <option key={c.id} value={c.name}>
-                    {c.name}
-                  </option>
-                ))}
-                <option value="___NEW___">+ Create New Category</option>
-              </select>
+                />
               </div>
             </div>
             <div className="flex flex-col gap-4">
-              
-              <input
-                type="text"
-                required
-                placeholder="Name (e.g. Netflix)"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full min-w-0 px-5 py-4 bg-background border border-border rounded-2xl text-[17px] focus:outline-none focus:ring-2 focus:ring-primary/20 text-text-primary"
-              />
-              <div className="min-w-0">
-                <label className="block text-[14px] font-semibold text-text-secondary mb-2 ml-1">
-                  Attachment
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setShowReceiptPicker(true)}
-                  className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative"
-                >
-                  {receiptUrl ? (
-                    <img src={receiptUrl} alt="Receipt" className="max-h-full object-contain" />
-                  ) : (
-                    <>
-                      <Camera size={24} className="mb-2 text-text-secondary" />
-                      <span className="text-[14px] font-semibold text-text-secondary">Attach Receipt</span>
-                    </>
-                  )}
-                </button>
-              </div>
-              
-              <div>
                 
                 <label className="block text-[14px] font-semibold text-text-secondary mb-2 ml-1">
                   Frequency
@@ -324,7 +300,6 @@ export function AddRecurring() {
                     );
                   })}
                 </div>
-              </div>
               {frequency === "custom" && (
                 <div className="flex items-center space-x-3">
                   
@@ -346,7 +321,7 @@ export function AddRecurring() {
                   Due Date
                 </label>
                 <input
-                  type="datetime-local"
+                  type="date"
                   required
                   value={nextDueDate}
                   onChange={(e) => setNextDueDate(e.target.value)}
@@ -356,24 +331,19 @@ export function AddRecurring() {
               </div>
 
               <div className="flex items-center justify-between p-4 bg-background border border-border rounded-2xl">
-                
                 <div className="flex items-center space-x-3 text-text-primary">
-                  
                   {remindersEnabled ? (
                     <Bell size={20} className="text-primary" />
                   ) : (
                     <BellOff size={20} className="text-text-secondary" />
                   )}
-                  <span className="text-[15px] font-semibold">
-                    Reminders
-                  </span>
+                  <span className="text-[15px] font-semibold">Reminders</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setRemindersEnabled(!remindersEnabled)}
                   className={`w-12 h-7 rounded-full transition-colors relative flex items-center px-1 ${remindersEnabled ? "bg-brand-gradient border-transparent" : "bg-surface border border-border"}`}
                 >
-                  
                   <motion.div
                     layout
                     className={`w-5 h-5 rounded-full shadow-sm ${remindersEnabled ? "bg-surface" : "bg-text-secondary"}`}
@@ -382,20 +352,43 @@ export function AddRecurring() {
                   />
                 </button>
               </div>
+
               <textarea
                 placeholder="Notes"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 className="w-full min-w-0 px-5 py-4 bg-background border border-border rounded-2xl text-[16px] text-text-primary placeholder:text-text-secondary/70 focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[100px]"
               />
+
+              <div className="min-w-0">
+                <label className="block text-[14px] font-semibold text-text-secondary mb-2 ml-1">
+                  Attachment
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setShowReceiptPicker(true)}
+                  className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-background transition-colors overflow-hidden relative"
+                >
+                  {receiptUrl ? (
+                    <img src={receiptUrl} alt="Receipt" className="max-h-full object-contain" />
+                  ) : (
+                    <>
+                      <Camera size={24} className="mb-2 text-text-secondary" />
+                      <span className="text-[14px] font-semibold text-text-secondary">Attach Receipt</span>
+                    </>
+                  )}
+                </button>
+              </div>
               
-              <motion.button
-                whileTap={{ scale: 0.98 }}
-                type="submit"
-                className="w-full py-4 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[17px] shadow-sm mt-4"
-              >
-                Save Item
-              </motion.button>
+              <div className="pt-2 pb-0">
+                <motion.button
+                  whileTap={{ scale: 0.98 }}
+                  type="submit"
+                  className="w-full py-4 bg-brand-gradient text-black font-bold border-0 rounded-2xl text-[17px] shadow-sm"
+                >
+                  Save Item
+                </motion.button>
+              </div>
             </div>
           </div>
         </form>

@@ -115,6 +115,7 @@ export function RepaymentOverviewSheet({
           transactionType={transaction.type} 
           className="mb-4 w-16 h-16"
           size={32}
+          containerSize={64}
         />
         <h2 className="text-[20px] font-medium text-text-primary mb-1">
           {primaryLabel}
@@ -239,7 +240,11 @@ export function RepaymentOverviewSheet({
             max={getLocalTodayDate()}
             required
             value={paymentDate}
-            onChange={(e) => setPaymentDate(e.target.value)}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (val && val > getLocalTodayDate()) return;
+              setPaymentDate(val);
+            }}
             onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}
             className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px] focus:outline-none focus:ring-2 focus:ring-primary/20 text-text-primary"
           />

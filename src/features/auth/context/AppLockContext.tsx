@@ -1,11 +1,12 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { isAppLockEnabled, getAutoLockTiming, authenticateBiometric, setAppPrivacyScreen } from "@/src/native";
+import { isAppLockEnabled, getAutoLockTiming, authenticateBiometric, setAppPrivacyScreen, isNativeApp } from "@/src/native";
 
 interface AppLockContextType {
   isChecking: boolean;
   isLocked: boolean;
   appLockEnabled: boolean;
-  verifyAndUnlock: () => Promise<boolean>;
+  isPinLock: boolean;
+  verifyAndUnlock: (pin?: string) => Promise<boolean>;
   lock: () => void;
   refreshState: () => Promise<void>;
 }
@@ -16,10 +17,21 @@ export function AppLockProvider({ children }: { children: React.ReactNode }) {
   const [isChecking, setIsChecking] = useState(true);
   const [isLocked, setIsLocked] = useState(false);
   const [appLockEnabled, setAppLockEnabled] = useState(false);
+  const [isPinLock, setIsPinLock] = useState(false);
 
   const refreshState = useCallback(async () => {
-    const enabled = await isAppLockEnabled();
+    const nativeEnabled = await isAppLockEnabled();
+    
+    // On native apps (iOS/Android), always use device biometric/passcode lock instead of in-built PIN
+    if (isNativeApp()) {
+      localStorage.removeItem("app_pin");
+      localStorage.removeItem("app_pin_recovery");
+    }
+
+    const pinEnabled = isNativeApp() ? false : !!localStorage.getItem("app_pin");
+    const enabled = nativeEnabled || pinEnabled;
     setAppLockEnabled(enabled);
+    setIsPinLock(pinEnabled);
 
     if (enabled) {
       const lastBackgroundStr = localStorage.getItem("app_background_time");
@@ -69,13 +81,44 @@ export function AppLockProvider({ children }: { children: React.ReactNode }) {
     };
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    let appListenerHandle: any = null;
+    if (isNativeApp()) {
+      import('@capacitor/app').then(({ App }) => {
+        appListenerHandle = App.addListener('appStateChange', ({ isActive }) => {
+          if (!isActive) {
+            localStorage.setItem("app_background_time", Date.now().toString());
+          } else {
+            if (appLockEnabled && !isLocked) {
+              refreshState();
+            }
+          }
+        });
+      }).catch(console.error);
+    }
+
     return () => {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
+      if (appListenerHandle) {
+        appListenerHandle.then((h: any) => h?.remove?.()).catch(() => {});
+      }
     };
   }, [appLockEnabled, isLocked, refreshState]);
 
-  const verifyAndUnlock = async () => {
+  const verifyAndUnlock = async (pin?: string) => {
     try {
+      if (!isNativeApp()) {
+        const storedPin = localStorage.getItem("app_pin");
+        if (storedPin) {
+          if (pin === storedPin) {
+            setIsLocked(false);
+            localStorage.removeItem("app_background_time");
+            return true;
+          }
+          return false;
+        }
+      }
+      
       const isValid = await authenticateBiometric();
       if (isValid) {
         setIsLocked(false);
@@ -100,6 +143,7 @@ export function AppLockProvider({ children }: { children: React.ReactNode }) {
         isChecking,
         isLocked,
         appLockEnabled,
+        isPinLock,
         verifyAndUnlock,
         lock,
         refreshState,

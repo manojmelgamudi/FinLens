@@ -131,7 +131,7 @@ export function Categories() {
     <div className="flex flex-col absolute inset-0 w-full min-h-0 bg-background overflow-hidden">
       <div className="bg-background">
         <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] rounded-b-[32px] shadow-sm dark:shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
-          <div className="px-6 pt-28 pb-6 flex flex-col w-full">
+          <div className="px-6 pt-safe-top-32 pb-6 flex flex-col w-full">
             <div className="flex items-center justify-between w-full">
               <div className="flex items-center min-w-0 flex-1">
                 <button
@@ -149,13 +149,13 @@ export function Categories() {
                   setEditingCategory(null);
                   setIsAddOpen(true);
                 }}
-                className="w-10 h-10 rounded-full bg-surface/20 dark:bg-[#0F1728]/72 border border-transparent dark:border-white/10 text-white flex items-center justify-center hover:bg-surface/30 dark:hover:bg-white/10 transition-colors shrink-0"
+                className="w-10 h-10 rounded-full bg-surface/20 dark:bg-black/20 border border-transparent dark:border-white/10 text-white flex items-center justify-center hover:bg-surface/30 dark:hover:bg-white/10 transition-colors shrink-0"
               >
                 <Plus size={20} />
               </button>
             </div>
             
-            <div className="flex bg-surface/20 dark:bg-[#0F1728]/72 border border-transparent dark:border-white/10 rounded-[20px] p-[4px] backdrop-blur-md mt-6">
+            <div className="flex bg-surface/20 dark:bg-black/20 border border-transparent dark:border-white/10 rounded-[20px] p-[4px] backdrop-blur-md mt-6">
               {TYPES.map((type) => (
                 <button
                   key={type.id}

@@ -38,7 +38,6 @@ import {
   calculateAccountBalance,
   calculateTotalBalance,
 } from "@/src/features/accounts/utils/balances";
-import { InvestmentEngine } from "@/src/features/investments/utils/investments";
 import {
   Account,
   AccountType,
@@ -69,15 +68,12 @@ export function AccountsList() {
     useLiveQuery(() => db.accounts.orderBy("createdAt").reverse().filter((a) => !a.isDeleted).toArray()) ||
     [];
   const transactions = useLiveQuery(() => db.transactions.toArray()) || [];
-  const investments = useLiveQuery(() => db.investments.toArray()) || [];
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
   const getAccountBalance = (account: Account) => {
     return calculateAccountBalance(account, transactions);
   };
   const totalBalance = calculateTotalBalance(accounts, transactions);
-  const investmentsValue = investments.reduce((acc, inv) => acc + (InvestmentEngine.calculateStats(inv, transactions).currentValue || 0), 0);
-  const netWorth = totalBalance + investmentsValue;
   const getAccountIcon = (type: AccountType) => {
     switch (type) {
       case "cash":
@@ -100,7 +96,7 @@ export function AccountsList() {
     <div className="flex flex-col absolute inset-0 w-full min-h-0 bg-background overflow-hidden">
       <div className="bg-background">
         <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] rounded-b-[32px] shadow-sm dark:shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
-          <div className="px-6 pt-28 pb-6 flex items-center justify-between w-full">
+          <div className="px-6 pt-safe-top-8 pb-6 flex items-center justify-between w-full">
             <div className="flex items-center min-w-0 flex-1">
               <button
                 onClick={() => navigate(-1)}
@@ -114,7 +110,7 @@ export function AccountsList() {
             </div>
             <button
               onClick={() => setIsAddOpen(true)}
-              className="w-10 h-10 rounded-full bg-surface/20 dark:bg-[#0F1728]/72 border border-transparent dark:border-white/10 text-white flex items-center justify-center hover:bg-surface/30 dark:hover:bg-white/10 transition-colors shrink-0"
+              className="w-10 h-10 rounded-full bg-surface/20 dark:bg-black/20 border border-transparent dark:border-white/10 text-white flex items-center justify-center hover:bg-surface/30 dark:hover:bg-white/10 transition-colors shrink-0"
             >
               <Plus size={20} />
             </button>
@@ -123,15 +119,6 @@ export function AccountsList() {
       </div>
 
       <main className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar px-5 py-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] space-y-8 bg-background">
-        <section className="bg-brand-gradient text-black font-bold border-0 rounded-[24px] p-6 shadow-sm">
-          {" "}
-          <p className="text-primary-foreground/70 font-semibold mb-1 text-[15px]">
-            Net Worth
-          </p>{" "}
-          <h2 className="text-[36px] font-black tracking-tight">
-            {formatCurrency(netWorth)}
-          </h2>{" "}
-        </section>{" "}
         <section>
           {" "}
           <h2 className="text-[14px] font-bold text-text-secondary uppercase tracking-widest mb-4 ml-1">
@@ -679,7 +666,7 @@ function TransferSheet({
     const d = new Date();
     return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
       .toISOString()
-      .slice(0, 16);
+      .slice(0, 10);
   });
   const handleTransfer = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -790,11 +777,15 @@ function TransferSheet({
               </div>{" "}
             </div>{" "}
             <input
-              type="datetime-local"
+              type="date"
               required
-              max={DateUtils.getLocalDatetimeInput(new Date().toISOString())}
+              max={DateUtils.getLocalDatetimeInput(new Date().toISOString()).slice(0, 10)}
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                if (val && val > DateUtils.getLocalDatetimeInput(new Date().toISOString()).slice(0, 10)) return;
+                setDate(val);
+              }}
               onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}
               className="w-full px-5 py-4 bg-background border border-border rounded-2xl text-[15px] focus:outline-none focus:ring-2 focus:ring-primary/20"
             />{" "}

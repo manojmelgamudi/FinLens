@@ -8,7 +8,8 @@ import {
   Route,
   Outlet,
   useLocation,
-  Navigate
+  Navigate,
+  useNavigate
 } from "react-router-dom";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { NotificationSettingsProvider } from "@/src/features/notifications/store/NotificationSettingsStore";
@@ -27,12 +28,15 @@ const CurrencyReactiveContainer = ({ children }: { children: React.ReactNode }) 
   return <div className="contents" key={currencyKey}>{children}</div>;
 };
 
+
+
 import { NotificationProvider } from "./features/notifications/store/NotificationStore";
 import { NotificationCenter } from "./features/notifications/components/NotificationCenter";
 import { NotificationRouter } from "./features/notifications/components/NotificationRouter";
 import { NotificationGenerator } from "./features/notifications/services/NotificationGenerator";
 import { ReminderEngine } from "./features/reminders/services/ReminderEngine";
 import { PaymentReminderSync } from "@/src/features/notifications/services/PaymentReminderSync";
+import { Daily9AMNotificationService } from "@/src/features/notifications/services/Daily9AMNotificationService";
 import { PaymentNotificationDeepLinkHandler } from "@/src/features/notifications/components/PaymentNotificationDeepLinkHandler";
 import { NotificationOnboardingModal } from "@/src/features/notifications/components/NotificationOnboardingModal";
 import { useEffect, useRef, useState } from "react";
@@ -53,6 +57,7 @@ import { AddTransaction } from "@/src/features/timeline/pages/AddTransaction";
 import { Settings } from "@/src/features/settings/pages/Settings";
 import { NotificationSettings } from "@/src/features/settings/pages/NotificationSettings";
 import { SecuritySettings } from "@/src/features/settings/pages/SecuritySettings";
+import { ShortcutsSettings } from "@/src/features/settings/pages/ShortcutsSettings";
 import { BackupSettings } from "@/src/features/settings/pages/BackupSettings";
 import { Profile } from "@/src/features/settings/pages/Profile";
 import { People } from "@/src/features/people/pages/People";
@@ -73,6 +78,7 @@ import { SplashScreen } from "@/src/features/core/components/SplashScreen";
 const ImportTransactions = lazy(() =>
   import("@/src/features/import/pages/ImportTransactions").then((module) => ({ default: module.ImportTransactions })),
 );
+// Removed SharePaymentReview
 const Analytics = lazy(() =>
   import("@/src/features/analytics/pages/Analytics").then((module) => ({ default: module.Analytics })),
 );
@@ -110,6 +116,7 @@ const FinancialCalendar = lazy(() =>
 try { NotificationGenerator.init(); } catch (e) { console.error(e); }
 try { ReminderEngine.init(); } catch (e) { console.error(e); }
 try { PaymentReminderSync.init(); } catch (e) { console.error(e); }
+try { Daily9AMNotificationService.init(); } catch (e) { console.error(e); }
 
 const withTransition = (Component, disableSwipeBack = false) => (
   <PageTransition disableSwipeBack={disableSwipeBack}>
@@ -141,6 +148,8 @@ function AnimatedRoutes() {
     document.body.style.pointerEvents = '';
     document.body.removeAttribute('data-scroll-locked');
   }, [location.pathname]);
+
+  const navigate = useNavigate();
 
   return (
     <div className="relative flex-1 w-full h-full flex flex-col">
@@ -177,10 +186,10 @@ function AnimatedRoutes() {
           <Route path="/settings" element={withTransition(Settings, true)} />
           <Route path="/settings/backup" element={withTransition(BackupSettings)} />
           <Route path="/settings/security" element={withTransition(SecuritySettings)} />
+          <Route path="/settings/shortcuts" element={withTransition(ShortcutsSettings)} />
           <Route path="/settings/archived-accounts" element={withTransition(ArchivedPeople)} />
           <Route path="/calendar" element={withTransition(FinancialCalendar)} />
           <Route path="/import" element={withTransition(ImportTransactions)} />
-          <Route path="/share" element={<Navigate to="/import" replace state={{ isExternalShare: true }} />} />
           <Route path="/add" element={withTransition(AddTransaction)} />
           <Route path="/edit/:id" element={withTransition(AddTransaction)} />
           <Route path="/recurring/add" element={withTransition(AddRecurring)} />
@@ -335,7 +344,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user" transition={{ type: "spring", stiffness: 360, damping: 32, mass: 0.7 }}>
     <CurrencyProvider>
-    <ThemeProvider defaultTheme="light">
+    <ThemeProvider defaultTheme="system">
       <ToastProvider>
       <AuthProvider>
         <NotificationSettingsProvider>
@@ -348,6 +357,7 @@ export default function App() {
                 <div className="fixed inset-0 w-full h-full sm:bg-zinc-900 sm:flex sm:items-center sm:justify-center">
                   <CurrencyReactiveContainer>
                     <div className="app-viewport transform w-full h-full bg-background relative selection:bg-primary/20">
+
                       <Toaster position="top-center" containerStyle={{ top: 'calc(env(safe-area-inset-top, 0px) + 20px)', zIndex: 999999 }} />
                       <GlobalErrorBoundary>
                         <NativeActionProcessor />

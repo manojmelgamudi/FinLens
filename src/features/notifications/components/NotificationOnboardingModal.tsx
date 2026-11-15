@@ -57,8 +57,11 @@ export function NotificationOnboardingModal() {
     }
 
     if (isGranted) {
-      updateSettings({ pushNotifications: true, paymentReminders: true });
+      updateSettings({ pushNotifications: true, paymentReminders: true, enableNotifications: true });
       await PaymentReminderSync.syncUpcomingPaymentReminders();
+      const { Daily9AMNotificationService } = await import("../services/Daily9AMNotificationService");
+      await Daily9AMNotificationService.verifyAndCatchUp9AMCheck("onboarding-enable");
+      await Daily9AMNotificationService.registerPeriodicBackgroundSync();
     }
   };
 

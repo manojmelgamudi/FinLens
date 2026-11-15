@@ -23,6 +23,7 @@ import { AppLayout } from "@/src/features/core/components/AppLayout";
 import { db } from "@/src/features/core/db/db";
 import { useToast } from "@/src/features/core/context/ToastContext";
 import { formatCurrency, getCurrencyConfig } from "@/src/features/core/utils/utils";
+import { CategorySelect } from "../../categories/components/CategorySelect";
 import {
   Budget,
   BudgetPeriod,
@@ -99,7 +100,7 @@ export function BudgetsList() {
     <div className="flex flex-col absolute inset-0 w-full min-h-0 bg-background overflow-hidden">
       <div className="bg-background">
         <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] rounded-b-[32px] shadow-sm dark:shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
-          <div className="px-6 pt-28 pb-6 flex items-center justify-between">
+          <div className="px-6 pt-safe-top-32 pb-6 flex items-center justify-between">
             <div className="flex items-center">
               <button
                 onClick={() => navigate(-1)}
@@ -113,7 +114,7 @@ export function BudgetsList() {
             </div>
             <button
               onClick={() => setIsAddOpen(true)}
-              className="w-10 h-10 rounded-full bg-surface/20 dark:bg-[#0F1728]/72 border border-transparent dark:border-white/10 text-white flex items-center justify-center hover:bg-surface/30 dark:hover:bg-white/10 transition-colors"
+              className="w-10 h-10 rounded-full bg-surface/20 dark:bg-black/20 border border-transparent dark:border-white/10 text-white flex items-center justify-center hover:bg-surface/30 dark:hover:bg-white/10 transition-colors"
             >
               <Plus size={20} />
             </button>
@@ -353,18 +354,12 @@ function AddBudgetSheet({
                 <label className="block text-[14px] font-semibold text-text-secondary mb-2 ml-1">
                   Category
                 </label>{" "}
-                <select
+                <CategorySelect
                   value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="w-full px-5 py-4 bg-background border border-border rounded-2xl text-[17px] focus:outline-none focus:ring-2 focus:ring-primary/20  text-text-primary"
-                >
-                  {" "}
-                  {CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}{" "}
-                </select>{" "}
+                  onChange={(e: any) => setCategory(e.target.value)}
+                  type="expense"
+                  className="w-full px-5 py-4 bg-background border border-border rounded-2xl text-[17px] focus:outline-none focus:ring-2 focus:ring-primary/20 text-text-primary"
+                />{" "}
               </div>{" "}
               <div className="flex items-center justify-between p-4 bg-background border border-border rounded-2xl">
                 {" "}

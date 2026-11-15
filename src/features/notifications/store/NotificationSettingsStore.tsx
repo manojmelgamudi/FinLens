@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { isNativeApp } from "@/src/native/platform";
 
 export interface NotificationSettings {
   enableNotifications: boolean;
@@ -45,15 +46,26 @@ interface NotificationSettingsStoreType {
 const NotificationSettingsContext = createContext<NotificationSettingsStoreType | undefined>(undefined);
 
 export function getNotificationSettings(): NotificationSettings {
+  const isNative = isNativeApp();
+  let isGranted = false;
+  if (!isNative && typeof window !== "undefined" && "Notification" in window) {
+    isGranted = Notification.permission === "granted";
+  }
+
   const saved = localStorage.getItem("finlens_notification_settings");
   if (saved) {
     try {
-      return { ...defaultSettings, ...JSON.parse(saved) };
+      const parsed = JSON.parse(saved);
+      return {
+        ...defaultSettings,
+        pushNotifications: isNative ? (parsed.pushNotifications ?? true) : (isGranted ? (parsed.pushNotifications ?? true) : false),
+        ...parsed,
+      };
     } catch (e) {
-      return defaultSettings;
+      return { ...defaultSettings, pushNotifications: isNative ? true : isGranted };
     }
   }
-  return defaultSettings;
+  return { ...defaultSettings, pushNotifications: isNative ? true : isGranted };
 }
 
 export function isQuietHoursActive(): boolean {

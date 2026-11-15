@@ -127,19 +127,14 @@ export async function authenticateBiometric(): Promise<boolean> {
   if (!enabled) return false;
 
   try {
-    const { token } = await FinLensBiometric.authenticate();
-    const salt = await getPref('bio_salt');
-    const storedHash = await getPref('bio_hash');
-    if (!salt || !storedHash) return false;
-
-    const hash = await deriveHash(token, salt);
-    return hash === storedHash;
+    await FinLensBiometric.authenticate();
+    return true;
   } catch (e: any) {
     if (e.message?.includes("KEY_INVALIDATED")) {
       // Automatic disable if keys are invalidated by new enrollments
       await disableBiometricUnlock();
     }
-    throw e;
+    return false;
   }
 }
 

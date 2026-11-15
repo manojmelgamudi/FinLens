@@ -9,10 +9,9 @@ interface FinancialHealthSummaryProps {
   cashFlow: CashFlowAnalyticsResult;
   budget: BudgetAnalyticsResult;
   wealth: WealthAnalyticsResult;
-  onViewDetails: () => void;
 }
 
-export function FinancialHealthSummary({ cashFlow, budget, wealth, onViewDetails }: FinancialHealthSummaryProps) {
+export function FinancialHealthSummary({ cashFlow, budget, wealth }: FinancialHealthSummaryProps) {
   // Determine Cash Flow Health
   let cashFlowLabel = "Neutral";
   let cashFlowColor = "text-text-primary";
@@ -68,15 +67,6 @@ export function FinancialHealthSummary({ cashFlow, budget, wealth, onViewDetails
         </div>
       )}
 
-      {hasAnyData && (
-        <button 
-          onClick={onViewDetails}
-          className="w-full mt-3 pt-3 flex items-center justify-center space-x-1 text-[13px] font-semibold text-primary active:scale-95 transition-transform"
-        >
-          <span>View Details</span>
-          <ChevronRight size={14} />
-        </button>
-      )}
     </section>
   );
 }

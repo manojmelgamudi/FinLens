@@ -54,7 +54,7 @@ export function CurrencySelectionSheet({ onClose }: CurrencySelectionSheetProps)
 
   return (
     <SafeSheetLayout customHeader={customHeader} onClose={onClose}>
-      <div className="px-5 pb-safe-bottom pt-2 space-y-2 max-h-[60vh] overflow-y-auto">
+      <div className="px-5 pb-[120px] pt-2 space-y-2 max-h-[60vh] overflow-y-auto">
         {filteredCurrencies.length > 0 ? (
           filteredCurrencies.map((currency) => {
             const isSelected = currency.code === currencyCode;

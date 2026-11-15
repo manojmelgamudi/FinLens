@@ -79,25 +79,20 @@ export function SpendingTab({ spending, budget, transactions, insights }: Spendi
       <CategoryBreakdown 
         categories={spending.categories} 
         totalSpending={spending.totalSpending} 
-        onSelectCategory={(id) => navigate(`/analytics/category/${id}`)}
       />
       
       <SpendingChange 
         categories={spending.categories}
-        onSelectCategory={(id) => navigate(`/analytics/category/${id}`)}
       />
       
       <TopMerchants 
         merchants={spending.merchants}
-        onSelectMerchant={(name) => navigate(`/analytics/merchant/${name}`)}
       />
       
       <BudgetPace budget={budget} />
       
       <LargestExpenses 
         transactions={spending.largestExpenses}
-        onViewAll={() => navigate('/transactions?type=expense')}
-        onSelectTransaction={(tx) => navigate("/transactions", { state: { filterType: "Expense", openEntityId: tx.id } })}
       />
 
     </div>

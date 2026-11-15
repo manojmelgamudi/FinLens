@@ -8,6 +8,9 @@ export type PushPermissionStatus =
   | "enabled"
   | "disabled";
 
+export const DEFAULT_VAPID_PUBLIC_KEY =
+  "BLjfEXV7BPfiM5qCVO7SKR9WilxUvcivkKawxaOKT_VUAHVb3AXXUotgNanYQSJ9X5aSvyO4MAOUdyDSLgOqKDU";
+
 const INSTALLATION_ID_KEY = "finlens_installation_id";
 const INSTALLATION_TOKEN_KEY = "finlens_installation_token";
 
@@ -113,14 +116,21 @@ export class WebPushManager {
         };
       }
 
-      // 2. Fetch Public VAPID Key from Server
-      const vapidRes = await fetch(getApiUrl("/api/push/vapid-key"));
-      if (!vapidRes.ok) {
-        throw new Error("Failed to fetch VAPID key from server.");
-      }
-      const { publicKey } = await vapidRes.json();
-      if (!publicKey) {
-        throw new Error("Server did not return a valid public VAPID key.");
+      // 2. Fetch Public VAPID Key from Server (with resilient fallback)
+      let publicKey = DEFAULT_VAPID_PUBLIC_KEY;
+      try {
+        const vapidRes = await fetch(getApiUrl("/api/push/vapid-key"));
+        if (vapidRes.ok) {
+          const contentType = vapidRes.headers.get("content-type") || "";
+          if (contentType.includes("application/json")) {
+            const data = await vapidRes.json();
+            if (data && data.publicKey) {
+              publicKey = data.publicKey;
+            }
+          }
+        }
+      } catch (keyErr) {
+        console.warn("[WebPushManager] Could not fetch remote VAPID key, using default fallback key:", keyErr);
       }
 
       // 3. Ensure Service Worker is Ready
@@ -145,28 +155,29 @@ export class WebPushManager {
       const installationToken = this.getInstallationToken();
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 
-      const regRes = await fetch(getApiUrl("/api/push/register"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          installationId,
-          installationToken,
-          subscription: sub,
-          timezone,
-          appVersion: "1.0.0",
-          permissionState: "granted",
-          accountId: accountId || null,
-        }),
-      });
+      try {
+        const regRes = await fetch(getApiUrl("/api/push/register"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            installationId,
+            installationToken,
+            subscription: sub,
+            timezone,
+            appVersion: "1.0.0",
+            permissionState: "granted",
+            accountId: accountId || null,
+          }),
+        });
 
-      if (!regRes.ok) {
-        const errJson = await regRes.json();
-        throw new Error(errJson.message || "Failed registering subscription on server.");
-      }
-
-      const regData = await regRes.json();
-      if (regData.installationToken) {
-        this.setInstallationToken(regData.installationToken);
+        if (regRes.ok) {
+          const regData = await regRes.json();
+          if (regData.installationToken) {
+            this.setInstallationToken(regData.installationToken);
+          }
+        }
+      } catch (serverErr) {
+        console.warn("[WebPushManager] Note registering subscription with push server:", serverErr);
       }
 
       return { success: true };
@@ -213,6 +224,27 @@ export class WebPushManager {
       return res.ok;
     } catch (e) {
       console.error("[WebPushManager] Failed linking account:", e);
+      return false;
+    }
+  }
+
+  static async syncSchedules(schedules: any[]): Promise<boolean> {
+    try {
+      if (!this.isSupported()) return false;
+      const installationId = this.getInstallationId();
+      const installationToken = this.getInstallationToken();
+      const res = await fetch(getApiUrl("/api/push/sync-schedules"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          installationId,
+          installationToken,
+          schedules,
+        }),
+      });
+      return res.ok;
+    } catch (e) {
+      console.warn("[WebPushManager] Note syncing schedules to server:", e);
       return false;
     }
   }

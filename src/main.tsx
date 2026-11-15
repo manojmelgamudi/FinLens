@@ -9,6 +9,14 @@ console.log('FinLens Version: 1.0.32');
 
 initViewportManager();
 
+// Prevent native dragging of links, images, and other elements
+window.addEventListener('dragstart', (e) => {
+  e.preventDefault();
+});
+window.addEventListener('drop', (e) => {
+  e.preventDefault();
+});
+
 const rootElement = document.getElementById("root")!;
 const root = createRoot(rootElement);
 

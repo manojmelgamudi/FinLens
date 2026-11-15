@@ -1,5 +1,4 @@
 import toast from "react-hot-toast";
-import { createPortal } from "react-dom";
 import React, { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/src/features/auth/context/AuthContext";
@@ -35,6 +34,13 @@ import {
   Database,
   CheckCircle2,
   MessageSquare,
+  CreditCard,
+  Archive,
+  LayoutGrid,
+  PiggyBank,
+  FileText,
+  Globe,
+  Sparkles,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useAppLock } from "@/src/features/auth/context/AppLockContext";
@@ -164,7 +170,7 @@ export function Settings() {
             <div className="flex flex-col absolute inset-0 w-full min-h-0 bg-background overflow-hidden">
               <div className="bg-background">
                 <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
-                  <div className="px-6 pt-28 pb-6 flex items-center justify-between">
+                  <div className="px-6 pt-safe-top-8 pb-6 flex items-center justify-between">
                     <div className="flex items-center">
                       <button
                         onClick={() => setShowHelp(false)}
@@ -254,7 +260,7 @@ export function Settings() {
             <div className="flex flex-col absolute inset-0 w-full min-h-0 bg-background overflow-hidden">
               <div className="bg-background">
                 <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
-                  <div className="px-6 pt-28 pb-6 flex items-center justify-between">
+                  <div className="px-6 pt-safe-top-8 pb-6 flex items-center justify-between">
                     <div className="flex items-center">
                       <button
                         onClick={() => setShowAbout(false)}
@@ -335,7 +341,7 @@ export function Settings() {
             <div className="flex flex-col absolute inset-0 w-full min-h-0 bg-background overflow-hidden">
               <div className="bg-background">
                 <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
-                  <div className="px-6 pt-28 pb-6 flex items-center justify-between">
+                  <div className="px-6 pt-safe-top-8 pb-6 flex items-center justify-between">
                     <div className="flex items-center">
                       <button
                         onClick={() => setShowManageData(false)}
@@ -480,33 +486,41 @@ export function Settings() {
 
         {showExportOptions && (
           <motion.div
+            key="export-options-modal"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex flex-col justify-end"
+            className="fixed inset-0 z-[100] flex flex-col justify-end pointer-events-auto"
           >
             <div 
               className="absolute inset-0 bg-black/60 backdrop-blur-sm" 
               onClick={() => setShowExportOptions(false)}
             />
             <motion.div
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="relative bg-surface rounded-t-[32px] overflow-hidden shadow-2xl pb-safe z-50"
+              initial={{ y: 30, opacity: 0, scale: 0.98 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ y: 30, opacity: 0, scale: 0.98 }}
+              transition={{ type: "spring", damping: 26, stiffness: 300 }}
+              className="relative w-[calc(100%-32px)] max-w-md mx-auto mb-[calc(max(20px,calc(env(safe-area-inset-bottom,16px)-4px))+68px+12px)] bg-surface rounded-[28px] overflow-hidden shadow-2xl border border-border/80 dark:border-white/10 z-10"
             >
-              <div className="p-6 pb-8 space-y-6">
+              <div className="p-5 space-y-4">
                 <div className="flex justify-between items-center">
                   <h2 className="text-xl font-bold text-text-primary">Export Format</h2>
+                  <button
+                    onClick={() => setShowExportOptions(false)}
+                    className="p-1.5 -mr-1 text-text-secondary hover:text-text-primary rounded-full hover:bg-background transition-colors active:scale-95"
+                    aria-label="Close"
+                  >
+                    <X size={20} />
+                  </button>
                 </div>
 
                 <div className="space-y-3">
                   <button
                     onClick={() => handleExportSelection('json')}
-                    className="w-full flex items-center p-4 bg-background rounded-[20px] border border-border hover:bg-blue-50 dark:bg-blue-500/15 transition-colors text-left group active:scale-[0.98]"
+                    className="w-full flex items-center p-4 bg-background rounded-[20px] border border-border hover:bg-blue-50 dark:hover:bg-blue-500/10 transition-colors text-left group active:scale-[0.98]"
                   >
-                    <div className="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mr-4 group-hover:scale-110 transition-transform">
+                    <div className="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center mr-4 group-hover:scale-110 transition-transform">
                       <FileJson size={24} />
                     </div>
                     <div className="flex-1">
@@ -517,13 +531,13 @@ export function Settings() {
 
                   <button
                     onClick={() => handleExportSelection('csv')}
-                    className="w-full flex items-center p-4 bg-background rounded-[20px] border border-border hover:bg-emerald-50 dark:bg-emerald-500/15 transition-colors text-left group active:scale-[0.98]"
+                    className="w-full flex items-center p-4 bg-background rounded-[20px] border border-border hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition-colors text-left group active:scale-[0.98]"
                   >
-                    <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mr-4 group-hover:scale-110 transition-transform">
+                    <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mr-4 group-hover:scale-110 transition-transform">
                       <FileSpreadsheet size={24} />
                     </div>
                     <div className="flex-1">
-                      <h3 className="font-bold text-text-primary text-[16px]">CSV Spreadsheets</h3>
+                      <h3 className="font-bold text-text-primary text-[16px]">Excel / CSV Spreadsheets</h3>
                       <p className="text-[13px] text-text-secondary">For Excel or Google Sheets</p>
                     </div>
                   </button>
@@ -554,7 +568,7 @@ export function Settings() {
               <div className="p-6 pb-2 flex justify-between items-center shrink-0">
                 <h2 className="text-xl font-bold text-text-primary">Currency</h2>
               </div>
-              <div className="p-6 pt-2 overflow-y-auto no-scrollbar space-y-2">
+              <div className="p-6 pt-2 pb-[60px] overflow-y-auto no-scrollbar space-y-2">
                 {CURRENCIES.map((c) => (
                   <button
                     key={c.code}
@@ -595,75 +609,81 @@ export function Settings() {
         <GlobalStatementSheet isOpen={showStatementSheet} onClose={() => setShowStatementSheet(false)} />
       </AnimatePresence>
       <AppLayout hideBottomNav={false} header={null} className="bg-surface p-0 overscroll-y-none">
-        <div className="relative w-full">
+        <div className="relative w-full min-h-full flex flex-col">
           <div className="absolute top-0 left-0 right-0 h-[380px] bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 z-0 rounded-b-[40px]" />
           
-          <div className="relative z-10 pt-16 flex flex-col">
-            <div className="flex flex-col items-center mb-8 text-white px-6">
-              <div className="w-24 h-24 rounded-full border-4 border-white/20 mb-4 bg-surface/10 flex items-center justify-center overflow-hidden shadow-lg backdrop-blur-sm">
+          <div className="relative z-10 pt-safe-top-8 flex flex-col flex-1">
+            <div className="flex flex-row items-center mb-8 text-white px-6 w-full max-w-md mx-auto">
+              <div className="w-14 h-14 rounded-full border-2 border-white/20 bg-surface/10 flex items-center justify-center overflow-hidden shadow-lg backdrop-blur-sm mr-4 shrink-0">
                 {localAvatar ? (
                   <img src={localAvatar} alt="Profile" className="w-full h-full object-cover" />
                 ) : user?.photoURL ? (
                   <img src={user.photoURL} alt="Profile" className="w-full h-full object-cover" />
                 ) : (
-                  <UserIcon size={40} className="text-white" />
+                  <UserIcon size={24} className="text-white" />
                 )}
               </div>
-              {user ? (
-                <>
-                  <h2 className="text-[22px] font-bold tracking-wide">
-                    {user.displayName?.split(" ")[0] || "User"}
-                  </h2>
-                  <p className="text-[14px] font-medium opacity-80 mt-1">
-                    {user.email}
-                  </p>
-                </>
-              ) : localName ? (
-                <>
-                  <h2 className="text-[22px] font-bold tracking-wide">
-                    {localName}
-                  </h2>
-                  <p className="text-[14px] font-medium opacity-80 mt-1">
-                    Local Account
-                  </p>
-                </>
-              ) : (
-                <button
-                  onClick={signInWithGoogle}
-                  className="mt-1 bg-surface/20 hover:bg-surface/30 active:scale-95 text-white px-5 py-2.5 rounded-full font-semibold transition-all flex items-center space-x-2.5 backdrop-blur-md shadow-sm border border-white/30"
-                >
-                  <div className="bg-surface p-1 rounded-full flex items-center justify-center">
-                    <svg className="w-4 h-4" viewBox="0 0 24 24">
-                      <path
-                        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                        fill="#4285F4"
-                      />
-                      <path
-                        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                        fill="#34A853"
-                      />
-                      <path
-                        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                        fill="#FBBC05"
-                      />
-                      <path
-                        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                        fill="#EA4335"
-                      />
-                    </svg>
-                  </div>
-                  <span>Sign in with Google to Sync</span>
-                </button>
-              )}
+              
+              <div className="flex-1 min-w-0 flex flex-col justify-center text-left px-2">
+                {user ? (
+                  <>
+                    <span className="text-[18px] font-bold tracking-wide truncate leading-tight text-white">
+                      {user.displayName || "User"}
+                    </span>
+                    <span className="text-[14px] font-medium opacity-90 truncate leading-tight mt-0.5 text-white">
+                      {user.email}
+                    </span>
+                  </>
+                ) : localName ? (
+                  <>
+                    <span className="text-[18px] font-bold tracking-wide truncate leading-tight text-white">
+                      {localName}
+                    </span>
+                    <span className="text-[14px] font-medium opacity-90 truncate leading-tight mt-0.5 text-white">
+                      Local Account
+                    </span>
+                  </>
+                ) : (
+                  <button
+                    onClick={signInWithGoogle}
+                    className="w-full bg-surface/20 hover:bg-surface/30 active:scale-95 text-white px-5 py-3 rounded-2xl font-semibold transition-all flex items-center space-x-3 backdrop-blur-md shadow-sm border border-white/30 text-left"
+                  >
+                    <div className="bg-surface p-1.5 rounded-full flex items-center justify-center shrink-0">
+                      <svg className="w-4 h-4" viewBox="0 0 24 24">
+                        <path
+                          d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                          fill="#4285F4"
+                        />
+                        <path
+                          d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                          fill="#34A853"
+                        />
+                        <path
+                          d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                          fill="#FBBC05"
+                        />
+                        <path
+                          d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                          fill="#EA4335"
+                        />
+                      </svg>
+                    </div>
+                    <span className="truncate text-[15px]">Sign in with Google to Sync</span>
+                  </button>
+                )}
+              </div>
             </div>
 
-            <div className="bg-surface rounded-t-[40px] px-8 pt-8 pb-4 shadow-[0_-8px_30px_rgba(0,0,0,0.08)]">
+            <div className="bg-surface rounded-t-[40px] px-8 pt-8 pb-4 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] flex-1">
               <div className="space-y-8">
                 <section>
                   <h3 className="text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2">Account</h3>
                   <div className="flex flex-col">
                     <Link to="/profile" className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
-                      <span className="text-[16px] font-bold text-text-primary">Profile</span>
+                      <div className="flex items-center space-x-3">
+                        <UserIcon size={20} className="text-text-secondary" />
+                        <span className="text-[16px] font-bold text-text-primary">Profile</span>
+                      </div>
                       <ChevronRight size={18} className="text-text-secondary" />
                     </Link>
                   </div>
@@ -673,35 +693,59 @@ export function Settings() {
                   <h3 className="text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2">Features</h3>
                   <div className="flex flex-col">
                     <Link to="/accounts" className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
-                      <span className="text-[16px] font-bold text-text-primary">Accounts & Balances</span>
+                      <div className="flex items-center space-x-3">
+                        <Landmark size={20} className="text-text-secondary" />
+                        <span className="text-[16px] font-bold text-text-primary">Accounts & Balances</span>
+                      </div>
                       <ChevronRight size={18} className="text-text-secondary" />
                     </Link>
                     <Link to="/loans" className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
-                      <span className="text-[16px] font-bold text-text-primary">Debts</span>
+                      <div className="flex items-center space-x-3">
+                        <CreditCard size={20} className="text-text-secondary" />
+                        <span className="text-[16px] font-bold text-text-primary">Debts</span>
+                      </div>
                       <ChevronRight size={18} className="text-text-secondary" />
                     </Link>
                     <Link to="/recurring" className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
-                      <span className="text-[16px] font-bold text-text-primary">Recurring Payments</span>
+                      <div className="flex items-center space-x-3">
+                        <Repeat size={20} className="text-text-secondary" />
+                        <span className="text-[16px] font-bold text-text-primary">Recurring Payments</span>
+                      </div>
                       <ChevronRight size={18} className="text-text-secondary" />
                     </Link>
                     <Link to="/categories" className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
-                      <span className="text-[16px] font-bold text-text-primary">Categories</span>
+                      <div className="flex items-center space-x-3">
+                        <LayoutGrid size={20} className="text-text-secondary" />
+                        <span className="text-[16px] font-bold text-text-primary">Categories</span>
+                      </div>
                       <ChevronRight size={18} className="text-text-secondary" />
                     </Link>
                     <Link to="/budgets" className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
-                      <span className="text-[16px] font-bold text-text-primary">Budgets</span>
+                      <div className="flex items-center space-x-3">
+                        <Target size={20} className="text-text-secondary" />
+                        <span className="text-[16px] font-bold text-text-primary">Budgets</span>
+                      </div>
                       <ChevronRight size={18} className="text-text-secondary" />
                     </Link>
                     <Link to="/savings" className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
-                      <span className="text-[16px] font-bold text-text-primary">Savings Goals</span>
+                      <div className="flex items-center space-x-3">
+                        <PiggyBank size={20} className="text-text-secondary" />
+                        <span className="text-[16px] font-bold text-text-primary">Savings Goals</span>
+                      </div>
                       <ChevronRight size={18} className="text-text-secondary" />
                     </Link>
                     <Link to="/investments" className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
-                      <span className="text-[16px] font-bold text-text-primary">Investments</span>
+                      <div className="flex items-center space-x-3">
+                        <TrendingUp size={20} className="text-text-secondary" />
+                        <span className="text-[16px] font-bold text-text-primary">Investments</span>
+                      </div>
                       <ChevronRight size={18} className="text-text-secondary" />
                     </Link>
                     <Link to="/settings/archived-accounts" className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
-                      <span className="text-[16px] font-bold text-text-primary">Archived Accounts</span>
+                      <div className="flex items-center space-x-3">
+                        <Archive size={20} className="text-text-secondary" />
+                        <span className="text-[16px] font-bold text-text-primary">Archived Accounts</span>
+                      </div>
                       <ChevronRight size={18} className="text-text-secondary" />
                     </Link>
                   </div>
@@ -712,9 +756,12 @@ export function Settings() {
                   
                   <div className="flex flex-col mb-4">
                     <button onClick={() => setShowCurrencySheet(true)} className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
-                      <div className="flex flex-col items-start text-left">
-                         <span className="text-[16px] font-bold text-text-primary">Currency</span>
-                         <span className="text-[13px] text-text-secondary mt-0.5">{currencyConfig.name} ({currencyConfig.symbol})</span>
+                      <div className="flex items-center space-x-3">
+                        <Globe size={20} className="text-text-secondary" />
+                        <div className="flex flex-col items-start text-left">
+                           <span className="text-[16px] font-bold text-text-primary">Currency</span>
+                           <span className="text-[13px] text-text-secondary mt-0.5">{currencyConfig.name} ({currencyConfig.symbol})</span>
+                        </div>
                       </div>
                       <ChevronRight size={18} className="text-text-secondary" />
                     </button>
@@ -752,7 +799,26 @@ export function Settings() {
                   <h3 className="text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2">Notifications</h3>
                   <div className="flex flex-col">
                     <Link to="/settings/notifications" className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
-                      <span className="text-[16px] font-bold text-text-primary">Push Notifications</span>
+                      <div className="flex items-center space-x-3">
+                        <Bell size={20} className="text-text-secondary" />
+                        <span className="text-[16px] font-bold text-text-primary">Notifications</span>
+                      </div>
+                      <ChevronRight size={18} className="text-text-secondary" />
+                    </Link>
+                  </div>
+                </section>
+
+                <section>
+                  <h3 className="text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2">Automation & Siri</h3>
+                  <div className="flex flex-col">
+                    <Link to="/settings/shortcuts" className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
+                      <div className="flex items-center space-x-3">
+                        <Sparkles size={20} className="text-text-secondary" />
+                        <div className="flex flex-col items-start text-left">
+                          <span className="text-[16px] font-bold text-text-primary">Shortcuts & Siri</span>
+                          <span className="text-[13px] text-text-secondary mt-0.5">Quick Log, Back Tap & SMS Automation</span>
+                        </div>
+                      </div>
                       <ChevronRight size={18} className="text-text-secondary" />
                     </Link>
                   </div>
@@ -762,7 +828,10 @@ export function Settings() {
                   <h3 className="text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2">Security</h3>
                   <div className="flex flex-col">
                     <Link to="/settings/security" className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
-                      <span className="text-[16px] font-bold text-text-primary">App Lock</span>
+                      <div className="flex items-center space-x-3">
+                        <Lock size={20} className="text-text-secondary" />
+                        <span className="text-[16px] font-bold text-text-primary">App Lock</span>
+                      </div>
                       <ChevronRight size={18} className="text-text-secondary" />
                     </Link>
                   </div>
@@ -772,11 +841,17 @@ export function Settings() {
                   <h3 className="text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2">Data & Sync</h3>
                   <div className="flex flex-col">
                     <button onClick={() => setShowStatementSheet(true)} className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
-                      <span className="text-[16px] font-bold text-text-primary">Statements & Reports</span>
+                      <div className="flex items-center space-x-3">
+                        <FileText size={20} className="text-text-secondary" />
+                        <span className="text-[16px] font-bold text-text-primary">Statements & Reports</span>
+                      </div>
                       <ChevronRight size={18} className="text-text-secondary" />
                     </button>
                     <button onClick={() => setShowManageData(true)} className="flex items-center justify-between py-4 hover:opacity-70 transition-opacity">
-                      <span className="text-[16px] font-bold text-text-primary">Manage Data</span>
+                      <div className="flex items-center space-x-3">
+                        <Database size={20} className="text-text-secondary" />
+                        <span className="text-[16px] font-bold text-text-primary">Manage Data</span>
+                      </div>
                       <ChevronRight size={18} className="text-text-secondary" />
                     </button>
                   </div>
@@ -786,15 +861,24 @@ export function Settings() {
                   <h3 className="text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2">About</h3>
                   <div className="flex flex-col">
                     <button onClick={handleHelp} className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
-                      <span className="text-[16px] font-bold text-text-primary">Help & Support</span>
+                      <div className="flex items-center space-x-3">
+                        <HelpCircle size={20} className="text-text-secondary" />
+                        <span className="text-[16px] font-bold text-text-primary">Help & Support</span>
+                      </div>
                       <ChevronRight size={18} className="text-text-secondary" />
                     </button>
                     <button onClick={() => setShowFeedbackForm(true)} className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
-                      <span className="text-[16px] font-bold text-text-primary">Feedback & Suggestions</span>
+                      <div className="flex items-center space-x-3">
+                        <MessageSquare size={20} className="text-text-secondary" />
+                        <span className="text-[16px] font-bold text-text-primary">Feedback & Suggestions</span>
+                      </div>
                       <ChevronRight size={18} className="text-text-secondary" />
                     </button>
                     <button onClick={handleAbout} className="flex items-center justify-between py-4 hover:opacity-70 transition-opacity">
-                      <span className="text-[16px] font-bold text-text-primary">About FinLens</span>
+                      <div className="flex items-center space-x-3">
+                        <Info size={20} className="text-text-secondary" />
+                        <span className="text-[16px] font-bold text-text-primary">About FinLens</span>
+                      </div>
                       <ChevronRight size={18} className="text-text-secondary" />
                     </button>
                   </div>

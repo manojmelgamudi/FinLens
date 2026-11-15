@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, TrendingUp, TrendingDown, Clock, CalendarDays, Wallet, Calendar } from "lucide-react";
+import { ChevronLeft, TrendingUp, TrendingDown, Clock, CalendarDays, Wallet } from "lucide-react";
 import { AppLayout } from "@/src/features/core/components/AppLayout";
 import { useAnalyticsEngine } from "../utils/useAnalyticsEngine";
 import { formatCurrency } from "@/src/features/core/utils/utils";
@@ -65,20 +65,6 @@ export function FinancialOutlook() {
           <h1 className="text-[28px] font-bold text-text-primary tracking-tight">
             Outlook
           </h1>
-        </div>
-        <div className="flex space-x-2">
-          <button 
-            onClick={() => navigate('/calendar')}
-            className="p-2 bg-surface hover:bg-surface-hover text-text-secondary rounded-xl transition-colors border border-border"
-          >
-            <Calendar size={20} />
-          </button>
-          <button 
-            onClick={() => navigate('/analytics/what-if')}
-            className="px-4 py-2 bg-primary/10 text-primary font-bold text-[14px] rounded-xl flex items-center space-x-1"
-          >
-            <span>What If?</span>
-          </button>
         </div>
       </div>
       

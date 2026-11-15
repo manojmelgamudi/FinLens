@@ -12,6 +12,7 @@ import { db } from "@/src/features/core/db/db";
 import { useLiveQuery } from "dexie-react-hooks";
 import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
 import { ReceiptSourcePicker } from "@/src/features/core/components/ReceiptSourcePicker";
+import { CategorySelect } from "../../categories/components/CategorySelect";
 
 interface GroupSettlementSheetProps {
   isOpen: boolean;
@@ -60,7 +61,7 @@ export function GroupSettlementSheet({
   const [payeeId, setPayeeId] = useState<string>("");
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(DateUtils.todayCalendarDate());
-  const [description, setDescription] = useState("");
+  const [description, setDescription] = useState("Repayment");
   const [selectedCategory, setSelectedCategory] = useState(
     transactionToEdit?.category || ""
   );
@@ -83,12 +84,13 @@ export function GroupSettlementSheet({
         setAmount(amt ? amt.toString() : "");
         setSelectedCategory(transactionToEdit.category || "");
         setDate(transactionToEdit.date ? DateUtils.getCalendarDate(transactionToEdit.date) : DateUtils.todayCalendarDate());
-        setDescription(transactionToEdit.note || "");
+        setDescription(transactionToEdit.note || "Repayment");
         setReceiptUrl(transactionToEdit.receiptUrl || "");
         setSelectedAccountId(transactionToEdit.accountId || null);
       } else if (initialPayerId && initialPayeeId) {
         setPayerId(initialPayerId);
         setPayeeId(initialPayeeId);
+        setDescription("Repayment");
         if (initialAmount && initialAmount > 0) {
           setAmount(initialAmount.toString());
         }
@@ -114,6 +116,7 @@ export function GroupSettlementSheet({
             setAmount(autoAmt.toFixed(2));
           }
         }
+        setDescription("Repayment");
       }
     }
   }, [isOpen, transactionToEdit, initialPayerId, initialPayeeId, initialAmount, group, people]);
@@ -148,7 +151,7 @@ export function GroupSettlementSheet({
       amount: numAmount,
       category: selectedCategory || "Person Ledger",
       categoryId: matchedCategoryObj?.id,
-      note: description,
+      note: description.trim() || "Repayment",
       receiptUrl: receiptUrl || undefined,
       accountId: accountToUse,
       groupId: group.id,
@@ -175,11 +178,12 @@ export function GroupSettlementSheet({
     setAmount("");
     setSelectedCategory("");
     setReceiptUrl("");
+    setDescription("Repayment");
   };
 
   if (!isOpen) return null;
 
-  const isInvalid = !payerId || !payeeId || payerId === payeeId || !amount || parseFloat(amount) <= 0 || !selectedCategory || !date || !description;
+  const isInvalid = !payerId || !payeeId || payerId === payeeId || !amount || parseFloat(amount) <= 0 || !selectedCategory || !date;
 
   return createPortal(
     <div className="fixed inset-0 z-[150] flex items-end sm:items-center justify-center">
@@ -349,19 +353,12 @@ export function GroupSettlementSheet({
                 size={18}
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none z-10"
               />
-              <select
-                required
+              <CategorySelect
                 value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
+                onChange={(e: any) => setSelectedCategory(e.target.value)}
+                type="expense"
                 className="w-full pl-10 pr-8 py-3 bg-background border border-border rounded-xl text-[15px] focus:outline-none text-text-primary appearance-none cursor-pointer"
-              >
-                <option value="" disabled>Select Category</option>
-                {sortedCategories.map((c) => (
-                  <option key={c.id} value={c.name}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
           </div>
 
@@ -374,7 +371,11 @@ export function GroupSettlementSheet({
                 type="date"
                 max={getLocalTodayDate()}
                 value={date}
-                onChange={(e) => setDate(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val && val > getLocalTodayDate()) return;
+                  setDate(val);
+                }}
                 className="w-full bg-background border border-border rounded-xl px-4 py-3 text-[15px] text-text-primary focus:outline-none focus:ring-1 focus:ring-primary transition-all"
               />
             </div>

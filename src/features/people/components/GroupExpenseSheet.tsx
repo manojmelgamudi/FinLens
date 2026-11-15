@@ -12,6 +12,7 @@ import { splitEqual, splitPercentage, splitShares, validateExactSplit, SplitResu
 import { getCurrencyConfig } from "@/src/features/core/utils/utils";
 import { ReceiptSourcePicker } from "@/src/features/core/components/ReceiptSourcePicker";
 import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
+import { CategorySelect } from "../../categories/components/CategorySelect";
 interface GroupExpenseSheetProps {
   isOpen: boolean;
   onClose: () => void;
@@ -241,19 +242,12 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
               </FieldLabel>
             <div className="relative">
               <Folder size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none z-10" />
-              <select
+              <CategorySelect
                 value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                required
+                onChange={(e: any) => setSelectedCategory(e.target.value)}
+                type="expense"
                 className="w-full pl-10 pr-8 py-3 bg-background border border-border rounded-xl text-[15px] focus:outline-none text-text-primary appearance-none cursor-pointer"
-              >
-                <option value="" disabled>Select Category</option>
-                {sortedCategories.map((c) => (
-                  <option key={c.id} value={c.name}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
           </div>
 

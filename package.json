@@ -1,7 +1,7 @@
 {
   "name": "finlens",
   "private": true,
-  "version": "1.0.32",
+  "version": "1.0.35",
   "type": "module",
   "scripts": {
     "generate-icons": "node scripts/generate-icons.js",
@@ -42,9 +42,10 @@
     "firebase": "^12.16.0",
     "glob": "^13.0.6",
     "heic-to": "^1.5.2",
-    "html2canvas": "^1.4.1",
+    "html2canvas-pro": "^2.5.1",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.8",
+    "jsqr": "^1.4.0",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
     "papaparse": "^5.6.0",
@@ -56,6 +57,7 @@
     "react-router-dom": "^7.18.1",
     "react-use": "^17.6.1",
     "recharts": "^3.10.0",
+    "send-intent": "^7.0.0",
     "tailwind-merge": "^3.6.0",
     "tesseract.js": "^7.0.0",
     "uuid": "^14.0.1",

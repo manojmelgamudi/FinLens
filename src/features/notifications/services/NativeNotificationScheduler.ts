@@ -5,12 +5,14 @@ import { getNotificationSettings } from '../store/NotificationSettingsStore';
 import { UpcomingPaymentService, UpcomingItem } from '../reminderEngine/UpcomingPaymentService';
 import { getCurrencyConfig } from '@/src/features/core/utils/utils';
 import { DateUtils } from '@/src/features/core/utils/dateUtils';
+import { NotificationFormatter } from '../formatters/NotificationFormatter';
+import { NotificationStorage } from '../reminderEngine/NotificationStorage';
 
 export class NativeNotificationScheduler {
   private static isReconciling = false;
 
   /**
-   * Reconciles the native Android local notification schedule with the current FinLens payment data.
+   * Reconciles the native iOS/Android local notification schedule with the current FinLens payment data.
    */
   static async reconcile(): Promise<void> {
     if (!isNativeApp()) return;
@@ -20,85 +22,95 @@ export class NativeNotificationScheduler {
     try {
       const settings = getNotificationSettings();
       
-      if (!settings.paymentReminders || (!settings.paymentReminders3Days && !settings.paymentReminders1Day && !settings.paymentRemindersToday && !settings.paymentReminders1Hour)) {
+      if (!settings.pushNotifications || !settings.paymentReminders || (!settings.paymentReminders3Days && !settings.paymentReminders1Day && !settings.paymentRemindersToday && !settings.paymentReminders1Hour)) {
         await this.cancelAllScheduled();
         return;
       }
 
       const upcomingItems = await UpcomingPaymentService.generateUpcomingItems();
 
-      if (Capacitor.getPlatform() === 'ios') {
-        const { FinLensNotificationScheduler } = await import('./FinLensNotificationSchedulerPlugin');
-        
-        // Check OS permission
-        const permStatus = await FinLensNotificationScheduler.getPermissionStatus();
-        if (permStatus.status !== 'authorized') return;
+      // Reconcile pending notifications for all native platforms using @capacitor/local-notifications
+      const permStatus = await LocalNotifications.checkPermissions();
+      if (permStatus.display !== 'granted') {
+        // We do not have permission, we cannot schedule
+        return;
+      }
 
-        // Map data to normalized format for Native Swift Plugin
-        const currencySym = getCurrencyConfig().symbol;
-        const mappedItems = upcomingItems.map(item => {
-          const d = item.dueDate;
-          const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-          return {
-            id: item.id,
-            title: item.title,
-            amountText: `${currencySym}${item.amount.toLocaleString()}`,
-            dueDateYMD: ymd,
-            dueDateISO: item.dueDate.toISOString(),
-            hasExactTime: !!item.hasExactTime,
-            route: item.route,
-            sourceType: item.entityType
-          };
-        });
+      // 1. Catch up on any payments due today where 09:00 AM has passed and hasn't been delivered yet
+      await this.catchUpTodayDelivered(upcomingItems, settings);
 
-        await FinLensNotificationScheduler.reconcilePaymentReminders({
-          payments: mappedItems,
-          settings: {
-            paymentReminders: settings.paymentReminders,
-            paymentReminders3Days: settings.paymentReminders3Days,
-            paymentReminders1Day: settings.paymentReminders1Day,
-            paymentRemindersToday: settings.paymentRemindersToday,
-            paymentReminders1Hour: settings.paymentReminders1Hour
-          }
-        });
-      } else {
-        // Android fallback (using existing @capacitor/local-notifications)
-        const permStatus = await LocalNotifications.checkPermissions();
-        if (permStatus.display !== 'granted') {
-          // We do not have Android permission, we cannot schedule
-          return;
-        }
+      // 2. Generate expected future schedules
+      const expectedSchedules = this.generateExpectedSchedules(upcomingItems, settings);
 
-        // 1. Generate expected schedules
-        const expectedSchedules = this.generateExpectedSchedules(upcomingItems, settings);
+      // 3. Fetch current pending schedules
+      const pendingRes = await LocalNotifications.getPending();
+      const pendingList = pendingRes.notifications;
 
-        // 2. Fetch current pending schedules
-        const pendingRes = await LocalNotifications.getPending();
-        const pendingList = pendingRes.notifications;
+      // 4. Diffing
+      const expectedMap = new Map(expectedSchedules.map(s => [s.id, s]));
+      const pendingIds = new Set(pendingList.map(p => p.id));
 
-        // 3. Diffing
-        const expectedMap = new Map(expectedSchedules.map(s => [s.id, s]));
-        const pendingIds = new Set(pendingList.map(p => p.id));
+      const toCancel = pendingList.filter(p => !expectedMap.has(p.id));
+      const toSchedule = expectedSchedules.filter(s => !pendingIds.has(s.id));
 
-        const toCancel = pendingList.filter(p => !expectedMap.has(p.id));
-        const toSchedule = expectedSchedules.filter(s => !pendingIds.has(s.id));
+      // 5. Execute Cancel
+      if (toCancel.length > 0) {
+        await LocalNotifications.cancel({ notifications: toCancel.map(p => ({ id: p.id })) });
+      }
 
-        // 4. Execute Cancel
-        if (toCancel.length > 0) {
-          await LocalNotifications.cancel({ notifications: toCancel.map(p => ({ id: p.id })) });
-        }
-
-        // 5. Execute Schedule
-        if (toSchedule.length > 0) {
-          // Capacitor might limit the batch size or fail if one is malformed. Schedule them together.
-          await LocalNotifications.schedule({ notifications: toSchedule });
-        }
+      // 6. Execute Schedule
+      if (toSchedule.length > 0) {
+        await LocalNotifications.schedule({ notifications: toSchedule });
       }
 
     } catch (e) {
       console.error("[NativeNotificationScheduler] Failed to reconcile", e);
     } finally {
       this.isReconciling = false;
+    }
+  }
+
+  /**
+   * Dispatches an immediate catch-up alert if it is currently 9:00 AM or later and today's due payment
+   * has not yet been notified.
+   */
+  private static async catchUpTodayDelivered(items: UpcomingItem[], settings: any): Promise<void> {
+    if (!settings.paymentRemindersToday) return;
+    const now = new Date();
+    if (now.getHours() < 9) return;
+
+    const todayYMD = DateUtils.todayCalendarDate();
+
+    for (const item of items) {
+      if (item.isArchived) continue;
+      const d = item.dueDate;
+      const dueDateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const daysDiff = this.calculateCalendarDaysDiff(todayYMD, dueDateStr);
+
+      if (daysDiff === 0) {
+        const alreadyDelivered = await NotificationStorage.hasBeenDelivered(item.id, "today", dueDateStr);
+        if (!alreadyDelivered) {
+          const payload = NotificationFormatter.formatUpcomingPayment(item, "today", 0);
+          await LocalNotifications.schedule({
+            notifications: [
+              {
+                id: Math.floor(Date.now() % 1000000),
+                title: payload.title,
+                body: payload.body,
+                schedule: { at: new Date(Date.now() + 1000) },
+                sound: "default",
+                threadIdentifier: "finlens-payments",
+                extra: {
+                  paymentId: item.id,
+                  reminderType: "today",
+                  route: item.route,
+                },
+              },
+            ],
+          });
+          await NotificationStorage.saveDelivered(item.id, "today", dueDateStr);
+        }
+      }
     }
   }
 
@@ -128,43 +140,40 @@ export class NativeNotificationScheduler {
       const d = item.dueDate;
       const dueDateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       
-      // Calculate how many days away the due date is *right now* to avoid scheduling things in the past.
       const daysDiff = this.calculateCalendarDaysDiff(todayYMD, dueDateStr);
-      
-      // The payment must be strictly in the future or today to schedule a reminder.
-      // If it's passed, don't schedule.
       if (daysDiff < 0) continue;
 
       const [dY, dM, dD] = dueDateStr.split("-").map(Number);
-      
-      const typeLabel = item.title; // e.g. "Netflix"
-      const amountStr = `${currencySym}${item.amount.toLocaleString()}`;
 
       // Schedule "3 days before"
       if (settings.paymentReminders3Days && daysDiff >= 3) {
         const atDate = new Date(dY, dM - 1, dD - 3, 9, 0, 0); // 9:00 AM local time
-        schemas.push(this.buildSchema(item, "three-days", "Upcoming payment", `${typeLabel}\n${amountStr}\nDue in 3 days`, atDate));
+        if (atDate.getTime() > Date.now()) {
+          schemas.push(this.buildSchema(item, "three-days", daysDiff, atDate));
+        }
       }
 
       // Schedule "Tomorrow" (1 day before)
       if (settings.paymentReminders1Day && daysDiff >= 1) {
         const atDate = new Date(dY, dM - 1, dD - 1, 9, 0, 0); // 9:00 AM local time
-        schemas.push(this.buildSchema(item, "tomorrow", "Payment tomorrow", `${typeLabel}\n${amountStr}\nDue tomorrow`, atDate));
+        if (atDate.getTime() > Date.now()) {
+          schemas.push(this.buildSchema(item, "tomorrow", daysDiff, atDate));
+        }
       }
 
       // Schedule "Today"
       if (settings.paymentRemindersToday && daysDiff >= 0) {
         const atDate = new Date(dY, dM - 1, dD, 9, 0, 0); // 9:00 AM local time
-        schemas.push(this.buildSchema(item, "today", "Payment due today", `${typeLabel}\n${amountStr}\nDue today`, atDate));
+        if (atDate.getTime() > Date.now()) {
+          schemas.push(this.buildSchema(item, "today", daysDiff, atDate));
+        }
       }
 
       // Schedule "1 Hour Before"
       if (settings.paymentReminders1Hour && item.hasExactTime) {
-        // Compute the time difference in MS to make sure the 1-hour reminder is still in the future
         const oneHourBefore = new Date(d.getTime() - (60 * 60 * 1000));
         if (oneHourBefore.getTime() > Date.now()) {
-          const hourStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          schemas.push(this.buildSchema(item, "1h", "Payment due in 1 hour", `${typeLabel}\n${amountStr}\nDue at ${hourStr}`, oneHourBefore));
+          schemas.push(this.buildSchema(item, "1h", daysDiff, oneHourBefore));
         }
       }
     }
@@ -172,19 +181,22 @@ export class NativeNotificationScheduler {
     return schemas;
   }
 
-  private static buildSchema(item: UpcomingItem, reminderType: string, title: string, body: string, atDate: Date): LocalNotificationSchema {
-    // Generate a deterministic integer ID based on the string hash so it's consistent.
+  private static buildSchema(item: UpcomingItem, reminderType: string, daysDiff: number, atDate: Date): LocalNotificationSchema {
     const d = item.dueDate;
     const dueDateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const rawId = `${item.id}:${reminderType}:${dueDateStr}`;
+    const rawId = `v2:${item.id}:${reminderType}:${dueDateStr}`;
     const numericId = this.stringToHash(rawId);
+
+    const payload = NotificationFormatter.formatUpcomingPayment(item, reminderType, daysDiff);
 
     return {
       id: numericId,
-      title,
-      body,
-      schedule: { at: atDate },
-      channelId: "payment_reminders", // We will create this channel
+      title: payload.title,
+      body: payload.body,
+      schedule: { at: atDate, allowWhileIdle: true },
+      sound: "default",
+      threadIdentifier: payload.threadIdentifier || "finlens-payments",
+      channelId: "payment_reminders",
       smallIcon: "ic_stat_notification",
       iconColor: "#00bcd4",
       extra: {

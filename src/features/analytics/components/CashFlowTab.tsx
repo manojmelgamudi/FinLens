@@ -2,17 +2,14 @@ import React from "react";
 import { formatCurrency } from "@/src/features/core/utils/utils";
 import { CashFlowAnalyticsResult } from "../utils/cashFlowAnalytics";
 import { ArrowRight, Calendar, CreditCard, Activity, CalendarDays } from "lucide-react";
-import { Insight } from "../utils/insightRules";
-import { ContextualInsights } from "./ContextualInsights";
 import { useNavigate } from "react-router-dom";
 import { MetricExplanationSheet, ExplanationRow } from "./MetricExplanationSheet";
 
 interface CashFlowTabProps {
   cashFlow: CashFlowAnalyticsResult;
-  insights: Insight[];
 }
 
-export function CashFlowTab({ cashFlow, insights }: CashFlowTabProps) {
+export function CashFlowTab({ cashFlow }: CashFlowTabProps) {
   const navigate = useNavigate();
   const [showRunwayInfo, setShowRunwayInfo] = React.useState(false);
   const [showSavingsInfo, setShowSavingsInfo] = React.useState(false);
@@ -69,12 +66,6 @@ export function CashFlowTab({ cashFlow, insights }: CashFlowTabProps) {
           </span>
         </section>
       </div>
-
-      <ContextualInsights 
-        insights={insights} 
-        categories={["CASH_FLOW", "INCOME", "RECURRING"]} 
-        title="Cash Flow Insights" 
-      />
 
       <div className="grid grid-cols-2 gap-4">
         {/* Income Analytics */}

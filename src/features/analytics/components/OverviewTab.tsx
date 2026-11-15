@@ -9,7 +9,6 @@ import { WealthAnalyticsResult } from "../utils/wealthAnalytics";
 import { ForecastAnalyticsResult } from "../utils/forecastEngine";
 import { AlertCircle, CheckCircle, Info, ChevronRight, TrendingUp, TrendingDown, ArrowRight, CalendarDays, Sparkles } from "lucide-react";
 import { FinancialHealthSummary } from "./overview/FinancialHealthSummary";
-import { FinancialHealthSheet } from "./overview/FinancialHealthSheet";
 import { useNavigate } from "react-router-dom";
 
 interface OverviewTabProps {
@@ -26,7 +25,6 @@ interface OverviewTabProps {
 export function OverviewTab({ analytics }: OverviewTabProps) {
   const { cashFlow, spending, budget, wealth, forecast, insights } = analytics;
   const navigate = useNavigate();
-  const [isHealthSheetOpen, setIsHealthSheetOpen] = React.useState(false);
   
   // Safe values
   const hasHistory = cashFlow.netCashFlowChange !== null;
@@ -126,44 +124,7 @@ export function OverviewTab({ analytics }: OverviewTabProps) {
         cashFlow={cashFlow}
         budget={budget}
         wealth={wealth}
-        onViewDetails={() => setIsHealthSheetOpen(true)}
       />
-
-      <FinancialHealthSheet 
-        isOpen={isHealthSheetOpen}
-        onClose={() => setIsHealthSheetOpen(false)}
-        cashFlow={cashFlow}
-        budget={budget}
-        wealth={wealth}
-      />
-
-      {/* 4. Insights */}
-      {insights.length > 0 && (
-        <section className="space-y-3">
-          <h3 className="text-[15px] font-semibold text-text-primary px-1">Insights</h3>
-          {insights.slice(0, 3).map(insight => (
-            <button 
-              key={insight.id} 
-              onClick={() => insight.action && navigate(insight.action)}
-              className="w-full text-left bg-surface rounded-2xl p-4 border border-border shadow-sm flex items-center active:scale-[0.98] transition-transform"
-            >
-              <div className="flex-1 flex items-start space-x-3">
-                <div className="mt-0.5 flex-shrink-0">
-                  {insight.type === 'positive' && <CheckCircle className="text-success" size={18} />}
-                  {insight.type === 'negative' && <AlertCircle className="text-danger" size={18} />}
-                  {insight.type === 'warning' && <AlertCircle className="text-warning" size={18} />}
-                  {insight.type === 'neutral' && <Info className="text-primary" size={18} />}
-                </div>
-                <div className="pr-2">
-                  <h4 className="text-[14px] font-bold text-text-primary">{insight.title}</h4>
-                  <p className="text-[13px] text-text-secondary mt-0.5 leading-relaxed">{insight.description}</p>
-                </div>
-              </div>
-              <ChevronRight size={18} className="text-text-tertiary flex-shrink-0" />
-            </button>
-          ))}
-        </section>
-      )}
 
       {/* 4. Next 7 Days */}
       <section className="space-y-3">
@@ -201,13 +162,6 @@ export function OverviewTab({ analytics }: OverviewTabProps) {
                   </span>
                 </div>
               ))}
-              <button 
-                onClick={() => navigate('/calendar')}
-                className="w-full pt-2 flex items-center justify-center text-[13px] font-semibold text-primary space-x-1"
-              >
-                <span>View All in Calendar</span>
-                <ArrowRight size={14} />
-              </button>
             </div>
           )}
         </div>
@@ -250,25 +204,6 @@ export function OverviewTab({ analytics }: OverviewTabProps) {
           </div>
         </section>
       )}
-
-      {/* 6. Financial Review Link */}
-      <section className="pt-2">
-        <button 
-          onClick={() => navigate('/analytics/review')}
-          className="w-full bg-[#1A1A24] border border-[#2A2A35] rounded-3xl p-5 flex items-center justify-between group hover:bg-[#20202A] transition-colors"
-        >
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center text-indigo-400">
-              <Sparkles size={20} />
-            </div>
-            <div className="text-left">
-              <h3 className="text-[15px] font-semibold text-white">Financial Review</h3>
-              <p className="text-[13px] text-white/70">Explore advanced trends & reports</p>
-            </div>
-          </div>
-          <ChevronRight size={20} className="text-white/50 group-hover:translate-x-1 transition-transform" />
-        </button>
-      </section>
 
     </div>
   );

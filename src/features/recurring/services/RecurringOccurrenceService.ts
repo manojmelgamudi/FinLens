@@ -10,6 +10,7 @@ import {
 import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
 import { EventBus } from "@/src/features/core/services/EventBus";
 import { DateUtils } from "@/src/features/core/utils/dateUtils";
+import { PaymentReminderSync } from "@/src/features/notifications/services/PaymentReminderSync";
 
 // Helper to advance date based on frequency
 export const calculateNextDueDate = (
@@ -224,7 +225,6 @@ export const RecurringOccurrenceService = {
     EventBus.emit("recurring_bill_paid", occurrence);
 
     try {
-      const { PaymentReminderSync } = await import("@/src/features/notifications/services/PaymentReminderSync");
       await PaymentReminderSync.syncUpcomingPaymentReminders();
     } catch (err) {
       console.error("Failed to sync payment reminders after marking occurrence paid:", err);
@@ -258,7 +258,6 @@ export const RecurringOccurrenceService = {
     }
 
     try {
-      const { PaymentReminderSync } = await import("@/src/features/notifications/services/PaymentReminderSync");
       await PaymentReminderSync.syncUpcomingPaymentReminders();
     } catch (err) {
       console.error("Failed to sync payment reminders after skipping occurrence:", err);

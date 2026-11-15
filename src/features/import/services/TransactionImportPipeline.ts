@@ -136,4 +136,97 @@ export class TransactionImportPipeline {
       throw err;
     }
   }
+
+  static async processText(textData: { text?: string; subject?: string; url?: string }): Promise<ImportExtractionResult> {
+    const rawContent = [textData.subject, textData.text, textData.url].filter(Boolean).join("\n");
+    const logger = new DiagnosticLogger(new File([rawContent], "shared_text.txt", { type: "text/plain" }));
+    
+    // 1. Try deterministic financial message parser first (SMS, UPI notifications, bank alerts)
+    const { FinancialMessageParser } = await import("../utils/parsers/FinancialMessageParser");
+    const parsedFin = FinancialMessageParser.parse(rawContent);
+    if (parsedFin.isFinancial && parsedFin.amount && parsedFin.amount > 0) {
+      const candidate: ImportTransactionCandidate = {
+        id: parsedFin.id || crypto.randomUUID(),
+        amount: parsedFin.amount,
+        date: parsedFin.date ? new Date(parsedFin.date).toISOString() : new Date().toISOString(),
+        name: parsedFin.merchant || "Bank Transaction",
+        type: parsedFin.normalizedType,
+        category: "Other",
+        referenceId: parsedFin.referenceId || undefined,
+        status: parsedFin.isAutoSaveEligible ? "ready" : "needs-review",
+        fieldStatus: {
+          amount: { isMissing: false, needsReview: false },
+          date: { isMissing: false, needsReview: !parsedFin.date },
+          name: { isMissing: !parsedFin.merchant, needsReview: !parsedFin.merchant },
+          type: { isMissing: false, needsReview: parsedFin.direction === "unknown" }
+        }
+      };
+      return {
+        sourceDetected: "deterministic-financial-message",
+        candidates: [candidate],
+        rawText: rawContent,
+        previewUrl: undefined
+      };
+    }
+
+    const { SharePaymentParser } = await import("../utils/parsers/SharePaymentParser");
+    const parsed = SharePaymentParser.parse({ text: rawContent, urls: textData.url ? [textData.url] : [] });
+    
+    // If we have at least amount and merchant, we can skip AI
+    if (parsed.amount && parsed.merchant) {
+       const candidate: ImportTransactionCandidate = {
+         id: crypto.randomUUID(),
+         amount: parsed.amount,
+         date: parsed.transactionDate ? new Date(parsed.transactionDate).toISOString() : new Date().toISOString(),
+         name: parsed.merchant,
+         type: parsed.isRefund ? "income" : "expense",
+         category: "Other",
+         referenceId: parsed.referenceId,
+         status: "ready",
+         fieldStatus: {
+           amount: { isMissing: false, needsReview: false },
+           date: { isMissing: false, needsReview: !parsed.transactionDate },
+           name: { isMissing: false, needsReview: false },
+           type: { isMissing: false, needsReview: false }
+         }
+       };
+       return {
+         sourceDetected: "deterministic-text",
+         candidates: [candidate],
+         rawText: rawContent,
+         previewUrl: undefined
+       };
+    }
+
+    // 2. Fallback to AI
+    try {
+      if (!navigator.onLine) {
+        throw new Error("OPENROUTER_NETWORK_ERROR");
+      }
+      
+      const { extractTransactionsFromText } = await import("../../ai/services/transactionExtractionService");
+      const aiResult = await extractTransactionsFromText(rawContent);
+      
+      logger.logFinal(aiResult.rawText || rawContent, aiResult.candidates.length);
+      
+      if (aiResult.candidates.length === 0) {
+         throw new ImportDiagnosticError("No financial transactions were detected in this text.", logger.data);
+      }
+      
+      return {
+        sourceDetected: aiResult.documentType || "ai-vision-text",
+        candidates: aiResult.candidates,
+        rawText: aiResult.rawText || rawContent,
+        previewUrl: undefined,
+      };
+    } catch (err: any) {
+      if (!(err instanceof ImportDiagnosticError)) {
+        console.error("[AI IMPORT TEXT ERROR]", err);
+        let userMsg = err.message || "Unknown error parsing text";
+        logger.data.rawError = userMsg;
+        throw new ImportDiagnosticError(userMsg, logger.data, err);
+      }
+      throw err;
+    }
+  }
 }

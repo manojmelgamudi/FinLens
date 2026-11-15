@@ -11,6 +11,12 @@ import { isFutureDate } from '@/src/features/core/utils/date-policy';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { useNotificationStore } from '@/src/features/notifications/store/NotificationStore';
 import { useAppLock } from '@/src/features/auth/context/AppLockContext';
+import { FinancialMessageParser } from '@/src/features/import/utils/parsers/FinancialMessageParser';
+import { DuplicateDetector } from '@/src/features/import/utils/ai-parser';
+import { TransactionEngine } from '@/src/features/timeline/utils/transactions';
+import { WidgetSnapshotService } from '@/src/features/widgets/services/WidgetSnapshotService';
+import { db } from '@/src/features/core/db/db';
+import toast from 'react-hot-toast';
 
 export function NativeActionProcessor() {
   const navigate = useNavigate();
@@ -46,10 +52,49 @@ export function NativeActionProcessor() {
           navigate('/add?type=expense', { state: { intent: true, type: 'expense' } });
         } else if (host === 'add' && path === '/income') {
           navigate('/add?type=income', { state: { intent: true, type: 'income' } });
-        } else if (host === 'scan') {
-          navigate('/import', { state: { intent: true, openCamera: true } });
+        } else if (host === 'quick-log' || (host === 'add' && path === '/quick-log')) {
+          const textParam = url.searchParams.get('text');
+          const typeParam = url.searchParams.get('type') || 'expense';
+          const amountParam = url.searchParams.get('amount');
+          const noteParam = url.searchParams.get('note');
+          const categoryParam = url.searchParams.get('category');
+          
+          if (textParam) {
+            db.categories.toArray().then((categories) => {
+              const nl = FinancialMessageParser.parseNaturalLanguageInput(textParam, categories);
+              navigate(`/add?type=${nl.type}`, {
+                state: {
+                  intent: true,
+                  type: nl.type,
+                  payload: {
+                    amount: nl.amount || (amountParam ? parseFloat(amountParam) : undefined),
+                    note: nl.note || noteParam || undefined,
+                    category: nl.categoryName || categoryParam || undefined,
+                  }
+                }
+              });
+            });
+          } else {
+            navigate(`/add?type=${typeParam}`, {
+              state: {
+                intent: true,
+                type: typeParam,
+                payload: {
+                  amount: amountParam ? parseFloat(amountParam) : undefined,
+                  note: noteParam || undefined,
+                  category: categoryParam || undefined,
+                }
+              }
+            });
+          }
+        } else if (host === 'spending') {
+          navigate('/transactions');
         } else if (host === 'upcoming') {
           setIsCenterOpen(true);
+        } else if (host === 'outstanding') {
+          navigate('/people');
+        } else if (host === 'scan') {
+          navigate('/import', { state: { intent: true, openCamera: true } });
         } else if (host === 'balance' || host === 'open') {
           navigate('/', { replace: true });
         }
@@ -87,12 +132,16 @@ export function NativeActionProcessor() {
                 // Navigate to the AI import screen with multiple image paths
                 navigate('/import', { state: { fileUrls: payload.paths } });
               }
+            } else if (action.source === 'share' && action.action === 'import_text') {
+              const payload = action.payload as { text?: string; subject?: string; url?: string };
+              if (payload?.text || payload?.url) {
+                // Navigate to AI import screen with text payload
+                navigate('/import', { state: { textData: payload } });
+              }
             } else if (action.source === 'share' && action.action === 'error') {
               const payload = action.payload as { error?: string };
               if (payload?.error) {
                 console.error("Native share error:", payload.error);
-                // You could trigger a toast here if you import useToast, but we'll just log it for now
-                // since this is a background processor.
               }
             } else if (action.source === 'shortcut') {
               if (action.payload && (action.payload as any).date && isFutureDate((action.payload as any).date)) {
@@ -103,6 +152,78 @@ export function NativeActionProcessor() {
                 navigate('/add?type=expense', { state: { intent: true, type: 'expense', payload: action.payload || {} } });
               } else if (action.action === 'add-income') {
                 navigate('/add?type=income', { state: { intent: true, type: 'income', payload: action.payload || {} } });
+              } else if (action.action === 'quick-log') {
+                const payload = (action.payload || {}) as { text?: string; type?: string; amount?: number; category?: string; note?: string };
+                if (payload.text) {
+                  const categories = await db.categories.toArray();
+                  const nl = FinancialMessageParser.parseNaturalLanguageInput(payload.text, categories);
+                  navigate(`/add?type=${nl.type}`, {
+                    state: {
+                      intent: true,
+                      type: nl.type,
+                      payload: {
+                        amount: nl.amount || payload.amount,
+                        note: nl.note || payload.note,
+                        category: nl.categoryName || payload.category,
+                      }
+                    }
+                  });
+                } else {
+                  const targetType = payload.type === 'income' ? 'income' : 'expense';
+                  navigate(`/add?type=${targetType}`, {
+                    state: {
+                      intent: true,
+                      type: targetType,
+                      payload: {
+                        amount: payload.amount,
+                        note: payload.note,
+                        category: payload.category,
+                      }
+                    }
+                  });
+                }
+              } else if (action.action === 'process-message') {
+                const payload = (action.payload || {}) as { messageText?: string; text?: string; sender?: string; source?: string; receivedAt?: number };
+                const rawMsg = payload.messageText || payload.text || '';
+                if (rawMsg) {
+                  const parsed = FinancialMessageParser.parse(rawMsg, {
+                    sender: payload.sender,
+                    source: payload.source,
+                    receivedAt: payload.receivedAt,
+                  });
+
+                  if (parsed.isFinancial && parsed.amount && parsed.amount > 0) {
+                    const existingTransactions = await db.transactions.where("isDeleted").equals(0).toArray();
+                    const dup = DuplicateDetector.findDuplicate({
+                      amount: parsed.amount,
+                      date: parsed.date || new Date().toISOString(),
+                      merchant: parsed.merchant || "Bank Alert",
+                      type: parsed.normalizedType,
+                      referenceNumber: parsed.referenceId || undefined,
+                    } as any, existingTransactions);
+
+                    if (dup) {
+                      toast("This transaction has already been recorded.", { icon: "ℹ️" });
+                    } else if (parsed.isAutoSaveEligible) {
+                      const defaultCash = await TransactionEngine.getDefaultCashAccountId();
+                      await TransactionEngine.add({
+                        amount: parsed.amount,
+                        type: parsed.normalizedType,
+                        category: "Other",
+                        note: [parsed.merchant, parsed.referenceId ? `Ref: ${parsed.referenceId}` : ""].filter(Boolean).join(" - ") || "Bank Alert",
+                        date: parsed.date ? `${parsed.date}T12:00:00.000Z` : new Date().toISOString(),
+                        accountId: defaultCash,
+                      });
+                      await WidgetSnapshotService.triggerSnapshotUpdate();
+                      toast.success(`Transaction saved: ${parsed.normalizedType === 'expense' ? 'Expense' : 'Income'} of ₹${parsed.amount}`);
+                    } else {
+                      // Needs review -> open import review queue
+                      navigate('/import', { state: { textData: { text: rawMsg } } });
+                    }
+                  } else {
+                    toast.error("The message did not contain reliable transaction details.");
+                  }
+                }
               } else if (action.action === 'open-ai-import-camera') {
                 navigate('/import', { state: { intent: true, openCamera: true, payload: action.payload || {} } });
               } else if (action.action === 'open-ai-import') {
@@ -112,7 +233,6 @@ export function NativeActionProcessor() {
               } else if (action.action === 'open-transactions') {
                 navigate('/transactions');
               } else if (action.action === 'open-app') {
-                // Just opening the app, no navigation needed if we're already inside
                 navigate('/', { replace: true });
               }
             } else if (action.source === 'deep-link' && action.action === 'route') {
@@ -176,25 +296,15 @@ export function NativeActionProcessor() {
       if (isNativeApp()) {
         const { Capacitor } = await import('@capacitor/core');
         try {
-          if (Capacitor.getPlatform() === 'ios') {
-            const { FinLensNotificationScheduler } = await import('@/src/features/notifications/services/FinLensNotificationSchedulerPlugin');
-            await FinLensNotificationScheduler.addListener('paymentNotificationAction', (data: any) => {
-              if (data.action === 'mark_paid' && data.paymentId) {
-                // Future enhancement: Handle "mark paid" directly if implemented
-                // For now, navigate to the route so the user can pay it
-                if (data.route) navigate(data.route);
-              } else if (data.route) {
-                navigate(data.route);
-              }
-            });
-          } else {
-            await LocalNotifications.addListener('localNotificationActionPerformed', (notificationAction) => {
-              const extra = notificationAction.notification.extra;
-              if (extra && extra.route) {
-                navigate(extra.route);
-              }
-            });
-          }
+          await LocalNotifications.addListener('localNotificationActionPerformed', (notificationAction) => {
+            const extra = notificationAction.notification.extra;
+            if (extra && extra.route) {
+              navigate(extra.route);
+            }
+            // Explicitly process native actions (like Share handoff) when notification is tapped
+            // This ensures it runs even if the appStateChange event doesn't fire immediately
+            processActions();
+          });
         } catch (e) {
           console.warn('Failed to attach LocalNotifications listener', e);
         }
@@ -205,15 +315,7 @@ export function NativeActionProcessor() {
     return () => {
       window.removeEventListener('focus', onFocus);
       if (isNativeApp()) {
-        import('@capacitor/core').then(({ Capacitor }) => {
-          if (Capacitor.getPlatform() === 'ios') {
-            import('@/src/features/notifications/services/FinLensNotificationSchedulerPlugin').then(({ FinLensNotificationScheduler }) => {
-              FinLensNotificationScheduler.removeAllListeners();
-            });
-          } else {
-            LocalNotifications.removeAllListeners();
-          }
-        });
+          LocalNotifications.removeAllListeners();
       }
     };
   }, [navigate]);

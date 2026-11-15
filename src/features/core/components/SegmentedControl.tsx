@@ -48,7 +48,7 @@ export function SegmentedControl({
             {isActive && (
               <motion.div
                 layoutId={`segmented-active-${layoutGroupId}`}
-                className="absolute inset-0 bg-surface rounded-[12px] shadow-sm border border-border/50 z-0"
+                className="absolute inset-0 bg-black/5 dark:bg-white/10 rounded-[12px] shadow-sm border border-border/50 z-0"
                 transition={{ type: "tween", ease: EASINGS.ios, duration: 0.2 }}
               />
             )}

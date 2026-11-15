@@ -137,7 +137,7 @@ export function People() {
     <div className="bg-background">
       <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] pb-6 shadow-sm dark:shadow-[0_12px_32px_rgba(0,0,0,0.18)] rounded-b-[32px]">
         {" "}
-        <div className="px-6 pt-safe-top-48 pb-2 flex items-center justify-between z-0">
+        <div className="px-6 pt-safe-top-8 pb-2 flex items-center justify-between z-0">
           <h1 className="text-[28px] font-bold text-white tracking-wide">
             People & Groups
           </h1>{" "}

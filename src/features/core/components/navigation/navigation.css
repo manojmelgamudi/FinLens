@@ -1,8 +1,8 @@
 /* Floating Bottom Navigation Styles */
 .finlens-nav-container {
   /* Safe area handling */
-  --safe-bottom: env(safe-area-inset-bottom, 8px);
-  --nav-bottom-margin: max(4px, calc(var(--safe-bottom) - 16px));
+  --safe-bottom: env(safe-area-inset-bottom, 16px);
+  --nav-bottom-margin: max(20px, calc(var(--safe-bottom) - 4px));
   
   position: fixed;
   bottom: var(--nav-bottom-margin);
@@ -26,7 +26,7 @@
   background: rgba(255, 255, 255, 0.25);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(156, 163, 175, 0.6);
   box-shadow: 
     0 8px 32px rgba(0, 0, 0, 0.08),
     inset 0 1px 1px rgba(255, 255, 255, 0.8),
@@ -53,7 +53,7 @@
 .finlens-nav-container.nav-compact {
   padding: 4px 6px;
   max-width: 320px;
-  bottom: max(4px, calc(var(--safe-bottom) - 16px));
+  bottom: var(--nav-bottom-margin);
 }
 
 /* Nav Item Styling */
@@ -88,6 +88,26 @@
 .dark .finlens-nav-item.nav-active {
   background: rgba(255, 255, 255, 0.1);
   color: #FFFFFF;
+}
+
+/* Gradient Icon for Active State */
+.finlens-nav-item.nav-active .finlens-nav-icon svg {
+  stroke: url(#finlens-nav-gradient) !important;
+}
+
+/* Gradient Label for Active State */
+.finlens-nav-item.nav-active .finlens-nav-label {
+  background: linear-gradient(to right, #2563eb, #06b6d4, #10b981);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .finlens-nav-item.nav-active .finlens-nav-label {
+  background: linear-gradient(to right, #146BC5, #1499B6, #13B78A);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* Icon Container */
@@ -161,4 +181,14 @@
   .finlens-nav-action {
     transition: none !important;
   }
+}
+
+/* Hide floating navigation bar when any UPI page or modal is active */
+body[data-upi-open="true"] .finlens-nav-container,
+body[data-upi-open="true"] [data-finlens-bottom-nav] {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+  transform: translate(-50%, 150%) !important;
 }

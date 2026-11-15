@@ -14,7 +14,7 @@ import { ImportTransactionCandidate, ImportExtractionResult } from "../types";
 import { TransactionImportPipeline } from "../services/TransactionImportPipeline";
 import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
 import { DuplicateDetector } from "@/src/features/import/utils/ai-parser";
-import { SharedContentBridge } from "@/src/features/import/utils/SharedContentBridge";
+
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/src/features/core/db/db";
 import { formatCurrency } from "@/src/features/core/utils/utils";
@@ -55,8 +55,10 @@ export function ImportTransactions() {
 
   // Handle native share sheet handoff
   useEffect(() => {
-    const state = location.state as { fileUrl?: string; fileUrls?: string[] };
-    if ((state?.fileUrl || state?.fileUrls) && viewState === "landing") {
+    const state = location.state as { fileUrl?: string; fileUrls?: string[]; textData?: any };
+    if (viewState !== "landing") return;
+
+    if (state?.fileUrl || state?.fileUrls) {
       const processNativeHandoff = async () => {
         try {
           const paths = state.fileUrls || (state.fileUrl ? [state.fileUrl] : []);
@@ -68,7 +70,12 @@ export function ImportTransactions() {
             
             const response = await fetch(`data:image/jpeg;base64,${base64Data}`);
             const blob = await response.blob();
-            files.push(new File([blob], `native_handoff_${i}.jpg`, { type: 'image/jpeg' }));
+            // Assign original name from path if possible
+            const name = paths[i].split('/').pop() || `native_handoff_${i}.jpg`;
+            files.push(new File([blob], name, { type: 'image/jpeg' }));
+            
+            // Clean up the file from the App Group container since we've read it into memory
+            Filesystem.deleteFile({ path: paths[i] }).catch((e) => console.warn('Failed to delete handoff file:', e));
           }
           
           navigate(location.pathname, { replace: true, state: {} });
@@ -78,54 +85,65 @@ export function ImportTransactions() {
         }
       };
       processNativeHandoff();
+    } else if (state?.textData) {
+      const processTextHandoff = async () => {
+        navigate(location.pathname, { replace: true, state: {} });
+        handleTextContent(state.textData);
+      };
+      processTextHandoff();
     }
   }, [location.state, viewState, navigate, location.pathname, toast]);
 
-  // Handle external share extension handoff
-  useEffect(() => {
-    const checkExternalShare = async () => {
-      if (viewState !== "landing") return;
-      
-      try {
-        const { data } = await WidgetBridge.getPendingShare();
-        if (data) {
-          const response = await fetch(`data:image/jpeg;base64,${data}`);
-          const blob = await response.blob();
-          const file = new File([blob], `shared_handoff.jpg`, { type: 'image/jpeg' });
-          handleMultipleFilesSelect([file]);
-          
-          // Clear routing state so it doesn't trigger again on re-mount
-          navigate(location.pathname, { replace: true, state: {} });
-        }
-      } catch (err) {
-        // No pending share or not supported
-      }
-    };
-    
-    // Always check on mount, and specifically if location.state.isExternalShare is true
-    checkExternalShare();
-  }, [viewState, location.state, navigate, location.pathname]);
+  // Shared content is now handled by /share route in SharePaymentReview.tsx -> Deprecated. Merged into ImportTransactions.
 
-  // Check for PWA shared content
-  useEffect(() => {
-    const checkShared = async () => {
-      try {
-        const pending = await SharedContentBridge.getPendingContent();
-        if (pending.length > 0 && viewState === "landing") {
-          const item = pending[0];
-          if (item.file) {
-            handleMultipleFilesSelect([item.file]);
-          } else {
-            toast("Text imports are not currently supported by local OCR.", "error");
+  const handleTextContent = async (textData: { text?: string; subject?: string; url?: string }) => {
+    setViewState("processing");
+    setProcessingStatus("Analyzing text...");
+    
+    try {
+      const result = await TransactionImportPipeline.processText(textData);
+      
+      const enhancedCandidates = result.candidates.map(c => {
+        if (existingTransactions) {
+          const dup = DuplicateDetector.findDuplicate({
+            amount: c.amount,
+            date: c.date,
+            merchant: c.name,
+            type: c.type,
+            referenceNumber: c.referenceId
+          } as any, existingTransactions);
+          
+          if (dup) {
+            c.status = "possible-duplicate";
           }
-          await SharedContentBridge.clearContent(item.id);
         }
-      } catch (err) {
-        console.error("Failed to check shared content", err);
+        return c;
+      });
+
+      setCandidates(enhancedCandidates);
+      
+      const initialSelection = new Set(
+        enhancedCandidates.filter(c => c.status === "ready").map(c => c.id)
+      );
+      setSelectedIds(initialSelection);
+      
+      if (enhancedCandidates.length > 0) {
+        setViewState("review");
+      } else {
+        toast("No valid transactions found in the shared text.", "error");
+        setViewState("landing");
       }
-    };
-    checkShared();
-  }, [viewState]);
+    } catch (err: any) {
+      if (err instanceof ImportDiagnosticError) {
+        setDebugData(err.debugData);
+        setViewState("debug");
+        toast(err.message || "Import failed.", "error");
+      } else {
+        toast("Failed to parse text. Please try again.", "error");
+        setViewState("landing");
+      }
+    }
+  };
 
   const handleMultipleFilesSelect = async (files: File[]) => {
     setViewState("processing");
@@ -315,7 +333,7 @@ export function ImportTransactions() {
   return (
     <div className="flex flex-col absolute inset-0 w-full min-h-0 bg-background overflow-hidden">
       <div className="bg-background">
-        <header className="sticky top-0 z-30 flex flex-col pt-safe-top-16 pb-16">
+        <header className="sticky top-0 z-30 flex flex-col pt-safe-top-16 pb-16 relative">
           <div className="absolute top-0 left-0 right-0 bottom-0 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] -z-10 pointer-events-none" />
           <div className="px-5 flex flex-col w-full">
             <div className="flex items-center justify-between w-full h-12">

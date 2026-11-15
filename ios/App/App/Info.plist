@@ -30,7 +30,17 @@
 				<string>finlens</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.698318196959-h2jaekjr0e3va4tt496mbr8pnkvm0nhr</string>
+			</array>
+		</dict>
 	</array>
+	<key>GIDClientID</key>
+	<string>698318196959-h2jaekjr0e3va4tt496mbr8pnkvm0nhr.apps.googleusercontent.com</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Use Face ID to securely unlock FinLens.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

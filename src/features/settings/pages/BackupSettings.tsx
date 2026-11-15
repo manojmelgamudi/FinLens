@@ -54,7 +54,7 @@ export function BackupSettings() {
     <div className="flex flex-col absolute inset-0 w-full bg-background overflow-hidden">
       <div className="bg-background">
         <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
-          <div className="px-6 pt-safe-top-32 pb-6 flex items-center">
+          <div className="px-6 pt-safe-top-8 pb-6 flex items-center">
             <button
               onClick={() => navigate(-1)}
               className="p-2 -ml-2 mr-2 text-white hover:bg-surface/20 rounded-full transition-colors"

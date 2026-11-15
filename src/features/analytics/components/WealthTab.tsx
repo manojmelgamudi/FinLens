@@ -10,15 +10,13 @@ import { PeopleWealthSummary } from "./wealth/PeopleWealthSummary";
 import { LiabilitySummary } from "./wealth/LiabilitySummary";
 import { useNavigate } from "react-router-dom";
 import { ShieldAlert } from "lucide-react";
-import { Insight } from "../utils/insightRules";
-import { ContextualInsights } from "./ContextualInsights";
+
 
 interface WealthTabProps {
   wealth: WealthAnalyticsResult;
-  insights: Insight[];
 }
 
-export function WealthTab({ wealth, insights }: WealthTabProps) {
+export function WealthTab({ wealth }: WealthTabProps) {
   const navigate = useNavigate();
 
   return (
@@ -32,18 +30,12 @@ export function WealthTab({ wealth, insights }: WealthTabProps) {
       {/* 3. Asset Allocation */}
       <AssetAllocation 
         wealth={wealth} 
-        onViewAll={() => navigate("/investments")} 
       />
 
       {/* 4. Liquidity */}
       <LiquiditySummary wealth={wealth} />
       
-      {/* Contextual Insights */}
-      <ContextualInsights 
-        insights={insights} 
-        categories={["WEALTH", "INVESTMENT", "PEOPLE", "DEBT"]} 
-        title="Wealth Insights" 
-      />
+
 
       {/* 5. Investments */}
       <InvestmentSummary 

@@ -20,6 +20,7 @@ import {
   Edit2,
   Trash2,
   Archive,
+  ArchiveRestore,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { ReceiptViewer } from "@/src/features/core/components/ReceiptViewer";
@@ -98,7 +99,7 @@ export function LoansList() {
     <div className="flex flex-col absolute inset-0 w-full min-h-0 bg-background overflow-hidden">
       <div className="bg-background">
         <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] rounded-b-[32px] shadow-sm dark:shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
-          <div className="px-6 pt-28 pb-6 flex items-center justify-between">
+          <div className="px-6 pt-safe-top-32 pb-6 flex items-center justify-between">
             <div className="flex items-center">
               <button
                 onClick={() => navigate(-1)}
@@ -112,7 +113,7 @@ export function LoansList() {
             </div>
             <button
               onClick={() => setIsAddOpen(true)}
-              className="w-10 h-10 rounded-full bg-surface/20 dark:bg-[#0F1728]/72 border border-transparent dark:border-white/10 text-white flex items-center justify-center hover:bg-surface/30 dark:hover:bg-white/10 transition-colors"
+              className="w-10 h-10 rounded-full bg-surface/20 dark:bg-black/20 border border-transparent dark:border-white/10 text-white flex items-center justify-center hover:bg-surface/30 dark:hover:bg-white/10 transition-colors"
             >
               <Plus size={20} />
             </button>
@@ -253,6 +254,7 @@ export function LoansList() {
             loan={selectedLoan}
             transactions={transactions}
             onClose={() => setSelectedLoan(null)}
+            onUpdate={(updated) => setSelectedLoan(updated)}
           />
         )}{" "}
       </AnimatePresence>{" "}
@@ -269,7 +271,7 @@ export function AddLoanSheet({
   const { toast } = useToast();
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
-  const [date, setDate] = useState(() => DateUtils.getLocalDatetimeInput(new Date().toISOString()));
+  const [date, setDate] = useState(() => DateUtils.getLocalDatetimeInput(new Date().toISOString()).slice(0, 10));
   const [linkedAssetId, setLinkedAssetId] = useState("");
   const [receiptUrl, setReceiptUrl] = useState("");
   const [showReceiptPicker, setShowReceiptPicker] = useState(false);
@@ -446,11 +448,15 @@ export function AddLoanSheet({
                 Transaction Date
               </label>
               <input
-                type="datetime-local"
+                type="date"
                 required
-                max={DateUtils.getLocalDatetimeInput(new Date().toISOString())}
+                max={DateUtils.getLocalDatetimeInput(new Date().toISOString()).slice(0, 10)}
                 value={date}
-                onChange={(e) => setDate(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val && val > DateUtils.getLocalDatetimeInput(new Date().toISOString()).slice(0, 10)) return;
+                  setDate(val);
+                }}
                 onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}
                 className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px]"
               />
@@ -494,7 +500,7 @@ export function AddLoanSheet({
                   Due Date
                 </label>
                 <input
-                  type="datetime-local"
+                  type="date"
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
                   onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}
@@ -560,7 +566,7 @@ export function AddLoanSheet({
                     EMI Start Date (Optional)
                   </label>
                   <input
-                    type="datetime-local"
+                    type="date"
                     value={emiStartDate}
                     onChange={(e) => setEmiStartDate(e.target.value)}
                     onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}
@@ -636,7 +642,7 @@ export function AddLoanSheet({
                     EMI Start Date (Optional)
                   </label>
                   <input
-                    type="datetime-local"
+                    type="date"
                     value={emiStartDate}
                     onChange={(e) => setEmiStartDate(e.target.value)}
                     onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}
@@ -688,17 +694,19 @@ export function LoanDetailSheet({
   loan: initialLoan,
   transactions,
   onClose,
+  onUpdate,
 }: {
   loan: Loan;
   transactions: Transaction[];
   onClose: () => void;
+  onUpdate?: (loan: Loan) => void;
 }) {
   const navigate = useNavigate();
   const { toast } = useToast();
   
   // Use live query so when loan is updated (e.g. marked as closed), UI updates instantly
   const liveLoan = useLiveQuery(() => db.loans.get(initialLoan.id!), [initialLoan.id]);
-  const loan = liveLoan || initialLoan;
+  const loan = liveLoan && (liveLoan.updatedAt || 0) > (initialLoan.updatedAt || 0) ? liveLoan : initialLoan;
 
   const displayContext = useTransactionDisplayContext();
   const [activeTab, setActiveTab] = useState<"overview" | "schedule" | "documents">("overview");
@@ -713,12 +721,12 @@ export function LoanDetailSheet({
   const [isAddingPayment, setIsAddingPayment] = useState(false);
   const [paymentAmount, setPaymentAmount] = useState("");
   const [paymentNote, setPaymentNote] = useState("");
-  const [paymentDate, setPaymentDate] = useState(() => DateUtils.getLocalDatetimeInput(new Date().toISOString()));
+  const [paymentDate, setPaymentDate] = useState(() => DateUtils.getLocalDatetimeInput(new Date().toISOString()).slice(0, 10));
   const [paymentType, setPaymentType] = useState<"loan_payment" | "interest">(
     "loan_payment",
   );
   const [amount, setAmount] = useState("");
-  const [date, setDate] = useState(() => DateUtils.getLocalDatetimeInput(new Date().toISOString()));
+  const [date, setDate] = useState(() => DateUtils.getLocalDatetimeInput(new Date().toISOString()).slice(0, 10));
   const [note, setNote] = useState("");
   const [accountId, setAccountId] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
@@ -805,6 +813,10 @@ export function LoanDetailSheet({
         status: "closed",
         updatedAt: Date.now(),
       });
+      const updated = await db.loans.get(loan.id!);
+      if (updated && onUpdate) {
+        onUpdate(updated);
+      }
       if (typeof toast === 'function') {
         toast("Debt has been closed", "success");
       }
@@ -866,6 +878,12 @@ export function LoanDetailSheet({
                 {loan.type === "given" ? "Lent Money" : "Borrowed Money"}
               </span>
             </div>
+            <button
+              onClick={onClose}
+              className="p-2 -mr-2 text-text-secondary hover:text-text-primary hover:bg-background rounded-full transition-colors self-start shrink-0"
+            >
+              <X size={24} />
+            </button>
           </div>
         }
       >
@@ -906,7 +924,27 @@ export function LoanDetailSheet({
                 </div>{" "}
               </div>{" "}
             </div>{" "}
-            {loan.status === "active" ? (
+            {loan.isArchived ? (
+              <div className="grid grid-cols-1 gap-3 mt-4">
+                <button
+                  onClick={async () => {
+                    if (window.confirm("Are you sure you want to restore this debt? It will be moved back to active Debts.")) {
+                      try {
+                        await db.loans.update(loan.id!, { isArchived: false });
+                        toast.success("Debt restored successfully");
+                        onClose();
+                      } catch (err: any) {
+                        toast.error(err.message);
+                      }
+                    }
+                  }}
+                  className="flex flex-col items-center justify-center p-4 bg-surface border border-border text-text-primary rounded-[20px] font-bold transition-transform active:scale-95"
+                >
+                  <ArchiveRestore size={24} className="mb-1 text-primary" />
+                  Restore Debt
+                </button>
+              </div>
+            ) : loan.status === "active" ? (
               <div className="grid grid-cols-2 gap-3 mt-4">
                 {" "}
                 <button
@@ -1312,11 +1350,15 @@ export function LoanDetailSheet({
                     Date
                   </label>{" "}
                   <input
-                    type="datetime-local"
+                    type="date"
                     required
-                    max={DateUtils.getLocalDatetimeInput(new Date().toISOString())}
+                    max={DateUtils.getLocalDatetimeInput(new Date().toISOString()).slice(0, 10)}
                     value={paymentDate}
-                    onChange={(e) => setPaymentDate(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val && val > DateUtils.getLocalDatetimeInput(new Date().toISOString()).slice(0, 10)) return;
+                      setPaymentDate(val);
+                    }}
                     onClick={(e) => { try { if ("showPicker" in HTMLInputElement.prototype) { (e.target as HTMLInputElement).showPicker(); } } catch (err) {} }}
                     className="w-full min-w-0 appearance-none p-4 bg-background border border-border rounded-2xl text-[16px] font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 text-text-primary max-w-full"
                   />{" "}

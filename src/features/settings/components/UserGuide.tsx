@@ -80,6 +80,12 @@ const GUIDE_SECTIONS = [
     content: "Settings lets you manage your FinLens preferences, display name, categories, notifications, data, and other app options."
   },
   {
+    id: "shortcuts",
+    title: "13. Shortcuts & Siri (iOS)",
+    icon: Sparkles,
+    content: "FinLens integrates with Apple Shortcuts and Siri on iOS:\n\n• **Siri Commands:** Ask Siri \"Log an expense with FinLens\", \"Check this month's spending\", or \"Check upcoming payments\".\n• **iPhone Back Tap:** Double-tap the back of your iPhone to log transactions using natural language (e.g. \"Spent 250 on lunch\").\n• **SMS Automations:** Automatically parse bank & UPI SMS debits and credits on-device with duplicate protection."
+  },
+  {
     id: "faq",
     title: "FAQ",
     icon: HelpCircle,
@@ -99,7 +105,7 @@ export function UserGuide({ onClose }: { onClose: () => void }) {
       className="absolute inset-0 z-50 bg-background flex flex-col h-full min-h-0 overflow-hidden"
     >
       <header className="sticky top-0 z-30 flex flex-col bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 rounded-b-[32px] shadow-sm">
-        <div className="px-6 pt-28 pb-6 flex items-center justify-between">
+        <div className="px-6 pt-safe-top-8 pb-6 flex items-center justify-between">
           <div className="flex items-center">
             <button
               onClick={() => {

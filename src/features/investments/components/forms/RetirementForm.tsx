@@ -11,6 +11,7 @@ import { FieldLabel } from "@/src/features/core/components/FieldLabel";
 import { DateUtils } from "@/src/features/core/utils/dateUtils";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useToast } from "@/src/features/core/context/ToastContext";
+import { CategorySelect } from "../../../categories/components/CategorySelect";
 interface RetirementFormProps {
   onClose: () => void;
   onBack: () => void;
@@ -117,31 +118,6 @@ export function RetirementForm({ onClose, onBack, editingInvestment }: Retiremen
       }
     >
       <div className="space-y-4">
-        <div>
-          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Fund Type</label>
-          <select
-            value={subtype}
-            onChange={(e) => setSubtype(e.target.value)}
-            className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
-          >
-            <option value="EPF">EPF (Employee Provident Fund)</option>
-            <option value="PPF">PPF (Public Provident Fund)</option>
-            <option value="NPS">NPS (National Pension System)</option>
-            <option value="VPF">VPF (Voluntary Provident Fund)</option>
-          </select>
-        </div>
-
-        <div>
-          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Account Name</label>
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. My EPF Account"
-            className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
-          />
-        </div>
-        
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Total Contributions</label>
@@ -169,6 +145,56 @@ export function RetirementForm({ onClose, onBack, editingInvestment }: Retiremen
         </p>
 
         <div>
+          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Account Name</label>
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="e.g. My EPF Account"
+            className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+          />
+        </div>
+
+        {!editingInvestment && (
+          <div className="mb-4">
+              <FieldLabel className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1" required>
+                Category
+              </FieldLabel>
+            <CategorySelect
+              value={selectedCategory}
+              onChange={(e: any) => setSelectedCategory(e.target.value)}
+              type="expense"
+              className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px]"
+            />
+          </div>
+        )}
+
+        <div>
+          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Fund Type</label>
+          <select
+            value={subtype}
+            onChange={(e) => setSubtype(e.target.value)}
+            className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[17px] text-text-primary focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+          >
+            <option value="EPF">EPF (Employee Provident Fund)</option>
+            <option value="PPF">PPF (Public Provident Fund)</option>
+            <option value="NPS">NPS (National Pension System)</option>
+            <option value="VPF">VPF (Voluntary Provident Fund)</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Transaction Label / Notes (Optional)</label>
+          <textarea
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Add any additional details..."
+            rows={2}
+            className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[15px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-none"
+          />
+        </div>
+
+        <div>
           <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">
             Attachment
           </label>
@@ -187,36 +213,6 @@ export function RetirementForm({ onClose, onBack, editingInvestment }: Retiremen
             )}
           </button>
         </div>
-
-        <div>
-          <label className="block text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2 ml-1">Transaction Label / Notes (Optional)</label>
-          <textarea
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Add any additional details..."
-            rows={2}
-            className="w-full bg-surface border border-border rounded-2xl px-4 py-3.5 text-[15px] text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-none"
-          />
-        </div>
-
-        {!editingInvestment && (
-          <div className="mb-4">
-              <FieldLabel className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1" required>
-                Category
-              </FieldLabel>
-            <select
-              required
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full min-w-0 appearance-none px-4 py-3 bg-background border border-border rounded-xl text-[15px]"
-            >
-              <option value="" disabled>Select Category</option>
-              {sortedCategories.map((c) => (
-                <option key={c.id} value={c.name}>{c.name}</option>
-              ))}
-            </select>
-          </div>
-        )}
       </div>
 
       {showReceiptPicker && (

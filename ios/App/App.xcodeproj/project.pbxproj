@@ -25,8 +25,12 @@
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
+		9582B6862FE993A70072D4E8 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6852FE993A50072D4E8 /* MainViewController.swift */; };
 		9B8A7C6D00000001 /* FinLensNotificationSchedulerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8A7C6D00000003 /* FinLensNotificationSchedulerPlugin.swift */; };
 		9B8A7C6D00000002 /* FinLensNotificationSchedulerPlugin.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B8A7C6D00000004 /* FinLensNotificationSchedulerPlugin.m */; };
+		9B8A7C6E00000001 /* FinLensBiometricPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8A7C6E00000003 /* FinLensBiometricPlugin.swift */; };
+		9B8A7C6E00000002 /* FinLensBiometricPlugin.m in Sources */ = {isa = PBXBuildFile; fileRef = 9B8A7C6E00000004 /* FinLensBiometricPlugin.m */; };
+		9B8A7C6E00000005 /* FinLensAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8A7C6E00000006 /* FinLensAppIntents.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -79,10 +83,14 @@
 		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		9582B6852FE993A50072D4E8 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		999999999999999999999991 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		9B8A7C6D00000003 /* FinLensNotificationSchedulerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FinLensNotificationSchedulerPlugin.swift; path = App/Plugin/FinLensNotificationSchedulerPlugin.swift; sourceTree = "<group>"; };
 		9B8A7C6D00000004 /* FinLensNotificationSchedulerPlugin.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = FinLensNotificationSchedulerPlugin.m; path = App/Plugin/FinLensNotificationSchedulerPlugin.m; sourceTree = "<group>"; };
+		9B8A7C6E00000003 /* FinLensBiometricPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FinLensBiometricPlugin.swift; path = App/Plugin/FinLensBiometricPlugin.swift; sourceTree = "<group>"; };
+		9B8A7C6E00000004 /* FinLensBiometricPlugin.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = FinLensBiometricPlugin.m; path = App/Plugin/FinLensBiometricPlugin.m; sourceTree = "<group>"; };
+		9B8A7C6E00000006 /* FinLensAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FinLensAppIntents.swift; path = App/FinLensAppIntents.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -147,6 +155,9 @@
 		504EC2FB1FED79650016851F = {
 			isa = PBXGroup;
 			children = (
+				9B8A7C6E00000006 /* FinLensAppIntents.swift */,
+				9B8A7C6E00000003 /* FinLensBiometricPlugin.swift */,
+				9B8A7C6E00000004 /* FinLensBiometricPlugin.m */,
 				9B8A7C6D00000003 /* FinLensNotificationSchedulerPlugin.swift */,
 				9B8A7C6D00000004 /* FinLensNotificationSchedulerPlugin.m */,
 				1928B84C30505B6000F3E7D0 /* WidgetBridge.m */,
@@ -174,6 +185,7 @@
 			isa = PBXGroup;
 			children = (
 				999999999999999999999991 /* App.entitlements */,
+				9582B6852FE993A50072D4E8 /* MainViewController.swift */,
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				1928B84A3050501000F3E7D0 /* GoogleService-Info.plist */,
@@ -355,10 +367,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9B8A7C6E00000005 /* FinLensAppIntents.swift in Sources */,
+				9B8A7C6E00000001 /* FinLensBiometricPlugin.swift in Sources */,
+				9B8A7C6E00000002 /* FinLensBiometricPlugin.m in Sources */,
 				19BD13B33059ACFB00537F1A /* FinLensNotificationSchedulerPlugin.swift in Sources */,
 				19BD13B43059ACFB00537F1A /* FinLensNotificationSchedulerPlugin.m in Sources */,
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
+				9582B6862FE993A70072D4E8 /* MainViewController.swift in Sources */,
 				1928B84E30505B6000F3E7D0 /* WidgetBridge.m in Sources */,
 				1928B84F30505B6000F3E7D0 /* WidgetBridge.swift in Sources */,
 			);

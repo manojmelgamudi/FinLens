@@ -1,6 +1,6 @@
 import React, { useState, useRef, useMemo } from "react";
 import { X, Download, Share2, Calendar } from "lucide-react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { motion } from "motion/react";
 import { SafeSheetLayout } from "@/src/features/core/components/SafeSheetLayout";
 import { formatCurrency } from "@/src/features/core/utils/utils";
@@ -8,8 +8,9 @@ import { Transaction, Person } from "@/src/features/core/types/types";
 import { resolveTransactionDisplay } from "@/src/features/timeline/utils/transactionDisplay";
 import { useTransactionDisplayContext } from "@/src/features/timeline/utils/useTransactionDisplayContext";
 import { DateUtils } from "@/src/features/core/utils/dateUtils";
-import jsPDF from "jspdf";
-import html2canvas from "html2canvas";
+import { jsPDF } from "jspdf";
+import html2canvas from "html2canvas-pro";
+import { exportBlobNatively } from "@/src/native/pdfExport";
 
 interface PersonStatementSheetProps {
   isOpen: boolean;
@@ -134,18 +135,32 @@ export function PersonStatementSheet({
   };
 
   const generatePdfBlob = async () => {
-    // Wait for React to render the container (isGenerating = true)
-    await new Promise(resolve => setTimeout(resolve, 500));
-
     if (!statementRef.current) return null;
     
+    const el = statementRef.current;
+    const originalCssText = el.style.cssText;
+    const originalClassName = el.className;
+    
+    // Force light mode and show element synchronously
+    el.className = "print-only p-8 w-[800px]"; // Strip tailwind arbitrary bg classes
+    el.style.position = "fixed";
+    el.style.top = "0";
+    el.style.left = "0";
+    el.style.zIndex = "50";
+    el.style.display = "block";
+    el.style.backgroundColor = "#ffffff";
+    el.style.color = "#111827";
+    el.style.colorScheme = "light";
+    
+    // Wait for a tick to allow the browser to paint and layout
+    await new Promise(resolve => setTimeout(resolve, 150));
+
     try {
-      const canvas = await html2canvas(statementRef.current, {
+      const canvas = await html2canvas(el, {
         scale: 2, // Higher resolution
         useCORS: true,
         logging: false,
         backgroundColor: "#ffffff",
-        windowWidth: 800,
       });
       
       const imgData = canvas.toDataURL("image/png");
@@ -159,74 +174,44 @@ export function PersonStatementSheet({
       const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
       
       pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
-      return pdf.output("blob");
+      
+      const blob = pdf.output("blob");
+      
+      // Cleanup
+      el.className = originalClassName;
+      el.style.cssText = originalCssText;
+      
+      return blob;
     } catch (e) {
       console.error(e);
-      statementRef.current.style.display = "none";
+      el.className = originalClassName;
+      el.style.cssText = originalCssText;
       return null;
     }
   };
 
   const handleDownload = async () => {
-    setIsGenerating(true);
+    flushSync(() => {
+      setIsGenerating(true);
+    });
     const blob = await generatePdfBlob();
     if (blob) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `Statement_${person.name.replace(/\s+/g, "_")}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      await exportBlobNatively(blob, `Statement_${person.name.replace(/\s+/g, "_")}.pdf`, false);
     }
     setIsGenerating(false);
     onClose();
   };
 
   const handleShare = async () => {
-    setIsGenerating(true);
+    flushSync(() => {
+      setIsGenerating(true);
+    });
     const blob = await generatePdfBlob();
     if (!blob) {
       setIsGenerating(false);
       return;
     }
-    if (navigator.share) {
-      const file = new File([blob], `Statement_${person.name.replace(/\s+/g, "_")}.pdf`, {
-        type: "application/pdf",
-      });
-      try {
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            title: "Account Statement",
-            text: `Account Statement for ${person.name}`,
-          });
-        } else {
-          // Fallback if file sharing is not supported
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = `Statement_${person.name.replace(/\s+/g, "_")}.pdf`;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-        }
-      } catch (err) {
-        console.error("Error sharing:", err);
-      }
-    } else {
-      // Fallback
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `Statement_${person.name.replace(/\s+/g, "_")}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
+    await exportBlobNatively(blob, `Statement_${person.name.replace(/\s+/g, "_")}.pdf`, true);
     setIsGenerating(false);
     onClose();
   };
@@ -252,7 +237,7 @@ export function PersonStatementSheet({
             <button
               disabled={isGenerating}
               onClick={handleShare}
-              className="flex flex-col items-center justify-center p-3 bg-brand-gradient text-black font-bold border-0 rounded-xl active:scale-95 transition-transform"
+              className="flex flex-col items-center justify-center p-3 bg-brand-gradient text-[#000000] font-bold border-0 rounded-xl active:scale-95 transition-transform"
             >
               <Share2 size={20} className="mb-2" />
               <span className="text-[12px] font-semibold">Share PDF</span>
@@ -299,8 +284,14 @@ export function PersonStatementSheet({
                 </label>
                 <input
                   type="date"
+                  max={new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0]}
                   value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    const today = new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0];
+                    if (val && val > today) return;
+                    setStartDate(val);
+                  }}
                   className="w-full bg-background border border-border rounded-xl px-3 py-2.5 text-text-primary text-[15px] focus:ring-2 focus:ring-primary/20 outline-none"
                 />
               </div>
@@ -310,8 +301,14 @@ export function PersonStatementSheet({
                 </label>
                 <input
                   type="date"
+                  max={new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0]}
                   value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    const today = new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0];
+                    if (val && val > today) return;
+                    setEndDate(val);
+                  }}
                   className="w-full bg-background border border-border rounded-xl px-3 py-2.5 text-text-primary text-[15px] focus:ring-2 focus:ring-primary/20 outline-none"
                 />
               </div>
@@ -331,7 +328,7 @@ export function PersonStatementSheet({
             </div>
             <div className="flex justify-between">
               <span className="text-[13px] text-text-secondary">Total Repaid</span>
-              <span className="text-[13px] font-bold text-blue-500">{formatCurrency(totalRepaid)}</span>
+              <span className="text-[13px] font-bold text-[#3b82f6]">{formatCurrency(totalRepaid)}</span>
             </div>
             <div className="flex justify-between pt-2 border-t border-border/50">
               <span className="text-[14px] font-bold text-text-primary">Closing Balance</span>
@@ -344,70 +341,70 @@ export function PersonStatementSheet({
       </SafeSheetLayout>
 
       {/* Hidden Statement Render Area */}
+      {isGenerating && (
+        <div className="fixed inset-0 z-[100] bg-background/80 backdrop-blur-sm flex flex-col items-center justify-center">
+          <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+          <p className="mt-4 font-bold text-text-primary">Generating PDF...</p>
+        </div>
+      )}
+      
       <div 
         ref={statementRef} 
         id="print-statement-area"
-        className={`print-only bg-surface text-text-primary p-8 w-[800px] ${isGenerating ? '' : 'hidden'}`}
-        style={isGenerating ? {
-          position: "fixed",
-          top: 0,
-          left: 0,
-          zIndex: -9999,
-          backgroundColor: "white",
-          pointerEvents: "none"
-        } : undefined}
+        className="print-only hidden"
+        style={{ padding: "32px", width: "800px", boxSizing: "border-box", backgroundColor: "#ffffff", color: "#111827", fontFamily: "sans-serif" }}
       >
-        <div className="flex justify-between items-start mb-8 border-b-2 border-[#e5e7eb] pb-6">
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "32px", borderBottom: "2px solid #e5e7eb", paddingBottom: "24px" }}>
           <div>
-            <h1 className="text-3xl font-black text-text-primary tracking-tight">FinLens</h1>
-            <p className="text-[#6b7280] text-sm mt-1">Account Statement</p>
+            <h1 style={{ fontSize: "30px", fontWeight: 900, color: "#111827", margin: 0, letterSpacing: "-0.025em" }}>FinLens</h1>
+            <p style={{ color: "#6b7280", fontSize: "14px", marginTop: "4px", margin: 0 }}>Account Statement</p>
           </div>
-          <div className="text-right">
-            <h2 className="text-xl font-bold">{person.name}</h2>
-            {person.phone && <p className="text-sm text-[#4b5563]">{person.phone}</p>}
-            {person.email && <p className="text-sm text-[#4b5563]">{person.email}</p>}
-          </div>
-        </div>
-
-        <div className="flex justify-between mb-8">
-          <div>
-            <p className="text-xs font-bold text-[#9ca3af] uppercase tracking-wider mb-1">Period</p>
-            <p className="text-sm font-semibold">{getDateRangeLabel()}</p>
-          </div>
-          <div>
-            <p className="text-xs font-bold text-[#9ca3af] uppercase tracking-wider mb-1">Generated On</p>
-            <p className="text-[12px] text-text-secondary mt-1">Generated on {DateUtils.formatDateOnly(DateUtils.todayCalendarDate())}</p>
+          <div style={{ textAlign: "right" }}>
+            <h2 style={{ fontSize: "20px", fontWeight: 700, margin: 0 }}>{person.name}</h2>
+            {person.phone && <p style={{ fontSize: "14px", color: "#4b5563", margin: "4px 0 0 0" }}>{person.phone}</p>}
+            {person.email && <p style={{ fontSize: "14px", color: "#4b5563", margin: "4px 0 0 0" }}>{person.email}</p>}
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-4 mb-8 bg-background p-4 rounded-xl border border-[#e5e7eb]">
+        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "32px" }}>
           <div>
-            <p className="text-xs font-bold text-[#6b7280] uppercase">Lent</p>
-            <p className="text-lg font-bold text-[#16a34a]">{formatCurrency(totalLent)}</p>
+            <p style={{ fontSize: "12px", fontWeight: 700, color: "#9ca3af", textTransform: "uppercase", letterSpacing: "0.05em", margin: "0 0 4px 0" }}>Period</p>
+            <p style={{ fontSize: "14px", fontWeight: 600, margin: 0 }}>{getDateRangeLabel()}</p>
+          </div>
+          <div style={{ textAlign: "right" }}>
+            <p style={{ fontSize: "12px", fontWeight: 700, color: "#9ca3af", textTransform: "uppercase", letterSpacing: "0.05em", margin: "0 0 4px 0" }}>Generated On</p>
+            <p style={{ fontSize: "12px", color: "#4b5563", margin: 0 }}>Generated on {DateUtils.formatDateOnly(DateUtils.todayCalendarDate())}</p>
+          </div>
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "16px", marginBottom: "32px", backgroundColor: "#f9fafb", padding: "16px", borderRadius: "12px", border: "1px solid #e5e7eb" }}>
+          <div>
+            <p style={{ fontSize: "12px", fontWeight: 700, color: "#6b7280", textTransform: "uppercase", margin: "0 0 4px 0" }}>Lent</p>
+            <p style={{ fontSize: "18px", fontWeight: 700, color: "#16a34a", margin: 0 }}>{formatCurrency(totalLent)}</p>
           </div>
           <div>
-            <p className="text-xs font-bold text-[#6b7280] uppercase">Borrowed</p>
-            <p className="text-lg font-bold text-[#dc2626]">{formatCurrency(totalBorrowed)}</p>
+            <p style={{ fontSize: "12px", fontWeight: 700, color: "#6b7280", textTransform: "uppercase", margin: "0 0 4px 0" }}>Borrowed</p>
+            <p style={{ fontSize: "18px", fontWeight: 700, color: "#dc2626", margin: 0 }}>{formatCurrency(totalBorrowed)}</p>
           </div>
           <div>
-            <p className="text-xs font-bold text-[#6b7280] uppercase">Closing Bal</p>
-            <p className={`text-lg font-bold ${closingBalance > 0 ? "text-[#16a34a]" : closingBalance < 0 ? "text-[#dc2626]" : ""}`}>
+            <p style={{ fontSize: "12px", fontWeight: 700, color: "#6b7280", textTransform: "uppercase", margin: "0 0 4px 0" }}>Closing Bal</p>
+            <p style={{ fontSize: "18px", fontWeight: 700, color: closingBalance > 0 ? "#16a34a" : closingBalance < 0 ? "#dc2626" : "#111827", margin: 0 }}>
               {formatCurrency(closingBalance)}
             </p>
           </div>
         </div>
 
-        <table className="w-full text-left border-collapse">
+        <table style={{ width: "100%", textAlign: "left", borderCollapse: "collapse" }}>
           <thead>
-            <tr className="border-b-2 border-[#e5e7eb]">
-              <th className="py-3 px-2 text-xs font-bold text-[#6b7280] uppercase">Date</th>
-              <th className="py-3 px-2 text-xs font-bold text-[#6b7280] uppercase">Description</th>
-              <th className="py-3 px-2 text-xs font-bold text-[#6b7280] uppercase text-right">Debit</th>
-              <th className="py-3 px-2 text-xs font-bold text-[#6b7280] uppercase text-right">Credit</th>
-              <th className="py-3 px-2 text-xs font-bold text-[#6b7280] uppercase text-right">Balance</th>
+            <tr style={{ borderBottom: "2px solid #e5e7eb" }}>
+              <th style={{ padding: "12px 8px", fontSize: "12px", fontWeight: 700, color: "#6b7280", textTransform: "uppercase" }}>Date</th>
+              <th style={{ padding: "12px 8px", fontSize: "12px", fontWeight: 700, color: "#6b7280", textTransform: "uppercase" }}>Description</th>
+              <th style={{ padding: "12px 8px", fontSize: "12px", fontWeight: 700, color: "#6b7280", textTransform: "uppercase", textAlign: "right" }}>Debit</th>
+              <th style={{ padding: "12px 8px", fontSize: "12px", fontWeight: 700, color: "#6b7280", textTransform: "uppercase", textAlign: "right" }}>Credit</th>
+              <th style={{ padding: "12px 8px", fontSize: "12px", fontWeight: 700, color: "#6b7280", textTransform: "uppercase", textAlign: "right" }}>Balance</th>
             </tr>
           </thead>
-          <tbody className="text-sm">
+          <tbody style={{ fontSize: "14px" }}>
             {filteredTransactions.map((t) => {
               const date = DateUtils.formatDateOnly(t.date);
               const { primaryLabel, secondaryLabel } = resolveTransactionDisplay(t, displayContext);
@@ -424,12 +421,12 @@ export function PersonStatementSheet({
               }
               
               return (
-                <tr key={t.id} className="border-b border-[#f3f4f6]">
-                  <td className="py-3 px-2 text-[#4b5563]">{date}</td>
-                  <td className="py-3 px-2 capitalize">{desc}</td>
-                  <td className="py-3 px-2 text-right text-[#16a34a] font-medium">{debit}</td>
-                  <td className="py-3 px-2 text-right text-[#dc2626] font-medium">{credit}</td>
-                  <td className="py-3 px-2 text-right font-bold">{formatCurrency(t.runningBalance)}</td>
+                <tr key={t.id} style={{ borderBottom: "1px solid #f3f4f6" }}>
+                  <td style={{ padding: "12px 8px", color: "#4b5563" }}>{date}</td>
+                  <td style={{ padding: "12px 8px", textTransform: "capitalize" }}>{desc}</td>
+                  <td style={{ padding: "12px 8px", textAlign: "right", color: "#16a34a", fontWeight: 500 }}>{debit}</td>
+                  <td style={{ padding: "12px 8px", textAlign: "right", color: "#dc2626", fontWeight: 500 }}>{credit}</td>
+                  <td style={{ padding: "12px 8px", textAlign: "right", fontWeight: 700 }}>{formatCurrency(t.runningBalance)}</td>
                 </tr>
               );
             })}
@@ -437,14 +434,14 @@ export function PersonStatementSheet({
         </table>
         
         {filteredTransactions.length === 0 && (
-          <div className="text-center py-8 text-[#6b7280] italic">
+          <div style={{ textAlign: "center", padding: "32px 0", color: "#6b7280", fontStyle: "italic" }}>
             No transactions in this period.
           </div>
         )}
-        <div className="mt-12 pt-8 border-t-2 border-[#e5e7eb] text-left">
-          <p className="text-sm font-bold text-[#374151]">Generated by FinLens</p>
-          <p className="text-xs text-[#6b7280] mt-1 tracking-widest uppercase">Finance, Clearly.</p>
-          <p className="text-[10px] text-[#9ca3af] mt-4">© 2026 FinLens. All rights reserved.</p>
+        <div style={{ marginTop: "48px", paddingTop: "32px", borderTop: "2px solid #e5e7eb", textAlign: "left" }}>
+          <p style={{ fontSize: "14px", fontWeight: 700, color: "#374151", margin: 0 }}>Generated by FinLens</p>
+          <p style={{ fontSize: "12px", color: "#6b7280", marginTop: "4px", letterSpacing: "0.1em", textTransform: "uppercase", margin: 0 }}>Finance, Clearly.</p>
+          <p style={{ fontSize: "10px", color: "#9ca3af", marginTop: "16px", margin: 0 }}>© 2026 FinLens. All rights reserved.</p>
         </div>
       </div>
     </>,

@@ -104,6 +104,7 @@ export function TransactionDetailSheet({
       <SafeSheetLayout
         onClose={onClose}
         isDragEnabled={true}
+        singleSwipeClose={true}
         customHeader={
           <div className="flex-none flex items-center justify-between px-4 pt-5 pb-4 border-b border-border/50 dark:border-white/10 bg-surface dark:bg-transparent z-10 sticky top-0 ">
             <div className="flex items-center space-x-2">
@@ -115,6 +116,7 @@ export function TransactionDetailSheet({
               <button
                 aria-label="Edit"
                 onClick={handleEdit}
+                onPointerDown={(e) => e.stopPropagation()}
                 className="p-2.5 bg-background dark:bg-white/10 rounded-full text-text-secondary hover:text-text-primary active:scale-95 transition-all"
               >
                 <Edit2 size={18} />
@@ -122,6 +124,7 @@ export function TransactionDetailSheet({
               <button
                 aria-label="Delete"
                 onClick={handleDelete}
+                onPointerDown={(e) => e.stopPropagation()}
                 className="p-2.5 bg-background dark:bg-white/10 rounded-full text-red-500 hover:text-red-600 active:scale-95 transition-all"
               >
                 <Trash2 size={18} />
@@ -138,6 +141,7 @@ export function TransactionDetailSheet({
             status={transaction.isPending ? "pending" : "completed"}
             className="mb-4 w-16 h-16"
             size={32}
+            containerSize={64}
           />
           <h2 className="text-[20px] font-medium text-text-primary mb-1">
             {primaryLabel}

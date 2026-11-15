@@ -1,10 +1,10 @@
 import React from "react";
+import { BillsIcon } from "@/src/features/core/components/icons/BillsIcon";
 import { AnimatePresence } from "motion/react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowUpRight,
   ArrowDownRight,
-  ReceiptIndianRupee,
   CalendarClock,
   Sparkles,
   X,
@@ -17,7 +17,7 @@ import { useSheet } from "@/src/features/timeline/context/SheetContext";
 const TYPES = [
   { id: "expense", label: "Expense", icon: ArrowUpRight, color: "text-danger", bg: "bg-danger-bg" },
   { id: "income", label: "Income", icon: ArrowDownRight, color: "text-success", bg: "bg-success-bg" },
-  { id: "bill_payment", label: "Bill", icon: ReceiptIndianRupee, color: "text-purple-500", bg: "bg-purple-500/10" },
+  { id: "bill_payment", label: "Bill", icon: BillsIcon, color: "text-purple-500", bg: "bg-purple-500/10" },
   { id: "subscription", label: "Subscription", icon: CalendarClock, color: "text-pink-500", bg: "bg-pink-500/10" },
   { id: "person_tx", label: "People", icon: Users, color: "text-orange-500", bg: "bg-orange-500/10", isAction: true },
   { id: "import", label: "Import", icon: FileText, color: "text-blue-500", bg: "bg-blue-500/10" },

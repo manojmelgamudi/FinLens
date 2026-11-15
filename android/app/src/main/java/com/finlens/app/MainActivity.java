@@ -102,9 +102,18 @@ public class MainActivity extends BridgeActivity {
                     NativeHandoffPlugin.addAction(this, "share", "error", payload);
                 }
             } else {
-                JSONObject payload = new JSONObject();
-                payload.put("error", "Intent.EXTRA_STREAM is null");
-                NativeHandoffPlugin.addAction(this, "share", "error", payload);
+                String sharedText = intent.getStringExtra(Intent.EXTRA_TEXT);
+                String sharedSubject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
+                if (sharedText != null || sharedSubject != null) {
+                    JSONObject payload = new JSONObject();
+                    if (sharedText != null) payload.put("text", sharedText);
+                    if (sharedSubject != null) payload.put("subject", sharedSubject);
+                    NativeHandoffPlugin.addAction(this, "share", "import_text", payload);
+                } else {
+                    JSONObject payload = new JSONObject();
+                    payload.put("error", "Intent.EXTRA_STREAM and EXTRA_TEXT are null");
+                    NativeHandoffPlugin.addAction(this, "share", "error", payload);
+                }
             }
         } catch (Exception e) {
             try {

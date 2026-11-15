@@ -358,7 +358,11 @@ export function PaymentActionSheet({ occurrenceId, transactionId, defaultAmount,
           type="date"
           max={getLocalTodayDate()}
           value={confirmDate}
-          onChange={(e) => setConfirmDate(e.target.value)}
+          onChange={(e) => {
+            const val = e.target.value;
+            if (val && val > getLocalTodayDate()) return;
+            setConfirmDate(val);
+          }}
           className="w-full bg-background border border-border rounded-xl px-4 py-3 text-[17px] font-semibold text-text-primary focus:outline-none focus:border-primary"
         />
       </div>

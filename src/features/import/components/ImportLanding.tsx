@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from "react";
-import { Image as ImageIcon, Camera, Folder, ShieldCheck, ImagePlus, FileText, Smartphone, Landmark, Receipt, CheckCircle } from "lucide-react";
+import { Image as ImageIcon, Camera, Folder, ShieldCheck, ImagePlus, FileText, Smartphone, Landmark, Receipt, CheckCircle, Plus } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { isNativeApp } from "@/src/native/platform";
 import { captureReceiptPhoto, selectReceiptFromGallery } from "@/src/native/receipt";
@@ -131,7 +131,7 @@ export function ImportLanding({ onFileSelect, autoTrigger }: ImportLandingProps)
           onClick={() => setShowOptions(true)}
           className="w-full py-4 bg-primary text-white rounded-2xl font-semibold text-[17px] shadow-md active:scale-95 transition-transform flex justify-center items-center gap-3"
         >
-          <Camera size={22} />
+          <Plus size={22} />
           <span>Import Receipt</span>
         </button>
       </motion.div>

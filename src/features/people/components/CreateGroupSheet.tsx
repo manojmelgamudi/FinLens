@@ -82,7 +82,7 @@ export function CreateGroupSheet({ isOpen, onClose }: CreateGroupSheetProps) {
   if (!isOpen) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center pt-[env(safe-area-inset-top,0px)]">
+    <div className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center">
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -96,9 +96,9 @@ export function CreateGroupSheet({ isOpen, onClose }: CreateGroupSheetProps) {
         animate={{ y: 0 }}
         exit={{ y: "100%" }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-        className="w-full sm:w-[500px] h-full sm:h-[80vh] sm:rounded-[32px] rounded-t-[32px] bg-background shadow-2xl relative z-10 flex flex-col overflow-hidden"
+        className="w-full sm:w-[500px] h-full sm:h-[80vh] sm:rounded-[32px] bg-background shadow-2xl relative z-10 flex flex-col overflow-hidden"
       >
-        <div className="flex-none pt-5 pb-8 px-5 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 flex items-center justify-between text-white rounded-b-[40px] relative overflow-hidden shadow-sm">
+        <div className="flex-none pt-safe-top-32 pb-6 px-5 bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-400 dark:from-[#146BC5] dark:via-[#1499B6] dark:to-[#13B78A] flex items-center justify-between text-white rounded-b-[40px] relative overflow-hidden shadow-sm">
           <div className="flex items-center relative z-10">
             <button
               onClick={onClose}
@@ -120,7 +120,7 @@ export function CreateGroupSheet({ isOpen, onClose }: CreateGroupSheetProps) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Goa Trip, Apartment"
-              className="w-full bg-surface border-none rounded-xl p-4 text-[17px] focus:ring-2 focus:ring-primary/20 text-text-primary placeholder:text-text-secondary"
+              className="w-full bg-surface border border-border/60 rounded-xl p-4 text-[17px] focus:ring-2 focus:ring-primary/20 text-text-primary placeholder:text-text-muted/70"
             />
           </div>
 
@@ -135,7 +135,7 @@ export function CreateGroupSheet({ isOpen, onClose }: CreateGroupSheetProps) {
                 placeholder="Search or add new person..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 bg-surface border-none rounded-xl text-[15px] focus:outline-none text-text-primary placeholder:text-text-secondary"
+                className="w-full pl-10 pr-4 py-3 bg-surface border border-border/60 rounded-xl text-[15px] focus:outline-none focus:ring-2 focus:ring-primary/20 text-text-primary placeholder:text-text-muted/70"
               />
               {searchTerm.trim() && !filteredPeople.find(p => p.name.toLowerCase() === searchTerm.trim().toLowerCase()) && (
                 <button
@@ -149,7 +149,7 @@ export function CreateGroupSheet({ isOpen, onClose }: CreateGroupSheetProps) {
 
             <div className="space-y-1">
               <div 
-                className="flex items-center px-3 py-2 rounded-xl bg-surface/30 cursor-not-allowed opacity-70"
+                className="flex items-center px-3 py-2 rounded-xl border border-border/40 bg-surface/30 cursor-not-allowed opacity-70 mb-2"
               >
                 <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary font-bold mr-3">
                   U
@@ -166,7 +166,7 @@ export function CreateGroupSheet({ isOpen, onClose }: CreateGroupSheetProps) {
                   <div
                     key={person.id}
                     onClick={() => toggleMember(person.id)}
-                    className={`flex items-center px-3 py-2 rounded-xl cursor-pointer transition-colors ${
+                    className={`flex items-center px-3 py-2 rounded-xl border border-border/40 mb-2 cursor-pointer transition-colors ${
                       isSelected ? "bg-primary/5" : "hover:bg-surface/50"
                     }`}
                   >
