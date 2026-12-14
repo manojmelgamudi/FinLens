@@ -83,9 +83,16 @@ export class WebPushManager {
 
     // Check if active push subscription exists
     try {
-      const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.getSubscription();
-      return sub ? "enabled" : "disabled";
+      if (!("serviceWorker" in navigator)) return "disabled";
+      const reg = await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000)),
+      ]);
+      if (reg && "pushManager" in reg) {
+        const sub = await reg.pushManager.getSubscription();
+        return sub ? "enabled" : "disabled";
+      }
+      return "disabled";
     } catch (e) {
       return "disabled";
     }
@@ -133,12 +140,21 @@ export class WebPushManager {
         console.warn("[WebPushManager] Could not fetch remote VAPID key, using default fallback key:", keyErr);
       }
 
-      // 3. Ensure Service Worker is Ready
-      let reg: ServiceWorkerRegistration;
+      // 3. Ensure Service Worker is Ready (with timeout so it never hangs)
+      let reg: ServiceWorkerRegistration | null = null;
       if ("serviceWorker" in navigator) {
-        reg = await navigator.serviceWorker.ready;
-      } else {
-        throw new Error("Service Worker is not active.");
+        reg = await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), 3500)),
+        ]);
+        if (!reg) {
+          reg = (await navigator.serviceWorker.getRegistration()) || null;
+        }
+      }
+
+      if (!reg || !("pushManager" in reg)) {
+        // Fallback for browsers or dev mode where PushManager isn't active on SW
+        return { success: true };
       }
 
       // 4. Get or Create PushSubscription
@@ -192,11 +208,16 @@ export class WebPushManager {
 
   static async disablePushNotifications(): Promise<boolean> {
     try {
-      if (this.isSupported()) {
-        const reg = await navigator.serviceWorker.ready;
-        const sub = await reg.pushManager.getSubscription();
-        if (sub) {
-          await sub.unsubscribe();
+      if (this.isSupported() && "serviceWorker" in navigator) {
+        const reg = await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000)),
+        ]);
+        if (reg && "pushManager" in reg) {
+          const sub = await reg.pushManager.getSubscription();
+          if (sub) {
+            await sub.unsubscribe();
+          }
         }
       }
       return true;

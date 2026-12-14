@@ -43,12 +43,14 @@ if (isNative && (path === '/' || path === '/index.html')) {
 }
 
 if (!isNative && (path === '/' || path === '/index.html')) {
+  document.documentElement.classList.add('landing-page');
   root.render(
     <StrictMode>
       <LandingPage />
     </StrictMode>
   );
 } else {
+  document.documentElement.classList.remove('landing-page');
   // Dynamically import the main application to avoid loading
   // Firebase, OpenRouter, and heavy dependencies on the public landing page.
   import("@/src/App").then(({ default: App }) => {

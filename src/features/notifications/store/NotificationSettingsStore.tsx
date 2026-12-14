@@ -58,8 +58,8 @@ export function getNotificationSettings(): NotificationSettings {
       const parsed = JSON.parse(saved);
       return {
         ...defaultSettings,
-        pushNotifications: isNative ? (parsed.pushNotifications ?? true) : (isGranted ? (parsed.pushNotifications ?? true) : false),
         ...parsed,
+        pushNotifications: parsed.pushNotifications ?? (isNative ? true : isGranted),
       };
     } catch (e) {
       return { ...defaultSettings, pushNotifications: isNative ? true : isGranted };

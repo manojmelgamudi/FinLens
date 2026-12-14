@@ -53,8 +53,7 @@ export function ReceiptViewer({ receiptUrl, label = "Receipt Attached" }: { rece
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="flex-none flex items-center justify-between p-4 bg-gradient-to-b from-black/80 to-transparent w-full z-10"
-                style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 1rem)' }}
+                className="flex-none flex items-center justify-between px-4 pb-4 pt-safe-top-16 bg-gradient-to-b from-black/80 to-transparent w-full z-10"
               >
                 <button 
                   onClick={() => setIsOpen(false)}

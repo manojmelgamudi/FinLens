@@ -285,6 +285,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
 import { Capacitor } from "@capacitor/core";
 import { isNativeApp } from "@/src/native/platform";
 import { Daily9AMNotificationService } from "@/src/features/notifications/services/Daily9AMNotificationService";
+import { WebPushManager } from "@/src/features/notifications/services/WebPushManager";
 
 function LockScreenPushSection() {
   const { settings, updateSettings } = useNotificationSettings();
@@ -333,7 +334,7 @@ function LockScreenPushSection() {
     setIsBusy(true);
     try {
       if (settings.pushNotifications) {
-        // When Lock Screen Notifications is set to off, turn off all notification options under this page
+        // When Notifications is set to off, turn off all notification options under this page
         updateSettings({
           pushNotifications: false,
           enableNotifications: false,
@@ -349,6 +350,10 @@ function LockScreenPushSection() {
           cloudSync: false,
           quietHoursEnabled: false,
         });
+        if (!isNativeApp()) {
+          await WebPushManager.disablePushNotifications();
+          await WebPushManager.syncSchedules([]);
+        }
         toast("In-app notification turned off", "success");
         await checkStatus();
       } else {
@@ -357,8 +362,18 @@ function LockScreenPushSection() {
           const res = await LocalNotifications.requestPermissions();
           granted = res.display === "granted";
         } else {
-          const res = await WebNotificationProvider.requestPermission();
-          granted = res === "granted";
+          if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+            granted = true;
+            WebPushManager.enablePushNotifications(user?.uid).catch(console.warn);
+          } else {
+            const pushRes = await WebPushManager.enablePushNotifications(user?.uid);
+            if (pushRes.success) {
+              granted = true;
+            } else {
+              const res = await WebNotificationProvider.requestPermission();
+              granted = res === "granted";
+            }
+          }
         }
 
         if (granted) {
@@ -377,6 +392,7 @@ function LockScreenPushSection() {
             cloudSync: true,
           });
           toast("In-app notification turned on", "success");
+          await PaymentReminderSync.syncUpcomingPaymentReminders();
           await Daily9AMNotificationService.verifyAndCatchUp9AMCheck("settings-toggle");
           await Daily9AMNotificationService.registerPeriodicBackgroundSync();
           await checkStatus();
@@ -395,10 +411,6 @@ function LockScreenPushSection() {
 
   return (
     <section>
-      <h2 className="text-[14px] font-bold text-text-secondary uppercase tracking-widest mb-4 ml-1 flex items-center gap-2">
-        <Smartphone size={16} /> Lock Screen Notifications
-      </h2>
-
       <div className="bg-surface rounded-[24px] border border-border shadow-sm overflow-hidden">
         <ToggleRow
           label="Notifications"

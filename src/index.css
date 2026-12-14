@@ -178,6 +178,7 @@
   html {
     color-scheme: light;
     -webkit-tap-highlight-color: transparent;
+    background: hsl(var(--bg-primary));
   }
   
   @media (display-mode: standalone) {
@@ -191,17 +192,6 @@
     html:not(.dark) body {
       /* Restore light color-scheme for app content (inputs, scrollbars) in light theme */
       color-scheme: light;
-    }
-    body::before {
-      content: "";
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: env(safe-area-inset-top, 0px);
-      background: var(--brand-gradient);
-      z-index: 999999;
-      pointer-events: none;
     }
   }
   
@@ -448,4 +438,136 @@
 }
 .pt-safe-top-56 {
   padding-top: calc(env(safe-area-inset-top, 0px) + 56px);
+}
+
+/* Allow natural vertical scrolling on public landing page */
+html.landing-page,
+html.landing-page body,
+html.landing-page #root {
+  height: auto;
+  max-height: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  position: static;
+}
+
+/*
+ * iOS standalone PWA can report 100% / inset: 0 / dvh stopping above the
+ * physical home-indicator region. Stretch the shell to the full large
+ * viewport / physical screen height edge-to-edge (PWA only, never native apps).
+ */
+@media (display-mode: standalone) {
+  html:not(.landing-page),
+  html:not(.landing-page) body {
+    height: var(--finlens-pwa-height, 100lvh);
+    min-height: 100lvh;
+    max-height: none;
+  }
+
+  html:not(.landing-page) body {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    width: 100%;
+  }
+
+  html:not(.landing-page) #root {
+    height: var(--finlens-pwa-height, 100lvh);
+    min-height: 100lvh;
+    max-height: none;
+  }
+
+  html:not(.landing-page) .app-shell,
+  html:not(.landing-page) .app-viewport,
+  html:not(.landing-page) .pwa-fullscreen {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    height: var(--finlens-pwa-height, 100lvh) !important;
+    min-height: 100lvh !important;
+  }
+}
+
+html.pwa-standalone:not(.landing-page),
+html.pwa-standalone:not(.landing-page) body {
+  height: var(--finlens-pwa-height, 100lvh);
+  min-height: 100lvh;
+  max-height: none;
+}
+
+html.pwa-standalone:not(.landing-page) body {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: auto;
+  width: 100%;
+}
+
+html.pwa-standalone:not(.landing-page) #root {
+  height: var(--finlens-pwa-height, 100lvh);
+  min-height: 100lvh;
+  max-height: none;
+}
+
+html.pwa-standalone:not(.landing-page) .app-shell,
+html.pwa-standalone:not(.landing-page) .app-viewport,
+html.pwa-standalone:not(.landing-page) .pwa-fullscreen {
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: auto;
+  height: var(--finlens-pwa-height, 100lvh) !important;
+  min-height: 100lvh !important;
+}
+
+/*
+ * Extra top safe-area clearance on touch standalone PWAs so top headers, text,
+ * and action buttons never sit beneath iOS's top blurred / Dynamic Island edge.
+ */
+@media (pointer: coarse) {
+  html.pwa-standalone:not(.landing-page) {
+    --finlens-content-top-inset: calc(env(safe-area-inset-top, 0px) + 32px);
+    --finlens-toast-top-inset: calc(env(safe-area-inset-top, 0px) + 28px);
+  }
+
+  html.pwa-standalone:not(.landing-page) .pt-safe-top,
+  html.pwa-standalone:not(.landing-page) .pt-safe-top-8,
+  html.pwa-standalone:not(.landing-page) .pt-safe-top-12,
+  html.pwa-standalone:not(.landing-page) .pt-safe-top-16,
+  html.pwa-standalone:not(.landing-page) .pt-safe-top-24 {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 28px) !important;
+  }
+
+  html.pwa-standalone:not(.landing-page) .pt-safe-top-32,
+  html.pwa-standalone:not(.landing-page) .pt-safe-top-36,
+  html.pwa-standalone:not(.landing-page) .pt-safe-top-48,
+  html.pwa-standalone:not(.landing-page) .pt-safe-top-56 {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 32px) !important;
+  }
+}
+
+@media (display-mode: standalone) and (pointer: coarse) {
+  html:not(.landing-page) {
+    --finlens-content-top-inset: calc(env(safe-area-inset-top, 0px) + 32px);
+    --finlens-toast-top-inset: calc(env(safe-area-inset-top, 0px) + 28px);
+  }
+
+  html:not(.landing-page) .pt-safe-top,
+  html:not(.landing-page) .pt-safe-top-8,
+  html:not(.landing-page) .pt-safe-top-12,
+  html:not(.landing-page) .pt-safe-top-16,
+  html:not(.landing-page) .pt-safe-top-24 {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 28px) !important;
+  }
+
+  html:not(.landing-page) .pt-safe-top-32,
+  html:not(.landing-page) .pt-safe-top-36,
+  html:not(.landing-page) .pt-safe-top-48,
+  html:not(.landing-page) .pt-safe-top-56 {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 32px) !important;
+  }
 }

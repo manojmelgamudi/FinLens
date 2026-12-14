@@ -458,9 +458,9 @@ export function Onboarding({ onComplete }: OnboardingProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-[9999] bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 flex flex-col overflow-hidden">
+    <div className="pwa-fullscreen fixed inset-0 z-[9999] bg-gradient-to-br from-blue-600 via-cyan-500 to-emerald-500 flex flex-col overflow-hidden">
       {/* Top Bar */}
-      <div className="absolute top-0 left-0 right-0 px-5 pt-[calc(env(safe-area-inset-top,0px)+24px)] flex justify-between items-center z-50">
+      <div className="absolute top-0 left-0 right-0 px-5 pt-safe-top-24 flex justify-between items-center z-50">
         {currentStep > 0 && currentStep < pages.length - 1 ? (
           <button onClick={prevStep} className="p-2 text-white/80 hover:text-white transition-colors rounded-full hover:bg-surface/10">
             <ChevronLeft size={28} />

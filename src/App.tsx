@@ -351,14 +351,14 @@ export default function App() {
         <NotificationProvider>
         <AppLockProvider>
           <AppLockWrapper>
-            <BrowserRouter basename={isNativeApp() ? "" : "/app"}>
+            <BrowserRouter basename={isNativeApp() ? "" : (window.location.pathname.startsWith('/app') ? '/app' : '')}>
               <NavigationProvider>
               <SheetProvider>
-                <div className="fixed inset-0 w-full h-full sm:bg-zinc-900 sm:flex sm:items-center sm:justify-center">
+                <div className="app-shell pwa-fullscreen fixed inset-0 w-full h-full sm:bg-zinc-900 sm:flex sm:items-center sm:justify-center">
                   <CurrencyReactiveContainer>
                     <div className="app-viewport transform w-full h-full bg-background relative selection:bg-primary/20">
 
-                      <Toaster position="top-center" containerStyle={{ top: 'calc(env(safe-area-inset-top, 0px) + 20px)', zIndex: 999999 }} />
+                      <Toaster position="top-center" containerStyle={{ top: 'var(--finlens-toast-top-inset, calc(env(safe-area-inset-top, 0px) + 20px))', zIndex: 999999 }} />
                       <GlobalErrorBoundary>
                         <NativeActionProcessor />
                         <NotificationPopupHandler />

@@ -46,7 +46,7 @@ export function FinancialReview() {
     <AppLayout title="Financial Review" showBackButton>
       
       {/* Sticky Period Header */}
-      <div className="sticky top-0 z-10 bg-background/90 backdrop-blur-md border-b border-border pb-3 pt-[calc(env(safe-area-inset-top,0px)+8px)] px-4 mb-4 flex items-center justify-between">
+      <div className="sticky top-0 z-10 bg-background/90 backdrop-blur-md border-b border-border pb-3 pt-safe-top-8 px-4 mb-4 flex items-center justify-between">
         <button onClick={() => cyclePeriod('prev')} className="p-2 text-text-secondary hover:text-text-primary transition-colors" disabled={period !== 'This Month'}>
           <ChevronLeft size={20} />
         </button>

@@ -151,7 +151,10 @@ function startNotificationDeliveryLoop() {
         });
 
         try {
-          await webpush.sendNotification(subData.subscription, payload);
+          await webpush.sendNotification(subData.subscription, payload, {
+            urgency: "high",
+            TTL: 86400,
+          });
           sentCount++;
         } catch (err: any) {
           console.error(`[PushServer] Push delivery failed for ${subData.installationId}:`, err.statusCode || err.message);

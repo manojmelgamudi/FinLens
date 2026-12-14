@@ -182,13 +182,3 @@
     transition: none !important;
   }
 }
-
-/* Hide floating navigation bar when any UPI page or modal is active */
-body[data-upi-open="true"] .finlens-nav-container,
-body[data-upi-open="true"] [data-finlens-bottom-nav] {
-  display: none !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-  visibility: hidden !important;
-  transform: translate(-50%, 150%) !important;
-}

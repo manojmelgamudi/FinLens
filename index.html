@@ -8,7 +8,6 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="FinLens" />
     <meta name="color-scheme" content="dark" />
-    <link rel="manifest" href="/manifest.json" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -16,7 +15,8 @@
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#09090b" />
     <title>FinLens — Personal Finance</title>
     <style>
-      html { color-scheme: dark; }
+      html { color-scheme: dark; background-color: #ffffff; }
+      html.dark { background-color: #080f1f; }
     </style>
     <script>
       (function() {
@@ -28,6 +28,11 @@
             theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
           }
           root.classList.add(theme);
+          var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+          var isCapNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+          if (isStandalone && !isCapNative) {
+            root.classList.add('pwa-standalone');
+          }
         } catch (e) {}
       })();
     </script>

@@ -30,7 +30,7 @@ export default defineConfig(() => {
           display: 'standalone',
           orientation: 'portrait',
           start_url: '/app',
-          scope: '/app',
+          scope: '/',
           categories: ['finance', 'productivity'],
           icons: [
             { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

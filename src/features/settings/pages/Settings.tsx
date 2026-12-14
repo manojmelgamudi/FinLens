@@ -71,6 +71,22 @@ export function Settings() {
   const handleRestoreBackup = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    const lowerName = (file.name || "").toLowerCase();
+    const hasExtension = lowerName.includes(".");
+    const isAllowedExt =
+      !hasExtension ||
+      lowerName.endsWith(".json") ||
+      lowerName.endsWith(".csv") ||
+      lowerName.endsWith(".pdf") ||
+      lowerName.endsWith(".txt");
+
+    if (!isAllowedExt) {
+      toast.error("Please select a valid FinLens backup (.json, .csv, or .pdf) file.");
+      e.target.value = "";
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = async (event) => {
       try {
@@ -407,7 +423,7 @@ export function Settings() {
 
                   <input
                     type="file"
-                    accept=".json,.csv,.pdf"
+                    accept="*/*"
                     ref={backupInputRef}
                     onChange={handleRestoreBackup}
                     className="hidden"

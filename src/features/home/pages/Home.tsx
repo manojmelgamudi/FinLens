@@ -16,12 +16,12 @@ import {
   Sparkles,
   ArrowUpRight,
   ArrowDownLeft,
-  QrCode,
+  UserRound,
   Repeat,
   X,
+  TrendingUp,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-import { UPIPayContainer } from "@/src/features/upi/components/UPIPayContainer";
 
 const AskFinLensIcon = ({ size = 24, className = "" }) => (
   <svg
@@ -59,6 +59,8 @@ import { AppLayout } from "@/src/features/core/components/AppLayout";
 import { useDynamicNotifications } from "@/src/features/notifications/hooks/useDynamicNotifications";
 import { UpcomingItem } from "@/src/features/notifications/reminderEngine/UpcomingPaymentService";
 import { RecurringOccurrenceService } from "@/src/features/recurring/services/RecurringOccurrenceService";
+import { InvestmentEngine } from "@/src/features/investments/utils/investments";
+import { generatePersonLoanSchedule } from "@/src/features/people/utils/loanSchedule";
 
 import { resolveTransactionDisplay } from "@/src/features/timeline/utils/transactionDisplay";
 import { useTransactionDisplayContext } from "@/src/features/timeline/utils/useTransactionDisplayContext";
@@ -77,10 +79,7 @@ export function Home() {
   const rawName = (localName || user?.displayName || user?.email?.split("@")[0] || "User").trim();
   const userName = rawName ? rawName.split(" ")[0] : "";
   const { setIsCenterOpen } = useNotificationStore();
-  const { openAddSheet } = useSheet();
-
-  // UPI Pay scanner state - controlled from the quick action button
-  const [upiScannerOpen, setUpiScannerOpen] = useState(false);
+  const { openAddSheet, openPeopleAddMenu } = useSheet();
 
   // Dynamic Time-Based Greeting
   const [greetingText, setGreetingText] = useState<string>("");
@@ -138,8 +137,80 @@ export function Home() {
   // Data fetching
   const transactions = useLiveQuery(() => db.transactions.toArray()) || [];
   const accounts = useLiveQuery(() => db.accounts.toArray()) || [];
+  const people = useLiveQuery(() => db.people.filter(p => !p.isDeleted && !p.isGroupOnly && !p.isArchived).toArray()) || [];
+  const investments = useLiveQuery(() => db.investments.filter(i => !i.isDeleted).toArray()) || [];
   const activeTransactions = transactions.filter(t => !t.isDeleted && !t.isPending && t.category !== "Person Ledger");
   const balance = calculateTotalBalance(accounts, transactions);
+
+  // People Receivables summary (matches People & Groups page calculation)
+  const { totalReceivable, receivablePeopleCount, activeEmiPlansCount } = useMemo(() => {
+    const nonDeletedTxs = transactions.filter((t) => !t.isDeleted);
+    let recTotal = 0;
+    let recPeopleCount = 0;
+    let emiPlansCount = 0;
+
+    for (const p of people) {
+      const personTx = nonDeletedTxs.filter((d) => d.personId === p.id);
+      const pBalance = personTx.reduce((acc, t) => {
+        if (t.type === "loan_given") return acc + t.amount;
+        if (t.type === "loan_received") return acc - t.amount;
+        if (t.type === "loan_payment") return acc + t.amount;
+        if (
+          t.type === "refund" ||
+          t.type === "adjustment" ||
+          t.type === "income"
+        ) {
+          return acc - t.amount;
+        }
+        return acc;
+      }, 0);
+
+      if (pBalance > 0) {
+        recTotal += pBalance;
+        recPeopleCount += 1;
+      }
+
+      const emiLoans = personTx.filter(
+        (t) =>
+          t.type === "loan_given" &&
+          (t.repaymentPlan?.type === "standard-emi" || t.repaymentPlan?.type === "installments")
+      );
+      for (const loan of emiLoans) {
+        const payments = personTx.filter((pt) => pt.loanId === loan.id);
+        const { schedule } = generatePersonLoanSchedule(loan, payments);
+        if (schedule.some((item) => item.status !== "Paid")) {
+          emiPlansCount += 1;
+        }
+      }
+    }
+
+    return {
+      totalReceivable: recTotal,
+      receivablePeopleCount: recPeopleCount,
+      activeEmiPlansCount: emiPlansCount,
+    };
+  }, [people, transactions]);
+
+  // Investments portfolio summary (matches Investments page portfolio value calculation)
+  const { totalPortfolioValue, portfolioPL, holdingsCount } = useMemo(() => {
+    const investmentTxs = transactions.filter((t) =>
+      ["investment", "investment_buy", "investment_sell"].includes(t.type)
+    );
+    let totalInvested = 0;
+    let totalCurrent = 0;
+
+    for (const inv of investments) {
+      const stats = InvestmentEngine.calculateStats(inv, investmentTxs);
+      totalInvested += stats.netInvested;
+      totalCurrent += stats.currentValue;
+    }
+
+    return {
+      totalPortfolioValue: totalCurrent,
+      portfolioPL: totalCurrent - totalInvested,
+      holdingsCount: investments.length,
+    };
+  }, [investments, transactions]);
 
   // Monthly calculations
   const { monthlyIncome, monthlyExpense } = useMemo(() => {
@@ -289,11 +360,11 @@ export function Home() {
                   </div>
                   <span className="text-[11px] font-bold text-text-primary">Recurring</span>
                 </button>
-                <button onClick={() => setUpiScannerOpen(true)} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
-                  <div className="w-11 h-11 rounded-full bg-gradient-to-br from-blue-500/15 via-cyan-500/15 to-emerald-500/15 dark:from-blue-400/20 dark:via-cyan-400/20 dark:to-emerald-400/20 flex items-center justify-center transition-colors">
-                    <QrCode size={18} className="text-cyan-600 dark:text-cyan-400" />
+                <button onClick={() => openPeopleAddMenu()} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
+                  <div className="w-11 h-11 rounded-full bg-financial-transfer/10 dark:bg-financial-transfer/15 flex items-center justify-center text-financial-transfer transition-colors">
+                    <UserRound size={18} />
                   </div>
-                  <span className="text-[11px] font-bold text-text-primary">UPI Pay</span>
+                  <span className="text-[11px] font-bold text-text-primary">People</span>
                 </button>
                 <button onClick={() => navigate('/import')} className="flex flex-col items-center space-y-2 group shrink-0 w-1/5">
                   <div className="w-11 h-11 rounded-full bg-financial-pending/10 dark:bg-financial-pending/15 flex items-center justify-center text-financial-pending transition-colors">
@@ -306,14 +377,6 @@ export function Home() {
           </div>
         </div>
       </div>
-
-      {/* UPI Pay — scanner triggered from quick-action bar; no floating button */}
-      <UPIPayContainer
-        showRecoveryBanner={true}
-        showFloatingButton={false}
-        isScannerOpen={upiScannerOpen}
-        onScannerClose={() => setUpiScannerOpen(false)}
-      />
 
       {/* Upcoming Section */}
       <div className="mt-4 mb-3">
@@ -362,6 +425,51 @@ export function Home() {
               })
             )}
           </div>
+        </div>
+
+        {/* Total Receivables & Investments Summary Cards */}
+        <div className="px-6 mb-4 space-y-3">
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.98 }}
+            onClick={() => navigate("/people")}
+            data-testid="home-total-receivables-card"
+            className="w-full text-left bg-surface bg-gradient-to-br from-blue-500/[0.04] via-cyan-500/[0.06] to-emerald-500/[0.08] dark:bg-[#182136]/75 dark:from-[#146BC5]/10 dark:via-[#1499B6]/10 dark:to-[#13B78A]/12 dark:backdrop-blur-[18px] rounded-[24px] p-5 shadow-sm border border-cyan-500/15 dark:border-white/10"
+          >
+            <p className="text-[13px] font-semibold text-text-secondary">
+              Total Receivables
+            </p>
+            <p className="text-[28px] leading-tight font-bold text-text-primary tracking-tight mt-1">
+              {formatCurrency(totalReceivable)}
+            </p>
+            <p className="text-[13px] font-medium text-text-muted mt-1.5">
+              {receivablePeopleCount} {receivablePeopleCount === 1 ? "person" : "people"} · {activeEmiPlansCount} {activeEmiPlansCount === 1 ? "active EMI plan" : "active EMI plans"}
+            </p>
+          </motion.button>
+
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.98 }}
+            onClick={() => navigate("/investments")}
+            data-testid="home-investments-card"
+            className="w-full text-left bg-surface bg-gradient-to-br from-surface via-emerald-500/[0.02] to-emerald-500/[0.06] dark:bg-[#182136]/75 dark:from-[#182136]/75 dark:via-[#1499B6]/5 dark:to-[#13B78A]/12 dark:backdrop-blur-[18px] rounded-[24px] p-5 shadow-sm border border-black/[0.04] dark:border-white/10"
+          >
+            <div className="flex items-center justify-between">
+              <p className="text-[13px] font-semibold text-text-secondary">
+                Investments
+              </p>
+              <TrendingUp size={20} className="text-financial-income shrink-0" />
+            </div>
+            <p className="text-[26px] leading-tight font-bold text-text-primary tracking-tight mt-1.5">
+              {formatCurrency(totalPortfolioValue)}
+            </p>
+            <p className="text-[13px] font-medium text-text-muted mt-1.5">
+              {holdingsCount} {holdingsCount === 1 ? "holding" : "holdings"} · P/L{" "}
+              <span className={portfolioPL >= 0 ? "text-financial-income font-semibold" : "text-financial-expense font-semibold"}>
+                {portfolioPL < 0 ? "-" : ""}{formatCurrency(Math.abs(portfolioPL))}
+              </span>
+            </p>
+          </motion.button>
         </div>
 
         {/* This Month (Recent Transactions) */}

@@ -114,7 +114,7 @@ export function LockScreen() {
   if (isChecking || !isLocked) return null;
 
   return (
-    <div className="fixed inset-0 z-[9999] flex flex-col bg-gradient-to-br from-blue-900 via-cyan-900 to-emerald-900 overflow-hidden select-none">
+    <div className="pwa-fullscreen fixed inset-0 z-[9999] flex flex-col bg-gradient-to-br from-blue-900 via-cyan-900 to-emerald-900 overflow-hidden select-none">
       <div className="flex-1 flex flex-col items-center justify-center p-6">
         <div className="mb-8 flex flex-col items-center">
           <img
