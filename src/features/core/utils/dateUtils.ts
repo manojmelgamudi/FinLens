@@ -112,17 +112,29 @@ export const DateUtils = {
   },
 
   /**
-   * Adds calendar months to a YYYY-MM-DD string and returns a new YYYY-MM-DD string.
+   * Adds calendar months to a YYYY-MM-DD string, clamping to the target month's last day
+   * (e.g., 2025-01-31 + 1 month => 2025-02-28).
    */
   addCalendarMonths(dateStr: string, months: number): string {
     const ymd = this.getCalendarDate(dateStr);
     const [year, month, day] = ymd.split("-").map(Number);
-    const d = new Date(year, month - 1 + months, day, 12, 0, 0);
-    
-    const newYear = d.getFullYear();
-    const newMonth = String(d.getMonth() + 1).padStart(2, "0");
-    const newDay = String(d.getDate()).padStart(2, "0");
-    return `${newYear}-${newMonth}-${newDay}`;
+    const targetMonthZeroIndexed = month - 1 + months;
+    const targetYear = year + Math.floor(targetMonthZeroIndexed / 12);
+    const normalizedMonth = ((targetMonthZeroIndexed % 12) + 12) % 12;
+    const lastDayOfTargetMonth = new Date(targetYear, normalizedMonth + 1, 0).getDate();
+    const clampedDay = Math.min(day, lastDayOfTargetMonth);
+
+    const mStr = String(normalizedMonth + 1).padStart(2, "0");
+    const dStr = String(clampedDay).padStart(2, "0");
+    return `${targetYear}-${mStr}-${dStr}`;
+  },
+
+  /**
+   * Advances from an anchor YYYY-MM-DD by N months while preserving the anchor day
+   * whenever the target month has enough days (Jan 31 -> Feb 28 -> Mar 31).
+   */
+  addCalendarMonthsPreserveDay(anchorDateStr: string, monthsOffset: number): string {
+    return this.addCalendarMonths(anchorDateStr, monthsOffset);
   },
 
   /**

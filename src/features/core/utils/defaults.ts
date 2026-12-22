@@ -10,6 +10,13 @@ export const DEFAULT_CATEGORIES: Partial<Category>[] = [
     type: "expense",
   },
   {
+    id: "cat_groceries",
+    name: "Groceries",
+    icon: "ShoppingCart",
+    color: "#34c759",
+    type: "expense",
+  },
+  {
     id: "cat_transport",
     name: "Transportation",
     icon: "Car",
@@ -272,10 +279,13 @@ export const DEFAULT_CATEGORIES: Partial<Category>[] = [
 
 export const loadDefaultCategories = async () => {
   const existingCats = await db.categories.toArray();
-  const existingNames = new Set(existingCats.map(c => c.name.toLowerCase()));
+  const existingIds = new Set(existingCats.map(c => c.id));
+  const existingNames = new Set(existingCats.map(c => c.name.trim().toLowerCase()));
   
   const now = Date.now();
-  const catsToAdd = DEFAULT_CATEGORIES.filter(c => !existingNames.has(c.name.toLowerCase()))
+  const catsToAdd = DEFAULT_CATEGORIES.filter(
+    c => (!c.id || !existingIds.has(c.id)) && (!c.name || !existingNames.has(c.name.trim().toLowerCase()))
+  )
     .map((c) => ({
       ...c,
       createdAt: now,

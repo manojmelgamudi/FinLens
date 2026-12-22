@@ -13,6 +13,7 @@ import { getCurrencyConfig } from "@/src/features/core/utils/utils";
 import { ReceiptSourcePicker } from "@/src/features/core/components/ReceiptSourcePicker";
 import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
 import { CategorySelect } from "../../categories/components/CategorySelect";
+import { useToast } from "@/src/features/core/context/ToastContext";
 interface GroupExpenseSheetProps {
   isOpen: boolean;
   onClose: () => void;
@@ -24,6 +25,7 @@ interface GroupExpenseSheetProps {
 type SplitMethod = "equal" | "exact" | "percentage" | "shares";
 
 export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionToEdit }: GroupExpenseSheetProps) {
+  const { toast } = useToast();
   const [description, setDescription] = useState("");
   const [receiptUrl, setReceiptUrl] = useState("");
   const [amount, setAmount] = useState("");
@@ -31,6 +33,7 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
   const [splitMethod, setSplitMethod] = useState<SplitMethod>("equal");
   const [splitValues, setSplitValues] = useState<Record<string, number>>({});
   const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const categories = useLiveQuery(() => db.categories.toArray()) || [];
   const sortedCategories = React.useMemo(
@@ -42,7 +45,7 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
   
   React.useEffect(() => {
     if (isOpen && transactionToEdit) {
-      setDescription(transactionToEdit.note || "");
+      setDescription(transactionToEdit.title || transactionToEdit.note || "");
       setReceiptUrl(transactionToEdit.receiptUrl || "");
       setSelectedCategory(transactionToEdit.category || "");
       setAmount(transactionToEdit.splitDetails?.totalAmount.toString() || transactionToEdit.amount.toString());
@@ -86,12 +89,10 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
   
   // To avoid complex custom UI in this MVP, we use equal split as default
   // In a full implementation, we'd have a full screen split editor
-  // Here we'll implement equal split logic fully, and placeholders for others
-  const accounts = useLiveQuery(() => db.accounts.toArray()) || [];
-  const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
   const [showReceiptPicker, setShowReceiptPicker] = useState(false);
 
   const handleSave = async () => {
+    if (isSubmitting) return;
     const numAmount = parseFloat(amount);
     if (!description || isNaN(numAmount) || numAmount <= 0) return;
 
@@ -102,7 +103,7 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
     } else if (splitMethod === "exact") {
       const exactInputs = Object.entries(splitValues).map(([personId, val]: [string, number]) => ({ personId, amount: val || 0 }));
       if (!validateExactSplit(numAmount, exactInputs)) {
-        alert("Exact amounts must sum up to the total amount.");
+        toast("Exact amounts must sum up to the total amount.", "error");
         return;
       }
       allocations = exactInputs.map(i => ({ personId: i.personId, allocatedShare: i.amount }));
@@ -110,7 +111,7 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
       const pctInputs = Object.entries(splitValues).map(([personId, val]: [string, number]) => ({ personId, percentage: val || 0 }));
       const totalPct = pctInputs.reduce((sum, p) => sum + p.percentage, 0);
       if (Math.abs(totalPct - 100) > 0.01) {
-        alert("Percentages must sum up to exactly 100%.");
+        toast("Percentages must sum up to exactly 100%.", "error");
         return;
       }
       allocations = splitPercentage(numAmount, pctInputs);
@@ -118,37 +119,28 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
       const sharesInputs = Object.entries(splitValues).map(([personId, val]: [string, number]) => ({ personId, shares: val || 0 }));
       const totalShares = sharesInputs.reduce((sum, s) => sum + s.shares, 0);
       if (totalShares <= 0) {
-        alert("Total shares must be greater than 0.");
+        toast("Total shares must be greater than 0.", "error");
         return;
       }
       allocations = splitShares(numAmount, sharesInputs);
     }
     
-    // Find the personal share for "you"
     const personalShareObj = allocations.find(a => a.personId === "you");
     const personalShare = personalShareObj ? personalShareObj.allocatedShare : 0;
-    
-    // Calculate the cash outflow amount. 
-    // If you paid, it's the full amount. If someone else paid, it's 0 (no cash left your wallet).
     const cashOutflowAmount = payerId === "you" ? numAmount : 0;
-    
-    const accountToUse = payerId === "you" 
-      ? (selectedAccountId === "none" ? undefined : selectedAccountId || undefined)
-      : undefined;
-
     const matchedCategoryObj = categories.find(c => c.name === selectedCategory);
 
     const transactionData = {
       type: "group_expense" as const,
-      amount: cashOutflowAmount, // Affects total balance if user paid
+      amount: cashOutflowAmount,
       categoryId: matchedCategoryObj?.id || "general",
       category: selectedCategory || "General",
       date: transactionToEdit?.date || new Date().toISOString(),
-      note: description,
+      title: description.trim(),
+      note: "",
       receiptUrl: receiptUrl || undefined,
-      accountId: accountToUse,
       groupId: group.id,
-      personalShare: personalShare, // Affects monthly analytics
+      personalShare: personalShare,
       splitDetails: {
         totalAmount: numAmount,
         payerId: payerId,
@@ -157,16 +149,24 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
       }
     };
     
-    if (transactionToEdit && transactionToEdit.id) {
-      await TransactionEngine.update(transactionToEdit.id, transactionData);
-    } else {
-      await TransactionEngine.add(transactionData);
-    }
+    setIsSubmitting(true);
+    try {
+      if (transactionToEdit && transactionToEdit.id) {
+        await TransactionEngine.update(transactionToEdit.id, transactionData);
+        toast("Group expense updated", "success");
+      } else {
+        await TransactionEngine.add(transactionData);
+        toast("Group expense added", "success");
+      }
 
-    onClose();
-    // Reset form
-    setDescription("");
-    setAmount("");
+      onClose();
+      setDescription("");
+      setAmount("");
+    } catch (err: any) {
+      toast(err.message || "Failed to save group expense", "error");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (!isOpen) return null;
@@ -282,10 +282,10 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
                 className="w-full pl-3 pr-8 py-3 bg-background border border-border rounded-xl text-[15px] focus:outline-none text-text-primary appearance-none"
               >
                 <option value="you">You</option>
-                {group.memberIds.filter(id => id !== "you").map(id => {
+                {Array.from(new Set(group.memberIds)).filter(id => id !== "you").map((id, idx) => {
                   const p = people.find(person => person.id === id);
                   if (!p) return null;
-                  return <option key={id} value={id}>{p.name}</option>;
+                  return <option key={`${id}-${idx}`} value={id}>{p.name}</option>;
                 })}
               </select>
             </div>
@@ -310,10 +310,10 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
             <div className="bg-surface rounded-2xl p-4 border border-border">
               <h3 className="text-[14px] font-bold text-text-primary mb-3">Split Details</h3>
               <div className="space-y-3">
-                {group.memberIds.map(id => {
+                {Array.from(new Set(group.memberIds)).map((id, idx) => {
                   const personName = id === "you" ? "You" : (people.find(p => p.id === id)?.name || "Unknown");
                   return (
-                    <div key={id} className="flex items-center justify-between">
+                    <div key={`${id}-${idx}`} className="flex items-center justify-between">
                       <span className="text-[15px] text-text-primary font-medium">{personName}</span>
                       <div className="flex items-center space-x-2">
                         <input 
@@ -337,39 +337,6 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
             </div>
           )}
 
-          {payerId === "you" && (
-            <div>
-              <label className="block text-[13px] font-semibold text-text-secondary uppercase tracking-wider mb-2">
-                Paid From Account (Optional)
-              </label>
-              <div className="flex space-x-2 overflow-x-auto no-scrollbar pb-1">
-                <button
-                  onClick={() => setSelectedAccountId("none")}
-                  className={`px-4 py-2 rounded-xl text-[14px] font-medium transition-colors shrink-0 ${
-                    selectedAccountId === "none" || (!selectedAccountId && accounts.length === 0)
-                      ? "bg-brand-gradient text-black border border-transparent"
-                      : "bg-background border border-border text-text-primary hover:bg-surface/80"
-                  }`}
-                >
-                  None
-                </button>
-                {accounts.map((acc) => (
-                  <button
-                    key={acc.id}
-                    onClick={() => setSelectedAccountId(acc.id)}
-                    className={`px-4 py-2 rounded-xl text-[14px] font-medium transition-colors shrink-0 ${
-                      selectedAccountId === acc.id || (!selectedAccountId && accounts[0]?.id === acc.id)
-                        ? "bg-brand-gradient text-black border border-transparent"
-                        : "bg-background border border-border text-text-primary hover:bg-surface/80"
-                    }`}
-                  >
-                    {acc.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
           <div className="bg-primary/5 rounded-xl p-4 border border-primary/10">
             <h3 className="text-[14px] font-semibold text-primary mb-1">Split Summary</h3>
             <p className="text-[13px] text-text-secondary">
@@ -388,10 +355,10 @@ export function GroupExpenseSheet({ isOpen, onClose, group, people, transactionT
         <div className="p-5 border-t border-border/40 bg-surface/30 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
           <Button 
             onClick={handleSave}
-            disabled={!selectedCategory || !description || !amount || parseFloat(amount) <= 0}
+            disabled={isSubmitting || !selectedCategory || !description || !amount || parseFloat(amount) <= 0}
             className="w-full h-14 text-[17px]"
           >
-            {transactionToEdit ? "Save Changes" : "Save Expense"}
+            {isSubmitting ? "Saving..." : transactionToEdit ? "Save Changes" : "Save Expense"}
           </Button>
         </div>
       </motion.div>

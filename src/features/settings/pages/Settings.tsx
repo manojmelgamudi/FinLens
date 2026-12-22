@@ -5,7 +5,6 @@ import { useAuth } from "@/src/features/auth/context/AuthContext";
 import { useTheme } from "@/src/features/core/context/ThemeContext";
 import { useCurrencySettings } from "@/src/features/core/context/CurrencyContext";
 import { CURRENCIES } from "@/src/features/core/utils/CurrencyRegistry";
-import { db } from "@/src/features/core/db/db";
 import {
   ChevronLeft,
   LogOut,
@@ -41,7 +40,9 @@ import {
   FileText,
   Globe,
   Sparkles,
+  NotebookPen,
 } from "lucide-react";
+import { isNativeApp } from "@/src/native/platform";
 import { motion, AnimatePresence } from "motion/react";
 import { useAppLock } from "@/src/features/auth/context/AppLockContext";
 import { useToast } from "@/src/features/core/context/ToastContext";
@@ -408,7 +409,7 @@ export function Settings() {
 
                   <Link
                     to="/backup"
-                    className="w-full p-5 flex items-center justify-between hover:bg-background/50 transition-colors border-b border-border/50"
+                    className="w-full p-5 flex items-center justify-between hover:bg-background/50 transition-colors"
                   >
                     <div className="flex items-center text-text-primary">
                       <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary mr-4">
@@ -420,15 +421,14 @@ export function Settings() {
                     </div>
                     <ChevronRight size={20} className="text-text-secondary/50" />
                   </Link>
-
-                  <input
-                    type="file"
-                    accept="*/*"
-                    ref={backupInputRef}
-                    onChange={handleRestoreBackup}
-                    className="hidden"
-                  />
                 </div>
+                <input
+                  type="file"
+                  accept="*/*"
+                  ref={backupInputRef}
+                  onChange={handleRestoreBackup}
+                  className="hidden"
+                />
               </section>
               </main>
             </div>
@@ -708,10 +708,10 @@ export function Settings() {
                 <section>
                   <h3 className="text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2">Features</h3>
                   <div className="flex flex-col">
-                    <Link to="/accounts" className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
+                    <Link to="/monthly-cash-flow" className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
                       <div className="flex items-center space-x-3">
                         <Landmark size={20} className="text-text-secondary" />
-                        <span className="text-[16px] font-bold text-text-primary">Accounts & Balances</span>
+                        <span className="text-[16px] font-bold text-text-primary">Monthly Cash Flow</span>
                       </div>
                       <ChevronRight size={18} className="text-text-secondary" />
                     </Link>
@@ -754,6 +754,13 @@ export function Settings() {
                       <div className="flex items-center space-x-3">
                         <TrendingUp size={20} className="text-text-secondary" />
                         <span className="text-[16px] font-bold text-text-primary">Investments</span>
+                      </div>
+                      <ChevronRight size={18} className="text-text-secondary" />
+                    </Link>
+                    <Link to="/settings/financial-notes" className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
+                      <div className="flex items-center space-x-3">
+                        <NotebookPen size={20} className="text-text-secondary" />
+                        <span className="text-[16px] font-bold text-text-primary">Financial Notes</span>
                       </div>
                       <ChevronRight size={18} className="text-text-secondary" />
                     </Link>
@@ -824,21 +831,23 @@ export function Settings() {
                   </div>
                 </section>
 
-                <section>
-                  <h3 className="text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2">Automation & Siri</h3>
-                  <div className="flex flex-col">
-                    <Link to="/settings/shortcuts" className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
-                      <div className="flex items-center space-x-3">
-                        <Sparkles size={20} className="text-text-secondary" />
-                        <div className="flex flex-col items-start text-left">
-                          <span className="text-[16px] font-bold text-text-primary">Shortcuts & Siri</span>
-                          <span className="text-[13px] text-text-secondary mt-0.5">Quick Log, Back Tap & SMS Automation</span>
+                {isNativeApp() && (
+                  <section>
+                    <h3 className="text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2">Automation & Siri</h3>
+                    <div className="flex flex-col">
+                      <Link to="/settings/shortcuts" className="flex items-center justify-between py-4 border-b border-border/60 hover:opacity-70 transition-opacity">
+                        <div className="flex items-center space-x-3">
+                          <Sparkles size={20} className="text-text-secondary" />
+                          <div className="flex flex-col items-start text-left">
+                            <span className="text-[16px] font-bold text-text-primary">Shortcuts & Siri</span>
+                            <span className="text-[13px] text-text-secondary mt-0.5">Quick Log, Back Tap & SMS Automation</span>
+                          </div>
                         </div>
-                      </div>
-                      <ChevronRight size={18} className="text-text-secondary" />
-                    </Link>
-                  </div>
-                </section>
+                        <ChevronRight size={18} className="text-text-secondary" />
+                      </Link>
+                    </div>
+                  </section>
+                )}
 
                 <section>
                   <h3 className="text-[13px] font-bold text-text-secondary uppercase tracking-wider mb-2">Security</h3>

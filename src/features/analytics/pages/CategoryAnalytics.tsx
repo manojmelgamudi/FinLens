@@ -127,9 +127,9 @@ export function CategoryAnalytics() {
               Top Merchants
             </h3>
             <div className="glass-card rounded-[24px] p-2 space-y-1">
-              {merchants.map(m => (
+              {merchants.map((m, idx) => (
                 <button
-                  key={m.name}
+                  key={`${m.name || "merchant"}-${idx}`}
                   onClick={() => navigate(`/analytics/merchant/${m.name}`)}
                   className="w-full flex items-center justify-between p-4 rounded-2xl hover:bg-surface active:bg-border/50 transition-colors"
                 >
@@ -155,9 +155,9 @@ export function CategoryAnalytics() {
               Largest Expenses
             </h3>
             <div className="glass-card rounded-[24px] p-2 space-y-1">
-              {largestExpenses.map(t => (
+              {largestExpenses.map((t, idx) => (
                 <button
-                  key={t.id}
+                  key={`${t.id || "exp"}-${idx}`}
                   onClick={() => handleTransactionClick(t)}
                   className="w-full flex items-center justify-between p-4 rounded-2xl hover:bg-surface active:bg-border/50 transition-colors text-left"
                 >

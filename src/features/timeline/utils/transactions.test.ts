@@ -14,22 +14,14 @@ vi.mock('../../core/utils/date-policy', async (importOriginal) => {
 // Avoid actual DB calls for this specific validation check
 vi.mock('../../core/db/db', () => ({
   db: {
-    accounts: {
-      get: vi.fn(),
-      where: vi.fn(() => ({ equalsIgnoreCase: vi.fn(() => ({ first: vi.fn() })) })),
-      add: vi.fn(),
-    },
     transactions: {
       add: vi.fn(),
       get: vi.fn(),
+      put: vi.fn(),
+      update: vi.fn(),
     },
     transaction: vi.fn((mode, tables, cb) => cb()),
   }
-}));
-
-vi.mock('../../accounts/utils/balances', () => ({
-  validateTransactionBalance: vi.fn(),
-  recalculateBalances: vi.fn(),
 }));
 
 describe('TransactionEngine Validation', () => {

@@ -18,8 +18,9 @@ export function MerchantAnalytics({ merchantName, transactions, merchantSpend, o
   // Filter transactions specifically to this merchant (basic note matching)
   const merchantTransactions = useMemo(() => {
     return transactions.filter(t => {
-      if (!t.note) return false;
-      const m = t.note.split(" ")[0].trim();
+      const labelSource = t.title || (t as any).merchantName || "";
+      if (!labelSource) return false;
+      const m = labelSource.split(" ")[0].trim();
       return m === merchantName;
     }).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }, [transactions, merchantName]);
@@ -64,14 +65,14 @@ export function MerchantAnalytics({ merchantName, transactions, merchantSpend, o
         <section className="bg-surface rounded-3xl p-5 border border-border shadow-sm">
           <h3 className="text-[15px] font-semibold text-text-primary mb-4">Recent Transactions</h3>
           <div className="space-y-4">
-            {recentExpenses.map(t => (
+            {recentExpenses.map((t, idx) => (
               <div 
-                key={t.id}
+                key={`${t.id || "exp"}-${idx}`}
                 onClick={() => navigate(`/transactions?id=${t.id}`)}
                 className="w-full flex flex-col active:scale-[0.98] transition-transform text-left cursor-pointer"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[14px] font-medium text-text-primary truncate pr-4">{t.note || t.category || "Unknown"}</span>
+                  <span className="text-[14px] font-medium text-text-primary truncate pr-4">{t.title || (t as any).merchantName || t.category || "Unknown"}</span>
                   <span className="text-[14px] font-bold text-text-primary whitespace-nowrap">{formatCurrency(Math.abs(t.amount))}</span>
                 </div>
                 <span className="text-[12px] text-text-secondary mt-0.5">

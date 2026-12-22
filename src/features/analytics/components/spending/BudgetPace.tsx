@@ -23,8 +23,8 @@ export function BudgetPace({ budget }: BudgetPaceProps) {
       <h3 className="text-[15px] font-semibold text-text-primary mb-4">Budget Pace</h3>
       
       <div className="space-y-4">
-        {budgetsToShow.map(b => (
-          <div key={b.budget.id} className="w-full text-left">
+        {budgetsToShow.map((b, idx) => (
+          <div key={`${b.budget.id || "budget"}-${idx}`} className="w-full text-left">
             <div className="flex justify-between items-end mb-1">
               <span className="text-[14px] font-medium text-text-primary">{b.categoryName}</span>
               <span className="text-[13px] font-medium text-text-secondary">

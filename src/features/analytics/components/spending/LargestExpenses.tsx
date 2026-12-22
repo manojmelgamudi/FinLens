@@ -16,13 +16,13 @@ export function LargestExpenses({ transactions }: LargestExpensesProps) {
       <h3 className="text-[15px] font-semibold text-text-primary mb-4">Largest Expenses</h3>
       
       <div className="space-y-4">
-        {topExpenses.map(t => (
+        {topExpenses.map((t, idx) => (
           <div 
-            key={t.id}
+            key={`${t.id || "exp"}-${idx}`}
             className="w-full flex flex-col text-left"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[14px] font-medium text-text-primary truncate pr-4">{t.note || t.category || "Unknown"}</span>
+              <span className="text-[14px] font-medium text-text-primary truncate pr-4">{t.title || (t as any).merchantName || t.category || "Unknown"}</span>
               <span className="text-[14px] font-bold text-text-primary whitespace-nowrap">{formatCurrency(Math.abs(t.amount))}</span>
             </div>
             <span className="text-[12px] text-text-secondary mt-0.5">

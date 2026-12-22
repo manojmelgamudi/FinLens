@@ -20,9 +20,9 @@ export function ContextualInsights({ insights, categories, title = "Insights", l
   return (
     <section className="space-y-3">
       <h3 className="text-[15px] font-semibold text-text-primary px-1">{title}</h3>
-      {filteredInsights.map(insight => (
+      {filteredInsights.map((insight, idx) => (
         <button 
-          key={insight.id} 
+          key={`${insight.id || "insight"}-${idx}`} 
           onClick={() => insight.action && navigate(insight.action)}
           className="w-full text-left bg-surface rounded-2xl p-4 border border-border shadow-sm flex items-center active:scale-[0.98] transition-transform"
         >

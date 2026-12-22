@@ -5,7 +5,7 @@ import { X, ArrowRightLeft, Folder, Camera, ChevronLeft } from "lucide-react";
 import { getCurrencyConfig } from "@/src/features/core/utils/utils";
 import { DateUtils } from "@/src/features/core/utils/dateUtils";
 import { FieldLabel } from "@/src/features/core/components/FieldLabel";
-import { getLocalTodayDate } from "@/src/features/core/utils/date-policy";
+import { getLocalTodayDate, isFutureDate } from "@/src/features/core/utils/date-policy";
 import { Button } from "@/src/features/core/components/Button";
 import { Person, Group, TransactionType, Transaction } from "@/src/features/core/types/types";
 import { db } from "@/src/features/core/db/db";
@@ -13,6 +13,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
 import { ReceiptSourcePicker } from "@/src/features/core/components/ReceiptSourcePicker";
 import { CategorySelect } from "../../categories/components/CategorySelect";
+import { useToast } from "@/src/features/core/context/ToastContext";
 
 interface GroupSettlementSheetProps {
   isOpen: boolean;
@@ -37,7 +38,6 @@ export function GroupSettlementSheet({
   initialAmount,
   transactionToEdit,
 }: GroupSettlementSheetProps) {
-  const accounts = useLiveQuery(() => db.accounts.toArray()) || [];
   const categories = useLiveQuery(() => db.categories.toArray()) || [];
   const sortedCategories = React.useMemo(
     () => [...categories]
@@ -65,9 +65,10 @@ export function GroupSettlementSheet({
   const [selectedCategory, setSelectedCategory] = useState(
     transactionToEdit?.category || ""
   );
+  const { toast } = useToast();
   const [showReceiptPicker, setShowReceiptPicker] = useState(false);
   const [receiptUrl, setReceiptUrl] = useState("");
-  const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -84,9 +85,8 @@ export function GroupSettlementSheet({
         setAmount(amt ? amt.toString() : "");
         setSelectedCategory(transactionToEdit.category || "");
         setDate(transactionToEdit.date ? DateUtils.getCalendarDate(transactionToEdit.date) : DateUtils.todayCalendarDate());
-        setDescription(transactionToEdit.note || "Repayment");
+        setDescription(transactionToEdit.title || transactionToEdit.note || "Repayment");
         setReceiptUrl(transactionToEdit.receiptUrl || "");
-        setSelectedAccountId(transactionToEdit.accountId || null);
       } else if (initialPayerId && initialPayeeId) {
         setPayerId(initialPayerId);
         setPayeeId(initialPayeeId);
@@ -122,8 +122,10 @@ export function GroupSettlementSheet({
   }, [isOpen, transactionToEdit, initialPayerId, initialPayeeId, initialAmount, group, people]);
 
   const handleSave = async () => {
+    if (isSubmitting) return;
     const numAmount = parseFloat(amount);
     if (!payerId || !payeeId || payerId === payeeId || isNaN(numAmount) || numAmount <= 0) return;
+    if (isFutureDate(date)) return;
 
     let txType: TransactionType = "group_settlement_paid";
     if (payerId === "you") {
@@ -134,16 +136,7 @@ export function GroupSettlementSheet({
       txType = "group_settlement_paid";
     }
 
-    const accountToUse =
-      payerId === "you" || payeeId === "you"
-        ? selectedAccountId === "none"
-          ? undefined
-          : selectedAccountId || undefined
-        : undefined;
-
     const matchedCategoryObj = categories.find((c) => c.name === selectedCategory);
-    const payerName = allMembers.find((m) => m.id === payerId)?.name || "Member";
-    const payeeName = allMembers.find((m) => m.id === payeeId)?.name || "Member";
     const personId = payerId !== "you" ? payerId : payeeId;
 
     const txData = {
@@ -151,9 +144,9 @@ export function GroupSettlementSheet({
       amount: numAmount,
       category: selectedCategory || "Person Ledger",
       categoryId: matchedCategoryObj?.id,
-      note: description.trim() || "Repayment",
+      title: description.trim() || "Repayment",
+      note: "",
       receiptUrl: receiptUrl || undefined,
-      accountId: accountToUse,
       groupId: group.id,
       personId: personId,
       splitDetails: {
@@ -165,20 +158,29 @@ export function GroupSettlementSheet({
       },
     };
 
-    if (transactionToEdit?.id) {
-      await TransactionEngine.update(transactionToEdit.id, txData);
-    } else {
-      await TransactionEngine.add({
-        ...txData,
-        date: date,
-      });
-    }
+    setIsSubmitting(true);
+    try {
+      if (transactionToEdit?.id) {
+        await TransactionEngine.update(transactionToEdit.id, txData);
+        toast("Settlement updated", "success");
+      } else {
+        await TransactionEngine.add({
+          ...txData,
+          date: date,
+        });
+        toast("Settlement recorded", "success");
+      }
 
-    onClose();
-    setAmount("");
-    setSelectedCategory("");
-    setReceiptUrl("");
-    setDescription("Repayment");
+      onClose();
+      setAmount("");
+      setSelectedCategory("");
+      setReceiptUrl("");
+      setDescription("Repayment");
+    } catch (err: any) {
+      toast(err.message || "Failed to save settlement", "error");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (!isOpen) return null;
@@ -235,8 +237,8 @@ export function GroupSettlementSheet({
                   }}
                   className="w-full py-2.5 px-3 bg-background border border-border/60 rounded-xl text-[14px] font-semibold text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
                 >
-                  {allMembers.map((m) => (
-                    <option key={m.id} value={m.id}>
+                  {allMembers.map((m, idx) => (
+                    <option key={`${m.id}-${idx}`} value={m.id}>
                       {m.name}
                     </option>
                   ))}
@@ -272,8 +274,8 @@ export function GroupSettlementSheet({
                   }}
                   className="w-full py-2.5 px-3 bg-background border border-border/60 rounded-xl text-[14px] font-semibold text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
                 >
-                  {allMembers.map((m) => (
-                    <option key={m.id} value={m.id}>
+                  {allMembers.map((m, idx) => (
+                    <option key={`${m.id}-${idx}`} value={m.id}>
                       {m.name}
                     </option>
                   ))}
@@ -310,39 +312,6 @@ export function GroupSettlementSheet({
               Amount
             </p>
           </div>
-
-          {(payerId === "you" || payeeId === "you") && accounts.length > 0 && (
-            <div>
-              <label className="block text-[13px] font-semibold text-text-secondary uppercase tracking-wider mb-2">
-                Account (Cash {payerId === "you" ? "Out / Paid From" : "In / Received To"})
-              </label>
-              <div className="flex space-x-2 overflow-x-auto no-scrollbar pb-1">
-                <button
-                  onClick={() => setSelectedAccountId("none")}
-                  className={`px-4 py-2 rounded-xl text-[14px] transition-colors shrink-0 ${
-                    selectedAccountId === "none" || !selectedAccountId
-                      ? "bg-brand-gradient text-black font-bold shadow-sm border border-transparent"
-                      : "bg-background border border-border text-text-primary font-medium hover:bg-surface/80"
-                  }`}
-                >
-                  None
-                </button>
-                {accounts.map((acc) => (
-                  <button
-                    key={acc.id}
-                    onClick={() => setSelectedAccountId(acc.id)}
-                    className={`px-4 py-2 rounded-xl text-[14px] transition-colors shrink-0 ${
-                      selectedAccountId === acc.id
-                        ? "bg-brand-gradient text-black font-bold shadow-sm border border-transparent"
-                        : "bg-background border border-border text-text-primary font-medium hover:bg-surface/80"
-                    }`}
-                  >
-                    {acc.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
 
           <div>
             <FieldLabel className="text-[13px] font-semibold text-text-secondary uppercase tracking-widest mb-1.5 block ml-1" required>
@@ -415,8 +384,8 @@ export function GroupSettlementSheet({
         </div>
 
         <div className="p-5 border-t border-border/40 bg-surface/30 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
-          <Button onClick={handleSave} disabled={isInvalid} className="w-full h-14 text-[17px]">
-            {transactionToEdit ? "Update Settlement" : "Save Settlement"}
+          <Button onClick={handleSave} disabled={isInvalid || isSubmitting} className="w-full h-14 text-[17px]">
+            {isSubmitting ? "Saving..." : transactionToEdit ? "Update Settlement" : "Save Settlement"}
           </Button>
         </div>
       </motion.div>

@@ -1,4 +1,4 @@
-import Tesseract from 'tesseract.js';
+import { loadTesseract } from '../utils/loadTesseract';
 
 export interface OcrBBox {
   x0: number;
@@ -24,12 +24,13 @@ export class TransactionOcrService {
    */
   static async extractDetailed(image: string | File): Promise<DetailedOcrResult> {
     try {
+      const Tesseract = await loadTesseract();
       console.log("[OCR] Creating worker");
       const worker = await Tesseract.createWorker('eng');
       console.log("[OCR] Worker created");
       
       await worker.setParameters({
-        tessedit_pageseg_mode: Tesseract.PSM.AUTO,
+        tessedit_pageseg_mode: Tesseract.PSM.AUTO as any,
       });
 
       console.log("[OCR] Starting recognition");

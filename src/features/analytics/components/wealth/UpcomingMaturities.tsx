@@ -23,8 +23,8 @@ export function UpcomingMaturities({ wealth, onViewAll }: UpcomingMaturitiesProp
       <h3 className="text-[15px] font-semibold text-text-primary mb-4">Upcoming Maturities</h3>
       
       <div className="space-y-4">
-        {topMaturities.map(mat => (
-          <div key={mat.id} className="flex flex-col mb-4 last:mb-0">
+        {topMaturities.map((mat, idx) => (
+          <div key={`${mat.id || "mat"}-${idx}`} className="flex flex-col mb-4 last:mb-0">
              <span className="text-[14px] font-medium text-text-primary">{mat.name}</span>
              <span className="text-[14px] font-bold text-text-primary mt-1">
                {formatCurrency(mat.amount)} <span className="text-text-tertiary font-normal">·</span> <span className="text-[13px] font-medium text-text-secondary">{formatDate(mat.maturityDate)}</span>

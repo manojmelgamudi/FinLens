@@ -16,9 +16,9 @@ export function TopMerchants({ merchants }: TopMerchantsProps) {
       <h3 className="text-[15px] font-semibold text-text-primary mb-4">Top Merchants</h3>
       
       <div className="space-y-4">
-        {topMerchants.map(merchant => (
+        {topMerchants.map((merchant, idx) => (
           <div 
-            key={merchant.name}
+            key={`${merchant.name || "merchant"}-${idx}`}
             className="w-full flex items-center justify-between text-left"
           >
             <span className="text-[14px] font-medium text-text-primary truncate pr-4">{merchant.name}</span>

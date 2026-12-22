@@ -17,9 +17,9 @@ export class GlobalSearchService {
       items.push({
         id: `tx_${t.id}`,
         type: "transaction",
-        title: t.note || t.category || "Transaction",
+        title: t.title || t.category || "Transaction",
         subtitle: t.category,
-        searchableText: `${t.note || ""} ${t.category} ${t.amount}`.toLowerCase(),
+        searchableText: `${t.title || ""} ${t.note || ""} ${t.category} ${t.amount}`.toLowerCase(),
         amount: t.amount,
         date: t.date,
         entityId: t.id,
@@ -43,19 +43,20 @@ export class GlobalSearchService {
       });
     });
 
-    // Accounts
-    const accounts = await db.accounts.filter(a => !a.isDeleted).toArray();
-    accounts.forEach(a => {
+    // People Agreements
+    const agreements = await db.peopleAgreements.filter(a => !a.isDeleted).toArray();
+    agreements.forEach(ag => {
+      const person = people.find(p => p.id === ag.personId);
       items.push({
-        id: `account_${a.id}`,
-        type: "account",
-        title: a.name,
-        subtitle: `${a.type.replace("_", " ")} Account`,
-        searchableText: `${a.name} ${a.type}`.toLowerCase(),
-        amount: a.balance,
-        entityId: a.id,
-        route: `/accounts`,
-        metadata: { color: a.color }
+        id: `pag_${ag.id}`,
+        type: "person",
+        title: ag.title || (person ? `${ag.direction === "lent" ? "Lent to" : "Borrowed from"} ${person.name}` : "Agreement"),
+        subtitle: person ? person.name : "People Agreement",
+        searchableText: `${ag.title || ""} ${person?.name || ""} ${ag.notes || ""}`.toLowerCase(),
+        amount: ag.principalAmount,
+        date: ag.startDate,
+        entityId: ag.personId,
+        route: `/person/${ag.personId}`,
       });
     });
 
@@ -67,7 +68,7 @@ export class GlobalSearchService {
         type: l.isArchived ? "archived_account" : "debt",
         title: l.name,
         subtitle: l.isArchived ? "Archived Debt" : (l.type === "given" ? "Given Debt" : "Received Debt"),
-        searchableText: `${l.name} ${l.notes || ""}`.toLowerCase(),
+        searchableText: `${l.name} ${l.creditorName || ""} ${l.notes || ""}`.toLowerCase(),
         amount: l.principalAmount,
         date: l.startDate,
         entityId: l.id,
@@ -75,16 +76,16 @@ export class GlobalSearchService {
       });
     });
 
-    // Investments
+    // Investments (Simple Register)
     const investments = await db.investments.filter(i => !i.isDeleted).toArray();
     investments.forEach(i => {
       items.push({
         id: `inv_${i.id}`,
         type: "investment",
         title: i.name,
-        subtitle: i.category || i.type,
-        searchableText: `${i.name} ${i.category || ""} ${i.type}`.toLowerCase(),
-        amount: i.currentValue || i.investedAmount,
+        subtitle: i.investmentType || i.category || i.type,
+        searchableText: `${i.name} ${i.investmentType || ""} ${i.category || ""} ${i.type}`.toLowerCase(),
+        amount: i.amountInvested ?? i.investedAmount ?? 0,
         entityId: i.id,
         route: `/investments`
       });

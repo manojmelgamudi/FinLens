@@ -17,7 +17,7 @@ export interface TransactionDisplayContext {
 }
 
 export function resolveTransactionDisplay(t: Transaction, context?: TransactionDisplayContext): TransactionDisplay {
-  let primaryLabel = t.note || (t as any).merchantName || (t as any).merchant || "";
+  let primaryLabel = t.title || (t as any).merchantName || (t as any).merchant || "";
   let secondaryLabel = t.category || "";
 
   // 1. Recurring Item
@@ -50,14 +50,16 @@ export function resolveTransactionDisplay(t: Transaction, context?: TransactionD
   if (t.personId && context?.people) {
     const person = context.people.find(p => p.id === t.personId);
     if (person) {
-      if (!t.note) {
+      if (!primaryLabel) {
         if (t.type === "loan_given") primaryLabel = `Lent to ${person.name}`;
         else if (t.type === "loan_received") primaryLabel = `Borrowed from ${person.name}`;
         else if (t.type === "loan_payment" || t.type === "refund") {
           let parentName = "";
           if (t.loanId && context?.transactions) {
             const parentTx = context.transactions.find(tx => tx.id === t.loanId);
-            if (parentTx && parentTx.note) parentName = parentTx.note;
+            if (parentTx && (parentTx.title || (parentTx as any).merchantName)) {
+              parentName = parentTx.title || (parentTx as any).merchantName;
+            }
           }
           primaryLabel = parentName ? `Repayment for ${parentName}` : (t.type === "loan_payment" ? `Repayment to ${person.name}` : `Refund from ${person.name}`);
         }
@@ -90,13 +92,13 @@ export function resolveTransactionDisplay(t: Transaction, context?: TransactionD
   if (t.type === "transfer" && context?.accounts) {
      const fromAcc = context.accounts.find(a => a.id === t.accountId);
      const toAcc = context.accounts.find(a => a.id === t.toAccountId);
-     if (fromAcc && toAcc && !t.note) {
+     if (fromAcc && toAcc && !primaryLabel) {
         primaryLabel = `${fromAcc.name} → ${toAcc.name}`;
         secondaryLabel = "Transfer";
      }
   }
 
-  // 7. Fallback logic if there's no note and no resolved primary label
+  // 7. Fallback logic if there's no title/description and no resolved primary label
   if (!primaryLabel) {
     if (t.category) {
       primaryLabel = t.category;

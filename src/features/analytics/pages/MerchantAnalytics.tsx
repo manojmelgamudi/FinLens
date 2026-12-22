@@ -119,9 +119,9 @@ export function MerchantAnalytics() {
               Largest Expenses
             </h3>
             <div className="glass-card rounded-[24px] p-2 space-y-1">
-              {largestExpenses.map(t => (
+              {largestExpenses.map((t, idx) => (
                 <button
-                  key={t.id}
+                  key={`${t.id || "exp"}-${idx}`}
                   onClick={() => handleTransactionClick(t)}
                   className="w-full flex items-center justify-between p-4 rounded-2xl hover:bg-surface active:bg-border/50 transition-colors text-left"
                 >

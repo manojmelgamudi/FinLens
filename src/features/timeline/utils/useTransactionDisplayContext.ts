@@ -8,7 +8,6 @@ export function useTransactionDisplayContext(): TransactionDisplayContext {
   const recurringItems = useLiveQuery(() => db.recurringItems.toArray()) || [];
   const investments = useLiveQuery(() => db.investments.toArray()) || [];
   const loans = useLiveQuery(() => db.loans.toArray()) || [];
-  const accounts = useLiveQuery(() => db.accounts.toArray()) || [];
   const transactions = useLiveQuery(() => db.transactions.toArray()) || [];
 
   return {
@@ -17,7 +16,7 @@ export function useTransactionDisplayContext(): TransactionDisplayContext {
     recurringItems,
     investments,
     loans,
-    accounts,
+    accounts: [],
     transactions,
   };
 }

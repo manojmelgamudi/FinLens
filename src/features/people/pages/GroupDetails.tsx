@@ -16,7 +16,7 @@ import { TransactionDetailSheet } from "@/src/features/timeline/components/Trans
 import { TransactionListItem } from "@/src/features/timeline/components/TransactionListItem";
 import { Transaction } from "@/src/features/core/types/types";
 import { AppLayout } from "@/src/features/core/components/AppLayout";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 
 export function GroupDetails() {
   const { id } = useParams<{ id: string }>();
@@ -40,7 +40,13 @@ export function GroupDetails() {
   const { balances, youOwed, youOwe, allDebts } = useMemo(() => {
     if (!group || !transactions) return { balances: {}, youOwed: 0, youOwe: 0, allDebts: [] };
     
-    const activeTx = transactions.filter(t => !t.isDeleted);
+    const activeTx = transactions.filter(
+      (t) =>
+        !t.isDeleted &&
+        !t.isArchived &&
+        t.status !== "cancelled" &&
+        t.status !== "skipped",
+    );
     const b = calculateGroupBalances(group.memberIds, activeTx);
     
     const allDebts = simplifyDebts(b);
@@ -71,7 +77,13 @@ export function GroupDetails() {
   };
 
   const sortedTx = [...(transactions || [])]
-    .filter(t => !t.isDeleted)
+    .filter(
+      (t) =>
+        !t.isDeleted &&
+        !t.isArchived &&
+        t.status !== "cancelled" &&
+        t.status !== "skipped",
+    )
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime() || b.createdAt - a.createdAt);
 
   const totalGroupExpense = sortedTx.reduce((sum, tx) => {
@@ -106,9 +118,9 @@ export function GroupDetails() {
           </button>
           
           <AnimatePresence>
-            {isMenuOpen && (
-              <>
+            {isMenuOpen && [
                 <motion.div
+                  key="group-menu-backdrop"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
@@ -117,8 +129,9 @@ export function GroupDetails() {
                     e.stopPropagation();
                     setIsMenuOpen(false);
                   }}
-                />
+                />,
                 <motion.div
+                  key="group-menu-dropdown"
                   initial={{ opacity: 0, scale: 0.95, y: -10 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95, y: -10 }}
@@ -145,9 +158,8 @@ export function GroupDetails() {
                   >
                     <Trash2 size={16} className="mr-3" /> Delete Group
                   </button>
-                </motion.div>
-              </>
-            )}
+                </motion.div>,
+            ]}
           </AnimatePresence>
         </div>
       </header>
@@ -204,7 +216,7 @@ export function GroupDetails() {
         {/* Individual Member Debts */}
         {allDebts.length > 0 && (
           <div className="bg-surface rounded-2xl border border-border p-4 space-y-3">
-            {allDebts.map((d: Debt) => {
+            {allDebts.map((d: Debt, idx: number) => {
               const fromName = d.from === "you" ? "You" : people.find(p => p.id === d.from)?.name || "Unknown";
               const toName = d.to === "you" ? "you" : people.find(p => p.id === d.to)?.name || "Unknown";
               
@@ -219,7 +231,7 @@ export function GroupDetails() {
 
               return (
                 <button
-                  key={`${d.from}-${d.to}`}
+                  key={`${d.from}-${d.to}-${idx}`}
                   type="button"
                   onClick={() => {
                     setTransactionToEdit(null);
@@ -275,14 +287,14 @@ export function GroupDetails() {
                   
                 return (
                   <TransactionListItem
-                    key={tx.id}
+                    key={`${tx.id || "tx"}-${index}`}
                     id={tx.id!}
                     type={tx.type}
                     primaryLabel={primaryLabel}
                     secondaryLabel={`${subLabel}${secondaryLabel ? ` · ${secondaryLabel}` : ""}`}
                     amount={tx.splitDetails?.totalAmount || tx.amount}
                     category={tx.category}
-                    subcategory={tx.note}
+                    subcategory={tx.title || (tx as any).merchantName}
                     onClick={() => setSelectedTransaction(tx)}
                     hideDivider={isLast}
                   />

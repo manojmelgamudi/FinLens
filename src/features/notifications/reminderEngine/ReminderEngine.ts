@@ -76,7 +76,7 @@ export class ReminderEngine {
       const dueDateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       const daysDiff = this.calculateCalendarDaysDiff(todayYMD, dueDateStr);
       
-      let reminderType: "three-days" | "tomorrow" | "today" | null = null;
+      let reminderType: "three-days" | "two-days" | "tomorrow" | "today" | null = null;
       let titleLabel = item.title;
       let typeLabel = item.type ? item.type.replace(/_/g, " ") : "Payment";
       const amountStr = `${currencySym}${item.amount.toLocaleString()}`;

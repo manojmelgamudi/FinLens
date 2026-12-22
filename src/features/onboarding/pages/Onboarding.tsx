@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { ChevronLeft, Check, PieChart, Users, Repeat, Image, FileText, FileSpreadsheet, MessageSquare, Smartphone } from "lucide-react";
+import { ChevronLeft, Check, PieChart, Users, Repeat, Image, FileText, FileSpreadsheet, MessageSquare, Smartphone, HardDrive } from "lucide-react";
 import { APP_LOGO } from "@/src/features/core/constants/branding";
 import { Button } from "@/src/features/core/components/Button";
 import { useAuth } from "@/src/features/auth/context/AuthContext";
@@ -16,6 +16,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [direction, setDirection] = useState(1);
   const [localName, setLocalName] = useState("");
+  const [hasAgreedToStorage, setHasAgreedToStorage] = useState(false);
   const { user, signInWithGoogle } = useAuth();
   const { isInstalled, isIOS, isIOSSafari, canPrompt, installStatus, promptInstall } = usePWAInstall();
   const [showIOSInstructions, setShowIOSInstructions] = useState(false);
@@ -139,7 +140,47 @@ export function Onboarding({ onComplete }: OnboardingProps) {
       )}
     </div>,
 
-    // 4: Import existing
+    // 4: Data Storage Notice
+    <div key="page-data-storage" className="flex flex-col items-center justify-center h-full text-center px-6">
+      <div className="w-20 h-20 bg-surface/10 rounded-full flex items-center justify-center mb-7 backdrop-blur-md">
+        <HardDrive size={38} className="text-white" />
+      </div>
+      <h1 className="text-3xl font-bold text-white tracking-tight mb-4">Data Storage</h1>
+      <p className="text-[16px] text-white/90 font-medium leading-relaxed max-w-[310px] mb-4">
+        All your data in this app is stored locally on this device only.
+      </p>
+      <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 max-w-[320px] mb-7 text-left space-y-2">
+        <p className="text-[14px] text-white/85 leading-relaxed">
+          Uninstalling the app or clearing your browser data may lead to data loss.
+        </p>
+        <p className="text-[14px] text-white/95 font-semibold leading-relaxed">
+          Make sure to export your data from Settings before clearing browser data or uninstalling the app.
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={() => setHasAgreedToStorage((prev) => !prev)}
+        aria-pressed={hasAgreedToStorage}
+        className={`w-full max-w-[320px] px-5 py-3.5 rounded-2xl font-semibold text-[15px] transition-all flex items-center justify-center gap-3 border backdrop-blur-md active:scale-[0.98] ${
+          hasAgreedToStorage
+            ? "bg-white text-black border-white shadow-lg"
+            : "bg-white/15 text-white border-white/25 hover:bg-white/20"
+        }`}
+      >
+        <span
+          className={`w-5 h-5 rounded-full flex items-center justify-center border transition-colors ${
+            hasAgreedToStorage
+              ? "bg-emerald-500 border-emerald-500 text-white"
+              : "border-white/60 bg-transparent"
+          }`}
+        >
+          {hasAgreedToStorage && <Check size={13} strokeWidth={3} />}
+        </span>
+        <span>I Agree</span>
+      </button>
+    </div>,
+
+    // 5: Import existing
     <div key="page-4" className="flex flex-col items-center justify-center h-full text-center px-6">
       <div className="grid grid-cols-2 gap-4 mb-8">
         <div className="w-12 h-12 bg-surface/10 rounded-xl flex items-center justify-center backdrop-blur-md">
@@ -161,8 +202,8 @@ export function Onboarding({ onComplete }: OnboardingProps) {
       </p>
     </div>,
 
-    // 5: Personalize
-    <div key="page-5" className="flex flex-col items-center justify-center h-full text-center px-6 w-full">
+    // 6: Personalize
+    <div key="page-personalize" className="flex flex-col items-center justify-center h-full text-center px-6 w-full">
       <h1 className="text-3xl font-bold text-white tracking-tight mb-4">What should we call you?</h1>
       <p className="text-[17px] text-white/80 font-medium mb-10">
         Choose a name for your FinLens experience.
@@ -448,7 +489,13 @@ export function Onboarding({ onComplete }: OnboardingProps) {
     pages.splice(pages.length - 1, 0, androidWidgetPage);
   }
 
+  const currentPageKey = pages[currentStep]?.key;
+  const isDataStorageStep = currentPageKey === "page-data-storage";
+
   const nextStep = () => {
+    if (isDataStorageStep && !hasAgreedToStorage) {
+      return;
+    }
     if (currentStep < pages.length - 1) {
       setDirection(1);
       setCurrentStep((prev) => prev + 1);
@@ -509,10 +556,11 @@ export function Onboarding({ onComplete }: OnboardingProps) {
         <div className="w-full max-w-sm">
           <Button 
             fullWidth 
+            disabled={isDataStorageStep && !hasAgreedToStorage}
             onClick={nextStep}
             className="bg-white text-black font-bold hover:bg-gray-100 active:scale-95 py-4 rounded-[20px] shadow-lg text-[18px] tracking-wide border-0"
           >
-            {currentStep === 0 ? "Get Started" : currentStep === pages.length - 1 ? "Start Using FinLens" : currentStep === 5 ? (localName.trim() ? "Continue" : "Skip") : "Continue"}
+            {currentStep === 0 ? "Get Started" : currentStep === pages.length - 1 ? "Start Using FinLens" : currentPageKey === "page-personalize" ? (localName.trim() ? "Continue" : "Skip") : "Continue"}
           </Button>
         </div>
       </div>

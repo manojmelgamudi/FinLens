@@ -53,10 +53,10 @@ export function GroupList({ searchTerm, onGroupClick }: GroupListProps) {
 
   return (
     <div className="flex flex-col">
-      {groupsWithStats.map(group => {
+      {groupsWithStats.map((group, idx) => {
         return (
           <div
-            key={group.id}
+            key={`${group.id || "group"}-${idx}`}
             onClick={() => onGroupClick(group.id)}
             className="flex items-center px-5 py-3 cursor-pointer active:bg-background transition-colors bg-surface mb-2 mx-4 rounded-2xl shadow-sm border border-black/[0.03]"
           >

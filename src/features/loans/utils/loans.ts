@@ -1,130 +1,105 @@
 import { v4 as uuidv4 } from "uuid";
-import { db } from "@/src/features/core/db/db";
-import { Loan, Transaction } from "@/src/features/core/types/types";
-import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
+import { db, getDbUserId } from "@/src/features/core/db/db";
+import { Loan, DebtRepayment, RepaymentKind } from "@/src/features/core/types/types";
+import {
+  analyzeRepayment,
+  loanToRepaymentTerms,
+  RepaymentAnalysis,
+} from "@/src/features/core/utils/RepaymentEngine";
+import { validateCompletedTransactionDate } from "@/src/features/core/utils/date-policy";
+import { TransactionLifecycleService } from "@/src/features/core/services/TransactionLifecycleService";
+import { EventBus } from "@/src/features/core/services/EventBus";
 
+/**
+ * Independent Debts Engine backed by `db.loans` and `db.debtRepayments`.
+ * Completely decoupled from Transactions, Cash Flow, and People.
+ */
 export const LoanEngine = {
-  getLoanTransactions(
+  getLoanRepayments(
     loanId: string,
-    transactions: Transaction[],
-  ): Transaction[] {
-    return transactions.filter((t) => t.loanId === loanId && !t.isDeleted);
+    repayments: DebtRepayment[],
+  ): DebtRepayment[] {
+    return repayments
+      .filter((r) => r.loanId === loanId && !r.isDeleted)
+      .sort((a, b) => a.date.localeCompare(b.date));
   },
 
-  calculateOutstanding(loan: Loan, transactions: Transaction[]): number {
-    const loanTxs = this.getLoanTransactions(loan.id!, transactions);
-
-    // Total principal that has been added to the loan
-    const principalDisbursed = loan.principalAmount;
-
-    // Any extra interest charged
-    const additionalInterest = loanTxs
-      .filter((t) => t.type === "interest")
-      .reduce((acc, t) => acc + t.amount, 0);
-
-    // Total payments made
-    const payments = loanTxs
-      .filter((t) => t.type === "loan_payment" || t.type === "refund")
-      .reduce((acc, t) => acc + t.amount, 0);
-
-    return Math.max(0, principalDisbursed + additionalInterest - payments);
+  analyze(loan: Loan, repayments: DebtRepayment[]): RepaymentAnalysis {
+    const terms = loanToRepaymentTerms(loan);
+    const loanReps = this.getLoanRepayments(loan.id!, repayments);
+    return analyzeRepayment(terms, loanReps);
   },
 
-  calculatePrincipalPaid(loan: Loan, transactions: Transaction[]): number {
-    const loanTxs = this.getLoanTransactions(loan.id!, transactions);
-    return loanTxs
-      .filter((t) => t.type === "loan_payment" || t.type === "refund")
-      .reduce((acc, t) => {
-        if (t.principalAmount !== undefined) return acc + t.principalAmount;
-        return acc + (t.amount - (t.interestAmount || 0));
-      }, 0);
+  calculateOutstanding(loan: Loan, repayments: DebtRepayment[]): number {
+    return this.analyze(loan, repayments).outstandingPrincipal;
   },
 
-  calculateProgress(loan: Loan, transactions: Transaction[]): number {
-    const totalPrincipalPaid = this.calculatePrincipalPaid(loan, transactions);
-    const total = loan.principalAmount;
-    if (total === 0) return 0;
-    const progress = (totalPrincipalPaid / total) * 100;
-    return Math.max(0, Math.min(100, Math.round(progress)));
+  calculatePrincipalPaid(loan: Loan, repayments: DebtRepayment[]): number {
+    return this.analyze(loan, repayments).principalPaid;
+  },
+
+  calculateInterestPaid(loan: Loan, repayments: DebtRepayment[]): number {
+    return this.analyze(loan, repayments).interestPaid;
+  },
+
+  calculateProgress(loan: Loan, repayments: DebtRepayment[]): number {
+    return this.analyze(loan, repayments).progressPercent;
   },
 
   calculateNextPayment(
     loan: Loan,
-    transactions: Transaction[],
-  ): { amount: number; type: "loan_payment"; label: string } {
-    const outstandingPrincipal = Math.max(
-      0,
-      loan.principalAmount - this.calculatePrincipalPaid(loan, transactions),
-    );
-
-    if (loan.template === "emi" && loan.emiAmount) {
+    repayments: DebtRepayment[],
+  ): { amount: number; label: string; kind: RepaymentKind } {
+    const analysis = this.analyze(loan, repayments);
+    if (analysis.repaymentType === "interest") {
       return {
-        amount: loan.emiAmount,
-        type: "loan_payment",
-        label: "EMI Payment",
+        amount: analysis.monthlyInterestDue,
+        label: "Monthly Interest Due",
+        kind: "interest_only",
       };
     }
-    if (loan.template === "monthly_interest") {
-      const monthlyInt = (loan.principalAmount * loan.interestRate) / 100;
+    if (analysis.repaymentType === "emi") {
       return {
-        amount: monthlyInt,
-        type: "loan_payment",
-        label: "Monthly Interest",
-      };
-    }
-    if (loan.template === "installment" && loan.durationMonths) {
-      const monthlyPrincipal = loan.principalAmount / loan.durationMonths;
-      const currentInt = outstandingPrincipal * (loan.interestRate / 1200);
-      return {
-        amount: monthlyPrincipal + currentInt,
-        type: "loan_payment",
-        label: "Installment + Interest",
-      };
-    }
-    if (loan.template === "running_credit" || loan.template === "flexible") {
-      return {
-        amount: outstandingPrincipal,
-        type: "loan_payment",
-        label: "Custom Payment",
+        amount: analysis.nextDueAmount ?? loan.emiAmount ?? analysis.outstandingPrincipal,
+        label: "Next EMI Installment",
+        kind: "emi_installment",
       };
     }
     return {
-      amount: outstandingPrincipal,
-      type: "loan_payment",
-      label: "Payment",
+      amount: analysis.outstandingPrincipal,
+      label: "One-Time Repayment",
+      kind: "one_time",
     };
   },
 
   async createLoan(
     data: Omit<Loan, "id" | "createdAt" | "updatedAt" | "status">,
-    accountId?: string,
-    categoryId?: string,
-    categoryName?: string,
   ): Promise<string> {
+    if (data.startDate) {
+      validateCompletedTransactionDate(data.startDate);
+    }
     const id = uuidv4();
     const now = Date.now();
-    const newLoan = {
+    const newLoan: Loan = {
       ...data,
+      type: data.type || "received",
       id,
+      userId: data.userId || getDbUserId(),
+      module: "debts",
+      recordType: "debt",
       status: "active",
+      isArchived: false,
       createdAt: now,
       updatedAt: now,
-    } as Loan;
-
+      isDeleted: false,
+    };
     await db.loans.add(newLoan);
-
-    // Initial transaction for the loan disbursement
-    await TransactionEngine.add({
-      accountId,
-      amount: newLoan.principalAmount,
-      type: newLoan.type === "given" ? "loan_given" : "loan_received",
-      category: categoryName || "Loan Disbursement",
-      categoryId: categoryId,
-      date: newLoan.startDate,
-      loanId: id,
-      personId: newLoan.personId,
+    EventBus.emit("lifecycle:changed", {
+      module: "debts",
+      recordId: id,
+      action: "edit",
+      newStatus: "active",
     });
-
     return id;
   },
 
@@ -132,54 +107,73 @@ export const LoanEngine = {
     loan: Loan,
     data: {
       amount: number;
-      accountId?: string;
       date: string;
+      paymentKind: RepaymentKind;
       principalAmount?: number;
       interestAmount?: number;
-      note?: string;
-      categoryId?: string;
-      categoryName?: string;
+      monthIndex?: number;
+      notes?: string;
+      receiptUrl?: string;
+      customFields?: Record<string, any>;
+      isPartial?: boolean;
+      idempotencyKey?: string;
     },
-  ) {
-    const paymentType = loan.type === "given" ? "refund" : "loan_payment";
-    await TransactionEngine.add({
-      accountId: data.accountId,
+  ): Promise<string> {
+    const res = await TransactionLifecycleService.recordPayment({
+      module: "debts",
+      recordId: loan.id!,
       amount: data.amount,
-      type: paymentType,
-      category: data.categoryName || (loan.type === "given" ? "Loan Repayment Received" : "Loan Payment"),
-      categoryId: data.categoryId,
       date: data.date,
-      loanId: loan.id,
-      personId: loan.personId,
+      paymentKind: data.paymentKind,
       principalAmount: data.principalAmount,
       interestAmount: data.interestAmount,
-      note: data.note,
+      monthIndex: data.monthIndex,
+      note: data.notes,
+      receiptUrl: data.receiptUrl,
+      customFields: data.customFields,
+      isPartialIntent: data.isPartial,
+      idempotencyKey: data.idempotencyKey,
     });
-
-    // Auto-update loan status if fully paid off
-    const allTxs = await db.transactions.toArray();
-    const outstanding = this.calculateOutstanding(loan, allTxs);
-    if (outstanding <= 0.01) {
-      await db.loans.update(loan.id!, {
-        status: "closed",
-        updatedAt: Date.now(),
-      });
-    }
+    return res.paymentId || res.recordId;
   },
 
-  async addInterestCharge(
-    loan: Loan,
-    data: { amount: number; date: string; note?: string },
-  ) {
-    await TransactionEngine.add({
-      accountId: "", // Not tied to an account, just modifies loan balance
-      amount: data.amount,
-      type: "interest",
-      category: "Interest Charge",
-      date: data.date,
-      loanId: loan.id,
-      personId: loan.personId,
-      note: data.note,
+  async skipInstallment(loanId: string, monthIndex: number, idempotencyKey?: string): Promise<void> {
+    await TransactionLifecycleService.skip({
+      module: "debts",
+      recordId: loanId,
+      monthIndex,
+      idempotencyKey,
+    });
+  },
+
+  async closeLoan(loanId: string): Promise<void> {
+    await TransactionLifecycleService.complete({
+      module: "debts",
+      recordId: loanId,
+    });
+  },
+
+  async cancelLoan(loanId: string): Promise<void> {
+    await TransactionLifecycleService.cancel({
+      module: "debts",
+      recordId: loanId,
+    });
+  },
+
+  async archiveLoan(loanId: string, allowActiveArchive = false): Promise<void> {
+    await TransactionLifecycleService.archive({
+      module: "debts",
+      recordId: loanId,
+      recordType: "debt",
+      allowActiveArchive,
+    });
+  },
+
+  async restoreLoan(loanId: string): Promise<void> {
+    await TransactionLifecycleService.restore({
+      module: "debts",
+      recordId: loanId,
+      recordType: "debt",
     });
   },
 };

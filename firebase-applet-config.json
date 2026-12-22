@@ -1,8 +1,12 @@
 {
+  "projectId": "myfinlensapp",
+  "appId": "1:698318196959:web:9f8e7d7d34cf38a700996a",
   "apiKey": "AIzaSyBv3axdlRX336OoiFagf4STk4v-2m69UeY",
   "authDomain": "myfinlensapp.firebaseapp.com",
-  "projectId": "myfinlensapp",
+  "firestoreDatabaseId": "ai-studio-finlensworkingve-7d2c4d92-1b46-4d56-bfef-aa70f8a75866",
   "storageBucket": "myfinlensapp.firebasestorage.app",
   "messagingSenderId": "698318196959",
-  "appId": "1:698318196959:web:9f8e7d7d34cf38a700996a"
+  "measurementId": "",
+  "oAuthClientId": "698318196959-db3vo32v06i5qe1pbpr4qnvkna52a1j3.apps.googleusercontent.com",
+  "recaptchaSiteKey": ""
 }

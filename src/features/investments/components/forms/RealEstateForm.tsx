@@ -9,7 +9,7 @@ import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
 import { ReceiptSourcePicker } from "@/src/features/core/components/ReceiptSourcePicker";
 import { FieldLabel } from "@/src/features/core/components/FieldLabel";
 import { DateUtils } from "@/src/features/core/utils/dateUtils";
-import { getLocalTodayDate } from "@/src/features/core/utils/date-policy";
+import { getLocalTodayDate, isFutureDate } from "@/src/features/core/utils/date-policy";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useToast } from "@/src/features/core/context/ToastContext";
 import { CategorySelect } from "../../../categories/components/CategorySelect";
@@ -45,6 +45,10 @@ export function RealEstateForm({ onClose, onBack, editingInvestment }: RealEstat
 
   const handleSave = async () => {
     if (!name || !investedAmount || (!editingInvestment && !selectedCategory)) return;
+    if (isFutureDate(investmentDate)) {
+      toast("Future investment dates are not allowed", "error");
+      return;
+    }
     
     const numInvested = Number(investedAmount);
     const data = {

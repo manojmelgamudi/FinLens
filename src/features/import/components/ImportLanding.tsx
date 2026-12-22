@@ -160,16 +160,17 @@ export function ImportLanding({ onFileSelect, autoTrigger }: ImportLandingProps)
 
       {/* Action Sheet */}
       <AnimatePresence>
-        {showOptions && (
-          <>
+        {showOptions && [
             <motion.div
+              key="import-options-backdrop"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowOptions(false)}
               className="fixed inset-0 bg-black/40 z-[100]"
-            />
+            />,
             <motion.div
+              key="import-options-sheet"
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
@@ -218,9 +219,8 @@ export function ImportLanding({ onFileSelect, autoTrigger }: ImportLandingProps)
                   </div>
                 </button>
               </div>
-            </motion.div>
-          </>
-        )}
+            </motion.div>,
+        ]}
       </AnimatePresence>
     </div>
   );

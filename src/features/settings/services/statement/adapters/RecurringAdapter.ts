@@ -8,32 +8,38 @@ export class RecurringAdapter extends BaseAdapter {
       return null;
     }
 
-    const transactions = await db.transactions.filter(t => !t.isDeleted).toArray();
+    const recurringItems = await db.recurringItems.filter(r => !r.isDeleted).toArray();
+    const occurrences = await db.recurringOccurrences.filter(o => !o.isDeleted && o.status === "paid").toArray();
+    const itemMap = new Map(recurringItems.map(r => [r.id, r]));
+
     const normalized: StatementTransaction[] = [];
     let totalRecurring = 0;
 
-    for (const t of transactions) {
-      // Find transactions mapped to a recurring rule OR explicitly typed as 'recurring'
-      if (((t.type as string) === "recurring" || (t as any).recurringRuleId || (t as any).recurringItemId) && this.isTransactionInPeriod(t)) {
-        const dir = t.type === "income" ? "in" : "out";
-        const amount = this.getSafeAmount(t);
+    const isInPeriod = (dateStr: string) => {
+      const tTime = dateStr.includes("T") ? new Date(dateStr).getTime() : new Date(`${dateStr}T00:00:00`).getTime();
+      return tTime >= this.startTimestamp && tTime <= this.endTimestamp;
+    };
 
+    for (const occ of occurrences) {
+      const parent = itemMap.get(occ.recurringId);
+      if (!parent) continue;
+      const effDate = occ.actualDate || occ.occurrenceDate;
+      if (isInPeriod(effDate)) {
+        const dir = parent.type === "recurring_income" ? "in" : "out";
+        const amount = Math.abs(occ.actualAmount ?? occ.amount ?? 0);
         normalized.push({
-          id: t.id,
-          date: t.date,
-          createdAt: t.createdAt,
+          id: occ.id,
+          date: effDate,
+          createdAt: occ.createdAt,
           amount,
           currency: this.currencyCode,
-          title: t.note || t.category || "Recurring",
-          description: t.note,
+          title: parent.name,
+          description: occ.notes || parent.category,
           type: "recurring",
-          subtype: t.type,
+          subtype: parent.type,
           direction: dir,
         });
-
-        // Add to total regardless of direction, or net it?
-        // Recurring total usually represents total volume of recurring transactions processed.
-        totalRecurring += amount; 
+        totalRecurring += amount;
       }
     }
 

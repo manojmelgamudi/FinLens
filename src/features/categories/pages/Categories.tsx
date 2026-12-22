@@ -181,9 +181,9 @@ export function Categories() {
             </p>{" "}
           </div>
         ) : (
-          filteredCategories.map((cat) => (
+          filteredCategories.map((cat, idx) => (
             <div
-              key={cat.id}
+              key={`${cat.id || "cat"}-${idx}`}
               onClick={() => handleEdit(cat)}
               className="bg-surface border border-border rounded-[20px] p-4 flex items-center justify-between cursor-pointer active:scale-[0.98] transition-all shadow-sm group"
             >
@@ -381,12 +381,12 @@ function AddCategorySheet({
                           {group}
                         </h4>
                         <div className="grid grid-cols-5 gap-3">
-                          {filteredIcons.map((iconDef) => {
+                          {filteredIcons.map((iconDef, idx) => {
                             const IconCmp = getIconComponent(iconDef.id);
                             const isSelected = icon === iconDef.id;
                             return (
                               <button
-                                key={iconDef.id}
+                                key={`${group}-${iconDef.id}-${idx}`}
                                 type="button"
                                 onClick={() => setIcon(iconDef.id)}
                                 title={iconDef.name}

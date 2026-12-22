@@ -8,8 +8,6 @@ import { Transaction, Person, Group } from "@/src/features/core/types/types";
 import { Debt } from "@/src/features/people/utils/groupBalances";
 import { resolveTransactionDisplay } from "@/src/features/timeline/utils/transactionDisplay";
 import { useTransactionDisplayContext } from "@/src/features/timeline/utils/useTransactionDisplayContext";
-import { jsPDF } from "jspdf";
-import html2canvas from "html2canvas-pro";
 import { exportBlobNatively } from "@/src/native/pdfExport";
 import { flushSync } from "react-dom";
 
@@ -93,6 +91,10 @@ export function GroupStatementSheet({
     await new Promise(resolve => setTimeout(resolve, 150));
 
     try {
+      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+        import("html2canvas-pro"),
+        import("jspdf"),
+      ]);
       const canvas = await html2canvas(el, {
         scale: 2,
         useCORS: true,
@@ -279,7 +281,7 @@ export function GroupStatementSheet({
             </tr>
           </thead>
           <tbody style={{ fontSize: "14px" }}>
-            {filteredTransactions.map((t) => {
+            {filteredTransactions.map((t, idx) => {
               const date = new Date(t.date).toLocaleDateString();
               const { primaryLabel, secondaryLabel } = resolveTransactionDisplay(t, displayContext);
               let desc = primaryLabel;
@@ -299,7 +301,7 @@ export function GroupStatementSheet({
               const amount = t.type === "group_expense" ? (t.splitDetails?.totalAmount || t.amount) : t.amount;
               
               return (
-                <tr key={t.id} style={{ borderBottom: "1px solid #f3f4f6" }}>
+                <tr key={`${t.id || "stmt-tx"}-${idx}`} style={{ borderBottom: "1px solid #f3f4f6" }}>
                   <td style={{ padding: "12px 8px", color: "#4b5563" }}>{date}</td>
                   <td style={{ padding: "12px 8px", textTransform: "capitalize" }}>{desc}</td>
                   <td style={{ padding: "12px 8px", color: "#4b5563" }}>{paidBy}</td>

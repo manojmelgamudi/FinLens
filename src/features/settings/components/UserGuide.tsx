@@ -5,49 +5,50 @@ import {
   Wallet, Users, Repeat, Target, Sparkles, MessageSquare, 
   Bell, Database, Settings, HelpCircle 
 } from "lucide-react";
+import { isNativeApp } from "@/src/native/platform";
 
 const GUIDE_SECTIONS = [
   {
     id: "getting-started",
     title: "1. Getting Started",
     icon: BookOpen,
-    content: "Start using FinLens by adding your name and recording your first income or expense. FinLens includes a default Cash account, so you can start without adding a bank account."
+    content: "Start using FinLens by adding your name and recording your first expense or income transaction directly—no bank account setup required."
   },
   {
     id: "home",
-    title: "2. Home",
+    title: "2. Home & Cash Flow",
     icon: Home,
-    content: "The Home page gives you a quick view of your money, upcoming payments, and recent financial activity. Available Balance shows the actual money currently available in your eligible cash and bank accounts."
+    content: "The Home page shows your This Month Cash Flow (monthly income minus expenses and paid recurring bills), upcoming payments, receivables from People, and Simple Investments."
   },
   {
     id: "transactions",
     title: "3. Transactions",
     icon: History,
-    content: "Use Expense for money you spend and Income for money you receive. Use Recurring for transactions that repeat on a schedule. When you open a transaction, you can see its full details."
+    content: "Use Expense for money you spend and Income for money you receive in a unified timeline. Transactions directly feed your Cash Flow and Budgets."
   },
   {
-    id: "accounts",
-    title: "4. Accounts",
+    id: "cash-flow-analytics",
+    title: "4. Monthly Cash Flow",
     icon: Wallet,
-    content: "Accounts help you track where your money is stored, such as Cash or bank accounts. Transfers between your own accounts move money without changing your total available money."
+    content: "Monthly Cash Flow shows only the income, expenses, recurring payments, and transactions recorded for the selected month—completely separate from Analytics."
   },
   {
     id: "people-groups",
-    title: "5. People & Groups",
+    title: "5. People, Debts & Groups",
     icon: Users,
-    content: "Track money you lend, borrow, receive, repay, or settle with other people. Create a group, add people, record shared expenses, and split the cost."
+    content: "People and Debts are independent ledgers for money lent, borrowed, loans, EMIs, and repayments without altering your daily Expense/Income feed. Groups lets you split shared expenses and track settlements with friends."
   },
   {
     id: "payments-emis",
-    title: "6. Payments & EMIs",
+    title: "6. Recurring & Scheduled Bills",
     icon: Repeat,
-    content: "Track bills, subscriptions, recurring payments, and upcoming payments. EMIs and installments can have their own schedules and optional EMI start dates. Upcoming payments become Due, then Paid, or Overdue if missed."
+    content: "Track monthly recurring bills with first due dates, payment deadlines, pause/resume/stop controls, and occurrence-level tracking. Marking a recurring item paid records the payment directly into Cash Flow and Budgets."
   },
   {
     id: "savings-budgets",
     title: "7. Savings, Budgets & Investments",
     icon: Target,
-    content: "Savings Goals help you work toward a target. Budgets help you control spending. Investments help you track money invested and related transactions."
+    content: "Savings Goals track contributions toward targets with dynamic monthly guidance. Budgets track spending against limits using Expense transactions and paid Recurring bills. Investments provides a clean, independent record of your investment entries."
   },
   {
     id: "ai-import",
@@ -77,7 +78,7 @@ const GUIDE_SECTIONS = [
     id: "settings",
     title: "12. Settings",
     icon: Settings,
-    content: "Settings lets you manage your FinLens preferences, display name, categories, notifications, data, and other app options."
+    content: "Settings lets you manage your FinLens preferences, display name, categories, notifications, and backup/restore options."
   },
   {
     id: "shortcuts",
@@ -89,12 +90,15 @@ const GUIDE_SECTIONS = [
     id: "faq",
     title: "FAQ",
     icon: HelpCircle,
-    content: "**Do I need a Google account?**\nNo, FinLens stores your data locally on your device by default, so you can use it without signing in.\n\n**Why is my Available Balance different from Net Worth?**\nAvailable Balance represents currently available money, while Net Worth includes broader financial assets and liabilities.\n\n**How do I back up my data?**\nUse Export in the data/settings section and keep the exported file safe.\n\n**Why didn't an upcoming payment reduce my balance?**\nScheduled payments do not represent completed cash movements until they are actually paid."
+    content: "**Do I need a Google account?**\nNo, FinLens stores your data locally on your device by default, so you can use it without signing in.\n\n**How is This Month Cash Flow calculated?**\nThis Month Cash Flow is your monthly Income minus Expenses and paid Recurring payments.\n\n**Do People, Debts, Savings Goals, or Investments create Expenses automatically?**\nNo. Each of those modules stays independent with its own records and balances.\n\n**How do I back up my data?**\nUse Export in Settings -> Manage Data and keep the exported file safe.\n\n**Why didn't an upcoming payment reduce my Cash Flow?**\nScheduled recurring payments are projected only until you actually mark them paid."
   }
 ];
 
 export function UserGuide({ onClose }: { onClose: () => void }) {
   const [selectedSection, setSelectedSection] = useState<typeof GUIDE_SECTIONS[0] | null>(null);
+  const visibleSections = isNativeApp()
+    ? GUIDE_SECTIONS
+    : GUIDE_SECTIONS.filter((s) => s.id !== "shortcuts");
 
   return (
     <motion.div
@@ -138,11 +142,11 @@ export function UserGuide({ onClose }: { onClose: () => void }) {
                 <p className="text-[14px] text-text-secondary font-medium mt-1 mb-6">Select a topic below to learn more.</p>
                 
                 <div className="bg-surface rounded-[24px] border border-border shadow-sm overflow-hidden flex flex-col">
-                  {GUIDE_SECTIONS.map((section, idx) => (
+                  {visibleSections.map((section, idx) => (
                     <button
                       key={section.id}
                       onClick={() => setSelectedSection(section)}
-                      className={`flex items-center justify-between p-4 text-left hover:bg-black/5 transition-colors ${idx !== GUIDE_SECTIONS.length - 1 ? 'border-b border-border/50' : ''}`}
+                      className={`flex items-center justify-between p-4 text-left hover:bg-black/5 transition-colors ${idx !== visibleSections.length - 1 ? 'border-b border-border/50' : ''}`}
                     >
                       <div className="flex items-center space-x-4">
                         <div className="w-10 h-10 bg-primary/5 rounded-full flex items-center justify-center text-primary flex-shrink-0">

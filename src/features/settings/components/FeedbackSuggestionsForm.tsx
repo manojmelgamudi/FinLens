@@ -4,7 +4,7 @@ import { AppLayout } from "@/src/features/core/components/AppLayout";
 import { FilterChip } from "@/src/features/core/components/FilterChip";
 import { feedbackService } from "../services/feedbackService";
 import { useAuth } from "@/src/features/auth/context/AuthContext";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { useToast } from "@/src/features/core/context/ToastContext";
 
 interface FeedbackSuggestionsFormProps {
@@ -286,15 +286,16 @@ export function FeedbackSuggestionsForm({ onClose }: FeedbackSuggestionsFormProp
 
       {/* Success Dialog */}
       <AnimatePresence>
-        {isSuccess && (
-          <>
+        {isSuccess && [
             <motion.div
+              key="feedback-success-backdrop"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               className="fixed inset-0 bg-black/60 z-[110] backdrop-blur-sm"
-            />
+            />,
             <motion.div
+              key="feedback-success-dialog"
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -313,9 +314,8 @@ export function FeedbackSuggestionsForm({ onClose }: FeedbackSuggestionsFormProp
               >
                 Done
               </button>
-            </motion.div>
-          </>
-        )}
+            </motion.div>,
+        ]}
       </AnimatePresence>
     </AppLayout>
   );

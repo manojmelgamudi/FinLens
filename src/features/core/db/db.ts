@@ -17,8 +17,31 @@ import {
   type RecurringOccurrence,
   type Group,
   type NotificationHistory,
+  type PersonAgreement,
+  type PersonRepayment,
+  type DebtRepayment,
+  type SavingsContribution,
+  type FormConfig,
+  type MigrationSnapshot,
+  type FinancialNote,
+  type AuditLogEntry,
+  type IdempotencyRecord,
+  type NotificationRecord,
 } from "@/src/features/core/types/types";
 
+let userIdResolver: () => string = () => "local";
+
+export function registerDbUserIdResolver(resolver: () => string) {
+  userIdResolver = resolver;
+}
+
+export function getDbUserId(): string {
+  try {
+    return userIdResolver() || "local";
+  } catch {
+    return "local";
+  }
+}
 
 export class FinLensDB extends Dexie {
   transactions!: Table<Transaction, string>;
@@ -38,6 +61,16 @@ export class FinLensDB extends Dexie {
   recurringOccurrences!: Table<RecurringOccurrence, string>;
   groups!: Table<Group, string>;
   notificationHistory!: Table<NotificationHistory, string>;
+  peopleAgreements!: Table<PersonAgreement, string>;
+  peopleRepayments!: Table<PersonRepayment, string>;
+  debtRepayments!: Table<DebtRepayment, string>;
+  savingsContributions!: Table<SavingsContribution, string>;
+  formConfigs!: Table<FormConfig, string>;
+  migrationSnapshots!: Table<MigrationSnapshot, string>;
+  financialNotes!: Table<FinancialNote, string>;
+  auditLogs!: Table<AuditLogEntry, string>;
+  idempotencyRecords!: Table<IdempotencyRecord, string>;
+  notificationRecords!: Table<NotificationRecord, string>;
 
   constructor() {
     super("FinLensDB");
@@ -99,39 +132,86 @@ export class FinLensDB extends Dexie {
       recurringOccurrences:
         "id, recurringId, occurrenceDate, identity, status, createdAt, updatedAt, isDeleted, syncedAt",
     });
-    
+
     this.version(9).stores({
       investments:
         "id, name, symbol, type, category, status, createdAt, updatedAt, isDeleted, syncedAt",
     });
-    
+
     this.version(10).stores({
       groups: "id, name, type, createdAt, updatedAt, isDeleted, syncedAt",
     });
-    
+
     this.version(11).stores({
       transactions:
         "id, type, category, date, loanId, accountId, toAccountId, groupId, createdAt, updatedAt, isDeleted, syncedAt",
     });
-    
+
     this.version(12).stores({
       notificationHistory: "id, paymentId, reminderType, dueDate, deliveredAt",
+    });
+
+    this.version(13).stores({
+      peopleAgreements:
+        "id, personId, direction, repaymentType, status, startDate, createdAt, updatedAt, isDeleted, syncedAt",
+      peopleRepayments:
+        "id, agreementId, personId, date, monthIndex, createdAt, updatedAt, isDeleted, syncedAt",
+      debtRepayments:
+        "id, loanId, date, monthIndex, createdAt, updatedAt, isDeleted, syncedAt",
+      savingsContributions:
+        "id, goalId, date, createdAt, updatedAt, isDeleted, syncedAt",
+      formConfigs: "id, userId, module, version, updatedAt, isDeleted, syncedAt",
+      migrationSnapshots: "id, version, createdAt",
+    });
+
+    this.version(14).stores({
+      financialNotes: "id, title, createdAt, updatedAt, isDeleted, syncedAt",
+    });
+
+    this.version(15).stores({
+      auditLogs:
+        "id, recordId, userId, module, action, timestamp, updatedAt, isDeleted, syncedAt",
+      idempotencyRecords: "key, recordId, module, action, createdAt",
+      notificationRecords:
+        "id, sourceKey, recordId, module, status, isArchived, stateChangedAt, updatedAt, isDeleted, syncedAt",
     });
   }
 }
 
-
 export const db = new FinLensDB();
 
-const SYNCABLE_TABLES = [
-  "transactions", "people", "loans", "recurringItems", "accounts", 
-  "budgets", "categories", "recurringRules", "reminders", "tags", 
-  "attachments", "savingsGoals", "investments", "learningCorrections",
-  "recurringOccurrences", "groups"
-];
+export const SYNCABLE_TABLES = [
+  "transactions",
+  "people",
+  "loans",
+  "recurringItems",
+  "accounts",
+  "budgets",
+  "categories",
+  "recurringRules",
+  "reminders",
+  "tags",
+  "attachments",
+  "savingsGoals",
+  "investments",
+  "learningCorrections",
+  "recurringOccurrences",
+  "groups",
+  "peopleAgreements",
+  "peopleRepayments",
+  "debtRepayments",
+  "savingsContributions",
+  "formConfigs",
+  "financialNotes",
+  "auditLogs",
+  "notificationRecords",
+] as const;
 
 SYNCABLE_TABLES.forEach((tableName) => {
-  db.table(tableName).hook("creating", (primKey, obj: any, trans) => {
+  db.table(tableName).hook("creating", (_primKey, obj: any) => {
+    if (!obj.userId) {
+      obj.userId = getDbUserId();
+    }
     if (obj.syncStatus !== "synced") {
       obj.syncStatus = "pending";
       obj.createdAt = obj.createdAt || Date.now();
@@ -141,31 +221,34 @@ SYNCABLE_TABLES.forEach((tableName) => {
     }
   });
 
-  db.table(tableName).hook("updating", (mods: any, primKey, obj: any, trans) => {
-    if (mods.hasOwnProperty("syncStatus") && mods.syncStatus === "synced") {
+  db.table(tableName).hook("updating", (mods: any, _primKey, obj: any) => {
+    if (Object.prototype.hasOwnProperty.call(mods, "syncStatus") && mods.syncStatus === "synced") {
       return mods;
     }
     const newMods: any = {
       ...mods,
       syncStatus: "pending",
-      updatedAt: Date.now(),
+      updatedAt: mods.updatedAt ?? Date.now(),
       version: (obj.version || 1) + 1,
     };
+    if (!obj.userId && !mods.userId) {
+      newMods.userId = getDbUserId();
+    }
     debouncedSync();
     return newMods;
   });
-  db.table(tableName).hook("deleting", (primKey, obj: any, trans) => {
+
+  db.table(tableName).hook("deleting", () => {
     debouncedSync();
   });
 });
-
 
 let syncTimeout: any;
 function debouncedSync() {
   if (syncTimeout) clearTimeout(syncTimeout);
   syncTimeout = setTimeout(() => {
     if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent('trigger-sync'));
+      window.dispatchEvent(new CustomEvent("trigger-sync"));
     }
-  }, 2000); // 2 second debounce
+  }, 500);
 }

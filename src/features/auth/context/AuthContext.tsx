@@ -106,7 +106,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           localStorage.setItem("finlens_auth_user", JSON.stringify(profile));
         } catch (e) {}
         
-        // Trigger initial sync upon login/restoring session
+        // Start real-time listeners & trigger initial sync upon login/restoring session
+        syncEngine.startRealtimeSync(firebaseUser.uid);
         syncEngine.triggerSync().catch(console.error);
 
         // Link WebPush installation subscription to Google user account
@@ -114,6 +115,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         PaymentReminderSync.syncUpcomingPaymentReminders().catch(console.error);
       } else {
         if (!isNativeApp()) {
+          syncEngine.stopRealtimeSync();
           setUser(null);
           localStorage.removeItem("finlens_auth_user");
         }
@@ -274,6 +276,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = async () => {
     setIsLoading(true);
     try {
+      syncEngine.stopRealtimeSync();
       localStorage.removeItem("finlens_auth_user");
       if (isNativeApp()) {
         await signOutNativeGoogle();

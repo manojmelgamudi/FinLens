@@ -21,8 +21,8 @@ export function LiabilitySummary({ wealth, onViewAll }: LiabilitySummaryProps) {
       </div>
       
       <div className="space-y-4">
-        {topLiabilities.map(liability => (
-          <div key={liability.id} className="flex items-center justify-between">
+        {topLiabilities.map((liability, idx) => (
+          <div key={`${liability.id || "liability"}-${idx}`} className="flex items-center justify-between">
             <span className="text-[14px] font-medium text-text-secondary">{liability.name}</span>
             <span className="text-[14px] font-medium text-text-primary">{formatCurrency(liability.amount)}</span>
           </div>

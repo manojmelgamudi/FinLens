@@ -1,4 +1,20 @@
-import { Account, Investment, Loan, Transaction, Person } from "@/src/features/core/types/types";
+import {
+  Account,
+  Investment,
+  Loan,
+  Transaction,
+  Person,
+  PersonAgreement,
+  PersonRepayment,
+  DebtRepayment,
+} from "@/src/features/core/types/types";
+import { InvestmentEngine } from "@/src/features/investments/utils/investments";
+import {
+  calculatePeopleBalances,
+  analyzeRepayment,
+  loanToRepaymentTerms,
+} from "@/src/features/core/utils/RepaymentEngine";
+import { round2 } from "@/src/features/core/utils/FinancialEngine";
 
 export interface InvestmentAllocation {
   category: string;
@@ -13,12 +29,12 @@ export interface LiquidityProfile {
 }
 
 export interface PeopleAnalytics {
-  youAreOwed: number; // Receivables
-  youOwe: number; // Payables
+  youAreOwed: number;
+  youOwe: number;
   netPosition: number;
   topBorrower: string | null;
   topLender: string | null;
-  overdueReceivablesCount: number; // For insights
+  overdueReceivablesCount: number;
 }
 
 export interface UpcomingMaturity {
@@ -39,204 +55,145 @@ export interface WealthAnalyticsResult {
   netWorth: number;
   totalAssets: number;
   totalLiabilities: number;
-  
-  // Investments
+
+  // Investments (Simple Register: total invested by type/category, zero valuations or P&L)
   totalInvested: number;
   investmentPortfolioValue: number;
   investmentAllocation: InvestmentAllocation[];
   liquidity: LiquidityProfile;
-  outdatedValuationsCount: number; // Count of MANUAL valuations older than 30 days
+  outdatedValuationsCount: number;
   upcomingMaturities: UpcomingMaturity[];
-  
+
   // Liabilities Details
   liabilitiesBreakdown: LiabilityBreakdown[];
-  
-  // People
+
+  // People (from standalone People agreements & repayments)
   people: PeopleAnalytics;
 }
 
 export function calculateWealthAnalytics(
-  accounts: Account[],
+  _accounts: Account[],
   investments: Investment[],
   loans: Loan[],
-  transactions: Transaction[],
-  people: Person[]
+  _transactions: Transaction[],
+  people: Person[],
+  peopleAgreements: PersonAgreement[] = [],
+  peopleRepayments: PersonRepayment[] = [],
+  debtRepayments: DebtRepayment[] = [],
 ): WealthAnalyticsResult {
-  
-  // 1. Calculate Account Assets & Liabilities
-  let accountAssets = 0;
-  let accountLiabilities = 0;
-  
-  accounts.filter(a => !a.isDeleted).forEach(a => {
-    if (a.balance > 0) {
-      accountAssets += a.balance;
-    } else {
-      accountLiabilities += Math.abs(a.balance);
-    }
-  });
+  // 1. Simple Investment Register summary (recorded amountInvested only, no live valuations or P&L)
+  const validInvestments = investments.filter(
+    (i) =>
+      !i.isDeleted &&
+      !i.isArchived &&
+      i.status !== "closed" &&
+      i.status !== "cancelled",
+  );
+  const totalInvested = InvestmentEngine.calculateTotalInvested(validInvestments);
 
-  // 2. Calculate Investment Assets & Maturities
-  let investmentPortfolioValue = 0;
-  let totalInvested = 0;
-  let outdatedValuationsCount = 0;
-  const upcomingMaturities: UpcomingMaturity[] = [];
-
-  const validInvestments = investments.filter(i => !i.isDeleted && i.status === 'active');
-  
-  const nowTime = Date.now();
-  const thirtyDaysAgo = nowTime - 30 * 24 * 60 * 60 * 1000;
-
-  validInvestments.forEach(i => {
-    const val = i.currentValue || i.investedAmount || 0;
-    investmentPortfolioValue += val;
-    totalInvested += i.investedAmount || 0;
-
-    if (i.valuationType === 'MANUAL' && i.updatedAt < thirtyDaysAgo) {
-      outdatedValuationsCount++;
-    }
-
-    // Check Maturity
-    if (i.typeSpecificData?.maturityDate || (i.type === 'fixed_deposit' && (i as any).maturityDate)) {
-       const maturityStr = i.typeSpecificData?.maturityDate || (i as any).maturityDate;
-       const maturityTime = new Date(maturityStr).getTime();
-       const diffTime = maturityTime - nowTime;
-       const daysToMaturity = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-       
-       if (daysToMaturity >= 0 && daysToMaturity <= 365) {
-          upcomingMaturities.push({
-            id: i.id,
-            name: i.name,
-            amount: i.typeSpecificData?.maturityAmount || val,
-            maturityDate: maturityStr,
-            daysToMaturity
-          });
-       }
-    }
-  });
-
-  upcomingMaturities.sort((a, b) => a.daysToMaturity - b.daysToMaturity);
-
-  // 3. Investment Allocation
   const allocationMap = new Map<string, number>();
-  validInvestments.forEach(i => {
-    const cat = i.category || 'Other';
-    allocationMap.set(cat, (allocationMap.get(cat) || 0) + (i.currentValue || i.investedAmount || 0));
+  validInvestments.forEach((i) => {
+    const typeLabel = InvestmentEngine.getDisplayType(i);
+    const amt = InvestmentEngine.getAmountInvested(i);
+    allocationMap.set(typeLabel, (allocationMap.get(typeLabel) || 0) + amt);
   });
 
-  const investmentAllocation: InvestmentAllocation[] = Array.from(allocationMap.entries())
+  const investmentAllocation: InvestmentAllocation[] = Array.from(
+    allocationMap.entries(),
+  )
     .map(([category, amount]) => ({
       category,
-      amount,
-      percentage: investmentPortfolioValue > 0 ? (amount / investmentPortfolioValue) * 100 : 0
+      amount: round2(amount),
+      percentage: totalInvested > 0 ? (amount / totalInvested) * 100 : 0,
     }))
     .sort((a, b) => b.amount - a.amount);
 
-  // 4. Investment Liquidity
-  const liquidity: LiquidityProfile = { highlyLiquid: accountAssets, moderatelyLiquid: 0, illiquid: 0 };
-  validInvestments.forEach(i => {
-    const val = i.currentValue || i.investedAmount || 0;
-    const cat = i.category || '';
-    if (cat === 'Market Investments' || i.type === 'stock' || i.type === 'etf' || i.type === 'crypto' || i.type === 'mutual_fund') {
-      liquidity.highlyLiquid += val;
-    } else if (cat === 'Precious Metals' || cat === 'Fixed Income' || i.type === 'gold' || i.type === 'fixed_deposit') {
-      liquidity.moderatelyLiquid += val;
-    } else if (cat === 'Real Estate' || cat === 'Retirement' || i.type === 'real_estate') {
-      liquidity.illiquid += val;
+  const liquidity: LiquidityProfile = {
+    highlyLiquid: 0,
+    moderatelyLiquid: 0,
+    illiquid: 0,
+  };
+  validInvestments.forEach((i) => {
+    const amt = InvestmentEngine.getAmountInvested(i);
+    const t = InvestmentEngine.getDisplayType(i);
+    if (t === "Stocks" || t === "Mutual Funds") {
+      liquidity.highlyLiquid += amt;
+    } else if (t === "Gold" || t === "Silver" || t === "Fixed Deposits") {
+      liquidity.moderatelyLiquid += amt;
     } else {
-      liquidity.moderatelyLiquid += val; // Default
+      liquidity.illiquid += amt;
     }
   });
 
-  // 5. People Analytics (Transfers between people)
-  let youAreOwed = 0;
-  let youOwe = 0;
-  let overdueReceivablesCount = 0;
-  
-  const personBalances = new Map<string, number>();
-  people.filter(p => !p.isDeleted).forEach(p => personBalances.set(p.id, 0));
+  // 2. Standalone People Analytics
+  const { byPerson, totalReceivable, totalPayable, netPosition } =
+    calculatePeopleBalances(peopleAgreements, peopleRepayments);
 
-  const validTx = transactions.filter(t => !t.isDeleted);
-  validTx.forEach(tx => {
-    if (!tx.personId) return;
-    if (tx.type === "loan_given") {
-      personBalances.set(tx.personId, (personBalances.get(tx.personId) || 0) + tx.amount);
-    } else if (tx.type === "loan_received") {
-      personBalances.set(tx.personId, (personBalances.get(tx.personId) || 0) - tx.amount);
-    } else if (tx.type === "loan_payment") {
-      const loan = loans.find(l => l.id === tx.loanId);
-      if (loan) {
-        if (loan.type === "given") {
-          personBalances.set(tx.personId, (personBalances.get(tx.personId) || 0) - tx.amount);
-        } else {
-          personBalances.set(tx.personId, (personBalances.get(tx.personId) || 0) + tx.amount);
-        }
-      }
-    }
-  });
+  const sortedBalances = Array.from(byPerson.entries()).sort(
+    (a, b) => b[1].netBalance - a[1].netBalance,
+  );
+  const topBorrowerId =
+    sortedBalances.length > 0 && sortedBalances[0][1].netBalance > 0
+      ? sortedBalances[0][0]
+      : null;
+  const topLenderId =
+    sortedBalances.length > 0 &&
+    sortedBalances[sortedBalances.length - 1][1].netBalance < 0
+      ? sortedBalances[sortedBalances.length - 1][0]
+      : null;
 
-  personBalances.forEach((bal) => {
-    if (bal > 0) youAreOwed += bal;
-    else if (bal < 0) youOwe += Math.abs(bal);
-  });
+  const topBorrower = topBorrowerId
+    ? people.find((p) => p.id === topBorrowerId)?.name || null
+    : null;
+  const topLender = topLenderId
+    ? people.find((p) => p.id === topLenderId)?.name || null
+    : null;
 
-  const sortedBalances = Array.from(personBalances.entries()).sort((a, b) => b[1] - a[1]);
-  const topBorrowerId = sortedBalances.length > 0 && sortedBalances[0][1] > 0 ? sortedBalances[0][0] : null;
-  const topLenderId = sortedBalances.length > 0 && sortedBalances[sortedBalances.length - 1][1] < 0 ? sortedBalances[sortedBalances.length - 1][0] : null;
-
-  const topBorrower = topBorrowerId ? people.find(p => p.id === topBorrowerId)?.name || null : null;
-  const topLender = topLenderId ? people.find(p => p.id === topLenderId)?.name || null : null;
-
-  // 6. Net Worth Calculation & Institutional Liabilities
+  // 3. Standalone Debts Liabilities
   let institutionalLiabilities = 0;
   const liabilitiesBreakdown: LiabilityBreakdown[] = [];
-  
-  loans.filter(l => !l.isDeleted && l.status === 'active' && l.type === 'received').forEach(l => {
-     // Get outstanding principal for received loans (debts)
-     // Calculate paid amount
-     const payments = validTx.filter(tx => tx.loanId === l.id && tx.type === 'loan_payment');
-     const totalPaid = payments.reduce((sum, tx) => sum + tx.amount, 0); // Warning: simplifies principal vs interest
-     const outstanding = Math.max(0, l.principalAmount - totalPaid);
-     
-     if (outstanding > 0) {
-       if (!l.personId) {
-         institutionalLiabilities += outstanding;
-       }
-       liabilitiesBreakdown.push({
-         id: l.id,
-         name: l.name || 'Loan',
-         amount: outstanding
-       });
-     }
-  });
-  
-  // Sort liabilities largest first
+
+  loans
+    .filter((l) => !l.isDeleted && !l.isArchived && l.status === "active" && l.type === "received")
+    .forEach((l) => {
+      const reps = debtRepayments.filter((r) => !r.isDeleted && r.loanId === l.id);
+      const analysis = analyzeRepayment(loanToRepaymentTerms(l), reps);
+      const outstanding = analysis.outstandingPrincipal;
+
+      if (outstanding > 0.01) {
+        institutionalLiabilities = round2(institutionalLiabilities + outstanding);
+        liabilitiesBreakdown.push({
+          id: l.id,
+          name: l.name || l.creditorName || "Debt",
+          amount: outstanding,
+        });
+      }
+    });
+
   liabilitiesBreakdown.sort((a, b) => b.amount - a.amount);
 
-  const totalAssets = accountAssets + investmentPortfolioValue + youAreOwed;
-  
-  // totalLiabilities = account overdrafts + youOwe (people) + institutionalLiabilities
-  const totalLiabilities = accountLiabilities + youOwe + institutionalLiabilities;
-  const netWorth = totalAssets - totalLiabilities;
+  const totalAssets = round2(totalInvested + totalReceivable);
+  const totalLiabilities = round2(totalPayable + institutionalLiabilities);
+  const netWorth = round2(totalAssets - totalLiabilities);
 
   return {
     netWorth,
     totalAssets,
     totalLiabilities,
     totalInvested,
-    investmentPortfolioValue,
+    investmentPortfolioValue: totalInvested,
     investmentAllocation,
     liquidity,
-    outdatedValuationsCount,
-    upcomingMaturities,
+    outdatedValuationsCount: 0,
+    upcomingMaturities: [],
     liabilitiesBreakdown,
     people: {
-      youAreOwed,
-      youOwe,
-      netPosition: youAreOwed - youOwe,
+      youAreOwed: totalReceivable,
+      youOwe: totalPayable,
+      netPosition,
       topBorrower,
       topLender,
-      overdueReceivablesCount
-    }
+      overdueReceivablesCount: 0,
+    },
   };
 }
-

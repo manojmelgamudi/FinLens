@@ -126,11 +126,11 @@ export function EntityMultiSelectSheet({
           )}
 
           <div className="max-h-[50vh] overflow-y-auto">
-            {filteredItems.map((item) => {
+            {filteredItems.map((item, idx) => {
               const selected = localSelected.has(item.id);
               return (
                 <button
-                  key={item.id}
+                  key={`${item.id || "entity"}-${idx}`}
                   onClick={() => handleToggleItem(item.id)}
                   className="w-full px-4 py-3.5 flex items-center border-b border-border last:border-0 hover:bg-surface/50 transition-colors"
                 >

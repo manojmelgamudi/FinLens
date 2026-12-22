@@ -1,7 +1,7 @@
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/src/features/core/db/db";
-import { AnalyticsPeriod, DateRange, getDateRangeForPeriod } from "./periodUtils";
+import { AnalyticsPeriod, getDateRangeForPeriod } from "./periodUtils";
 import { calculateSpendingAnalytics } from "./spendingAnalytics";
 import { calculateCashFlowAnalytics } from "./cashFlowAnalytics";
 import { calculateWealthAnalytics } from "./wealthAnalytics";
@@ -9,9 +9,11 @@ import { calculateBudgetAnalytics } from "./budgetAnalytics";
 import { generateInsights } from "./insightRules";
 import { calculateForecastAnalytics } from "./forecastEngine";
 
-export function useAnalyticsEngine(period: AnalyticsPeriod) {
+export function useAnalyticsEngine(
+  period: AnalyticsPeriod,
+  customRange?: { start: Date; end: Date },
+) {
   const transactions = useLiveQuery(() => db.transactions.toArray()) || [];
-  const accounts = useLiveQuery(() => db.accounts.toArray()) || [];
   const budgets = useLiveQuery(() => db.budgets.toArray()) || [];
   const categories = useLiveQuery(() => db.categories.toArray()) || [];
   const people = useLiveQuery(() => db.people.toArray()) || [];
@@ -19,17 +21,66 @@ export function useAnalyticsEngine(period: AnalyticsPeriod) {
   const recurringItems = useLiveQuery(() => db.recurringItems.toArray()) || [];
   const occurrences = useLiveQuery(() => db.recurringOccurrences.toArray()) || [];
   const investments = useLiveQuery(() => db.investments.toArray()) || [];
+  const peopleAgreements = useLiveQuery(() => db.peopleAgreements.toArray()) || [];
+  const peopleRepayments = useLiveQuery(() => db.peopleRepayments.toArray()) || [];
+  const debtRepayments = useLiveQuery(() => db.debtRepayments.toArray()) || [];
 
   return useMemo(() => {
-    // Basic caching/memoization guard. In a real heavy app, you might want deeper memoization per domain.
-    const currentRange = getDateRangeForPeriod(period);
+    const currentRange = getDateRangeForPeriod(period, customRange);
 
-    const spending = calculateSpendingAnalytics(transactions, categories, currentRange, period);
-    const cashFlow = calculateCashFlowAnalytics(transactions, accounts, recurringItems, occurrences, loans, people, currentRange, period);
-    const wealth = calculateWealthAnalytics(accounts, investments, loans, transactions, people);
-    const budget = calculateBudgetAnalytics(budgets, transactions, categories);
-    const forecast = calculateForecastAnalytics(transactions, recurringItems, occurrences, accounts, people, budgets, loans);
-    const insights = generateInsights(period, spending, cashFlow, wealth, budget, forecast);
+    const spending = calculateSpendingAnalytics(
+      transactions,
+      categories,
+      currentRange,
+      period,
+      occurrences,
+      recurringItems,
+    );
+    const cashFlow = calculateCashFlowAnalytics(
+      transactions,
+      [],
+      recurringItems,
+      occurrences,
+      loans,
+      people,
+      currentRange,
+      period,
+    );
+    const wealth = calculateWealthAnalytics(
+      [],
+      investments,
+      loans,
+      transactions,
+      people,
+      peopleAgreements,
+      peopleRepayments,
+      debtRepayments,
+    );
+    const budget = calculateBudgetAnalytics(
+      budgets,
+      transactions,
+      categories,
+      occurrences,
+      recurringItems,
+    );
+    const forecast = calculateForecastAnalytics(
+      transactions,
+      recurringItems,
+      occurrences,
+      [],
+      people,
+      budgets,
+      loans,
+      debtRepayments,
+    );
+    const insights = generateInsights(
+      period,
+      spending,
+      cashFlow,
+      wealth,
+      budget,
+      forecast,
+    );
 
     return {
       period,
@@ -40,7 +91,21 @@ export function useAnalyticsEngine(period: AnalyticsPeriod) {
       budget,
       forecast,
       insights,
-      transactions
+      transactions,
     };
-  }, [period, transactions, accounts, budgets, categories, people, loans, recurringItems, occurrences, investments]);
+  }, [
+    period,
+    customRange,
+    transactions,
+    budgets,
+    categories,
+    people,
+    loans,
+    recurringItems,
+    occurrences,
+    investments,
+    peopleAgreements,
+    peopleRepayments,
+    debtRepayments,
+  ]);
 }

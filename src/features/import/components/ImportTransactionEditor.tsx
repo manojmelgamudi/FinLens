@@ -3,6 +3,7 @@ import { ImportTransactionCandidate } from "../types";
 import { SafeSheetLayout } from "@/src/features/core/components/SafeSheetLayout";
 import { formatCurrency } from "@/src/features/core/utils/utils";
 import { DateUtils } from "@/src/features/core/utils/dateUtils";
+import { isFutureDate } from "@/src/features/core/utils/date-policy";
 import { Check, AlertCircle } from "lucide-react";
 
 interface ImportTransactionEditorProps {
@@ -18,6 +19,7 @@ export function ImportTransactionEditor({ candidate, onSave, onCancel }: ImportT
   const [date, setDate] = useState(candidate.date || DateUtils.todayCalendarDate());
 
   const handleSave = () => {
+    if (isFutureDate(date)) return;
     const updated = { ...candidate };
     updated.name = name;
     updated.amount = parseFloat(amount) || 0;
@@ -135,7 +137,7 @@ export function ImportTransactionEditor({ candidate, onSave, onCancel }: ImportT
       <div className="absolute bottom-0 left-0 right-0 p-5 bg-background border-t border-border-color/50 pb-safe">
         <button 
           onClick={handleSave}
-          disabled={!name || !amount || parseFloat(amount) <= 0 || !date}
+          disabled={!name || !amount || parseFloat(amount) <= 0 || !date || isFutureDate(date)}
           className="w-full h-[52px] bg-primary text-white rounded-[16px] font-semibold text-[16px] shadow-sm disabled:opacity-40 disabled:active:scale-100 active:scale-[0.98] transition-all flex justify-center items-center gap-2"
         >
           <Check size={18} />

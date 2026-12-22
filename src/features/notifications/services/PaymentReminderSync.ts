@@ -35,6 +35,10 @@ export class PaymentReminderSync {
       "recurring_added",
       "recurring_updated",
       "recurring_deleted",
+      "recurring_bill_paid",
+      "repayment_logged",
+      "lifecycle:changed",
+      "cloud_realtime_updated",
       "notification_settings_updated",
     ];
 

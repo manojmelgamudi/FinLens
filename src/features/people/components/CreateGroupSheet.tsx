@@ -160,11 +160,11 @@ export function CreateGroupSheet({ isOpen, onClose }: CreateGroupSheetProps) {
                 <Check size={18} className="text-primary" />
               </div>
 
-              {filteredPeople.map((person) => {
+              {filteredPeople.map((person, idx) => {
                 const isSelected = selectedMemberIds.has(person.id);
                 return (
                   <div
-                    key={person.id}
+                    key={`${person.id || "member"}-${idx}`}
                     onClick={() => toggleMember(person.id)}
                     className={`flex items-center px-3 py-2 rounded-xl border border-border/40 mb-2 cursor-pointer transition-colors ${
                       isSelected ? "bg-primary/5" : "hover:bg-surface/50"

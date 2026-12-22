@@ -23,6 +23,7 @@ export class ExpenseIncomeAdapter extends BaseAdapter {
     let total = 0;
 
     for (const t of transactions) {
+      if (t.migratedTo || t.occurrenceId) continue;
       if ((this.isExpense && t.type === "expense") || (!this.isExpense && t.type === "income")) {
         if (this.isTransactionInPeriod(t)) {
           const dir = this.isExpense ? "out" : "in";
@@ -34,7 +35,7 @@ export class ExpenseIncomeAdapter extends BaseAdapter {
             createdAt: t.createdAt,
             amount,
             currency: this.currencyCode,
-            title: t.note || t.category || t.type.replace("_", " "),
+            title: t.title || t.category || t.type.replace("_", " "),
             description: t.note,
             type: this.isExpense ? "expense" : "income",
             subtype: t.type,

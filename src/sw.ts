@@ -163,7 +163,7 @@ async function checkAndDeliverDuePaymentNotificationsInSW(triggerReason: string)
             },
             tag: `payment-${paymentId}-${reminderType}`,
             renotify: true,
-          });
+          } as NotificationOptions);
 
           newDeliveredRecords.push({
             id: dedupeKey,
@@ -225,7 +225,7 @@ async function checkAndDeliverDuePaymentNotificationsInSW(triggerReason: string)
             },
             tag: `payment-${paymentId}-${reminderType}`,
             renotify: true,
-          });
+          } as NotificationOptions);
 
           newDeliveredRecords.push({
             id: dedupeKey,

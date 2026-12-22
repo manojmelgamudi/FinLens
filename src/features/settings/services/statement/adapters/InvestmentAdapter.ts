@@ -9,52 +9,44 @@ export class InvestmentAdapter extends BaseAdapter {
     }
 
     const allInvestments = await db.investments.filter(i => !i.isDeleted).toArray();
-    const transactions = await db.transactions.filter(t => !t.isDeleted).toArray();
 
     const normalized: StatementTransaction[] = [];
-    
     let invested = 0;
-    let currentValue = 0;
 
-    // Investment metrics are current-state metrics for the selected entities.
+    const isInPeriod = (dateStr: string) => {
+      const tTime = dateStr.includes("T") ? new Date(dateStr).getTime() : new Date(`${dateStr}T00:00:00`).getTime();
+      return tTime >= this.startTimestamp && tTime <= this.endTimestamp;
+    };
+
     const selectedInvestments = allInvestments.filter(i => this.filters.investmentIds.includes(i.id));
     selectedInvestments.forEach(i => {
-      invested += (i.investedAmount || 0);
-      currentValue += (i.currentValue || 0);
-    });
-
-    for (const t of transactions) {
-      if (t.type.startsWith("investment_")) {
-        const invId = (t as any).investmentId;
-        // If it belongs to a selected investment, OR it's a global investment transaction and we are asked to include all (if investmentIds was empty, though we early return if empty)
-        if (invId && this.filters.investmentIds.includes(invId) && this.isTransactionInPeriod(t)) {
-          const dir = t.type === "investment_sell" ? "in" : "out";
-          const amount = this.getSafeAmount(t);
-
-          normalized.push({
-            id: t.id,
-            date: t.date,
-            createdAt: t.createdAt,
-            amount,
-            currency: this.currencyCode,
-            title: t.note || t.category || t.type.replace("_", " "),
-            description: t.note,
-            type: "investment",
-            subtype: t.type,
-            direction: dir,
-            investmentId: invId,
-          });
-        }
+      const amt = i.amountInvested ?? i.investedAmount ?? 0;
+      invested += amt;
+      const invDate = i.investmentDate || new Date(i.createdAt).toISOString().split("T")[0];
+      if (isInPeriod(invDate)) {
+        normalized.push({
+          id: i.id,
+          date: invDate,
+          createdAt: i.createdAt,
+          amount: amt,
+          currency: this.currencyCode,
+          title: i.name,
+          description: i.investmentType || i.category || i.type,
+          type: "investment",
+          subtype: i.investmentType || i.type,
+          direction: "out",
+          investmentId: i.id,
+        });
       }
-    }
+    });
 
     return {
       sourceType: "investments",
       transactions: normalized,
       summary: {
         invested,
-        currentValue,
-        gain: currentValue - invested
+        currentValue: invested,
+        gain: 0
       }
     };
   }

@@ -48,11 +48,11 @@ export function CategorySelectorSheet({
     onClose();
   };
 
-  const renderCategory = (cat: Category) => {
+  const renderCategory = (cat: Category, idx: number, section: string) => {
     const isSelected = selectedCategoryName === cat.name;
     return (
       <button
-        key={cat.id}
+        key={`${section}-${cat.id || "cat"}-${idx}`}
         onClick={() => handleSelect(cat.name)}
         className="w-full text-left bg-surface border border-border rounded-[20px] p-4 flex items-center justify-between active:scale-[0.98] transition-all group"
       >
@@ -128,7 +128,7 @@ export function CategorySelectorSheet({
                     RECENTLY USED
                   </div>
                   <div className="space-y-2">
-                    {filteredRecent.map(renderCategory)}
+                    {filteredRecent.map((cat, idx) => renderCategory(cat, idx, "recent"))}
                   </div>
                 </div>
               )}
@@ -139,7 +139,7 @@ export function CategorySelectorSheet({
                     ALL CATEGORIES
                   </div>
                   <div className="space-y-2">
-                    {allCategories.map(renderCategory)}
+                    {allCategories.map((cat, idx) => renderCategory(cat, idx, "all"))}
                   </div>
                 </div>
               )}

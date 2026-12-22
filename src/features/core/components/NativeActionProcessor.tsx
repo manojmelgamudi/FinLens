@@ -205,14 +205,13 @@ export function NativeActionProcessor() {
                     if (dup) {
                       toast("This transaction has already been recorded.", { icon: "ℹ️" });
                     } else if (parsed.isAutoSaveEligible) {
-                      const defaultCash = await TransactionEngine.getDefaultCashAccountId();
                       await TransactionEngine.add({
                         amount: parsed.amount,
                         type: parsed.normalizedType,
                         category: "Other",
-                        note: [parsed.merchant, parsed.referenceId ? `Ref: ${parsed.referenceId}` : ""].filter(Boolean).join(" - ") || "Bank Alert",
+                        title: parsed.merchant || "Bank Alert",
+                        note: parsed.referenceId ? `Ref: ${parsed.referenceId}` : "",
                         date: parsed.date ? `${parsed.date}T12:00:00.000Z` : new Date().toISOString(),
-                        accountId: defaultCash,
                       });
                       await WidgetSnapshotService.triggerSnapshotUpdate();
                       toast.success(`Transaction saved: ${parsed.normalizedType === 'expense' ? 'Expense' : 'Income'} of ₹${parsed.amount}`);

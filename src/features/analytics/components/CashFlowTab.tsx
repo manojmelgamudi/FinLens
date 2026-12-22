@@ -1,9 +1,9 @@
 import React from "react";
 import { formatCurrency } from "@/src/features/core/utils/utils";
 import { CashFlowAnalyticsResult } from "../utils/cashFlowAnalytics";
-import { ArrowRight, Calendar, CreditCard, Activity, CalendarDays } from "lucide-react";
+import { ArrowRight, Activity, CalendarDays } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { MetricExplanationSheet, ExplanationRow } from "./MetricExplanationSheet";
+import { MetricExplanationSheet } from "./MetricExplanationSheet";
 
 interface CashFlowTabProps {
   cashFlow: CashFlowAnalyticsResult;
@@ -11,13 +11,16 @@ interface CashFlowTabProps {
 
 export function CashFlowTab({ cashFlow }: CashFlowTabProps) {
   const navigate = useNavigate();
-  const [showRunwayInfo, setShowRunwayInfo] = React.useState(false);
   const [showSavingsInfo, setShowSavingsInfo] = React.useState(false);
+
   return (
     <div className="space-y-6">
-      {/* Primary Net Cash Flow */}
+      {/* Actual Cash Flow Snapshot */}
       <section className="bg-surface rounded-3xl p-5 border border-border shadow-sm">
-        <span className="text-[14px] font-semibold text-text-secondary uppercase tracking-wider mb-1 block">Net Cash Flow</span>
+        <div className="flex items-center justify-between mb-1">
+          <span className="text-[14px] font-semibold text-text-secondary uppercase tracking-wider">Actual Net Cash Flow</span>
+          <span className="text-[11px] font-medium text-text-tertiary">Transactions + Paid Recurring</span>
+        </div>
         <div className="flex items-end space-x-3 mb-6">
           <span className={`text-[32px] font-bold ${cashFlow.netCashFlow > 0 ? 'text-success' : cashFlow.netCashFlow < 0 ? 'text-danger' : 'text-text-primary'}`}>
             {cashFlow.netCashFlow > 0 ? "+" : ""}{formatCurrency(cashFlow.netCashFlow)}
@@ -44,15 +47,20 @@ export function CashFlowTab({ cashFlow }: CashFlowTabProps) {
         </div>
       </section>
 
-      {/* Runway and Savings Rate */}
+      {/* Projected Recurring Obligations (Separate from Actual Cash Flow) & Savings Rate */}
       <div className="grid grid-cols-2 gap-4">
-        <section 
-          onClick={() => cashFlow.cashRunwayMonths !== null && setShowRunwayInfo(true)}
-          className={`bg-surface rounded-3xl p-4 border border-border shadow-sm flex flex-col justify-between ${cashFlow.cashRunwayMonths !== null ? 'cursor-pointer active:scale-[0.98] transition-transform hover:bg-surface/80' : ''}`}
+        <section
+          onClick={() => navigate("/recurring")}
+          className="bg-surface rounded-3xl p-4 border border-border shadow-sm flex flex-col justify-between cursor-pointer active:scale-[0.98] transition-transform"
         >
-          <span className="text-[12px] font-semibold text-text-secondary uppercase tracking-wider mb-2 block">Cash Runway</span>
+          <span className="text-[12px] font-semibold text-text-secondary uppercase tracking-wider mb-2 block">Projected Bills</span>
           <span className="text-[20px] font-bold text-text-primary">
-            {cashFlow.cashRunwayMonths !== null ? `${cashFlow.cashRunwayMonths.toFixed(1)} mo` : "N/A"}
+            {formatCurrency(cashFlow.projectedExpenses)}
+          </span>
+          <span className="text-[11px] text-text-secondary mt-1">
+            {cashFlow.overdueExpenses > 0
+              ? `${formatCurrency(cashFlow.overdueExpenses)} overdue`
+              : "Unpaid recurring in period"}
           </span>
         </section>
 
@@ -64,6 +72,7 @@ export function CashFlowTab({ cashFlow }: CashFlowTabProps) {
           <span className="text-[20px] font-bold text-text-primary">
             {cashFlow.savingsRate !== null ? `${cashFlow.savingsRate.toFixed(1)}%` : "N/A"}
           </span>
+          <span className="text-[11px] text-text-secondary mt-1">Actual net / income</span>
         </section>
       </div>
 
@@ -92,6 +101,21 @@ export function CashFlowTab({ cashFlow }: CashFlowTabProps) {
           </div>
         </section>
       </div>
+
+      {/* Income Sources Breakdown */}
+      {cashFlow.incomeSources.length > 0 && (
+        <section className="bg-surface rounded-3xl p-5 border border-border shadow-sm">
+          <h3 className="text-[15px] font-semibold text-text-primary mb-3">Income Sources</h3>
+          <div className="space-y-2.5">
+            {cashFlow.incomeSources.slice(0, 5).map((src, idx) => (
+              <div key={`${src.name}-${idx}`} className="flex justify-between items-center text-[14px]">
+                <span className="text-text-secondary font-medium">{src.name}</span>
+                <span className="font-bold text-success">+{formatCurrency(src.amount)}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Recurring Commitments */}
       <section className="bg-surface rounded-3xl p-5 border border-border shadow-sm">
@@ -137,8 +161,8 @@ export function CashFlowTab({ cashFlow }: CashFlowTabProps) {
         {cashFlow.upcoming7Days.events.length > 0 && (
           <div className="space-y-3">
             <h4 className="text-[12px] font-semibold text-text-secondary uppercase tracking-wider mb-2">Nearest Scheduled</h4>
-            {cashFlow.upcoming7Days.events.map(payment => (
-              <div key={payment.id} className="flex justify-between items-center bg-background rounded-2xl p-3 border border-border">
+            {cashFlow.upcoming7Days.events.map((payment, idx) => (
+              <div key={`${payment.id || "pay"}-${idx}`} className="flex justify-between items-center bg-background rounded-2xl p-3 border border-border">
                 <div>
                   <span className="text-[13px] font-medium text-text-primary block">{payment.name}</span>
                   <span className="text-[11px] text-text-secondary block">
@@ -155,27 +179,15 @@ export function CashFlowTab({ cashFlow }: CashFlowTabProps) {
       </section>
 
       <MetricExplanationSheet 
-        isOpen={showRunwayInfo}
-        onClose={() => setShowRunwayInfo(false)}
-        title="Cash Runway"
-        value={cashFlow.cashRunwayMonths !== null ? `${cashFlow.cashRunwayMonths.toFixed(1)} months` : "N/A"}
-        rows={[
-          { label: "Liquid Assets (Cash)", value: "Current balances" },
-          { label: "Avg Monthly Expenses", value: "Trailing 3-6 months" }
-        ]}
-        calculation="Liquid Assets ÷ Avg Monthly Expenses"
-      />
-
-      <MetricExplanationSheet 
         isOpen={showSavingsInfo}
         onClose={() => setShowSavingsInfo(false)}
         title="Savings Rate"
         value={cashFlow.savingsRate !== null ? `${cashFlow.savingsRate.toFixed(1)}%` : "N/A"}
         rows={[
-          { label: "Net Cash Flow (Saved)", value: formatCurrency(cashFlow.saved || cashFlow.netCashFlow), color: cashFlow.netCashFlow > 0 ? "text-success" : "text-danger" },
+          { label: "Actual Net Cash Flow", value: formatCurrency(cashFlow.netCashFlow), color: cashFlow.netCashFlow >= 0 ? "text-success" : "text-danger" },
           { label: "Total Income", value: formatCurrency(cashFlow.income) }
         ]}
-        calculation="(Net Cash Flow ÷ Total Income) × 100"
+        calculation="(Actual Net Cash Flow ÷ Total Income) × 100"
       />
 
     </div>

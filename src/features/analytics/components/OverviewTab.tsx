@@ -151,8 +151,8 @@ export function OverviewTab({ analytics }: OverviewTabProps) {
           {/* Quick list of items */}
           {cashFlow.upcoming7Days.events.length > 0 && (
             <div className="pt-3 mt-3 border-t border-border/50 space-y-3">
-              {cashFlow.upcoming7Days.events.slice(0, 3).map(payment => (
-                <div key={payment.id} className="flex justify-between items-center text-[13px]">
+              {cashFlow.upcoming7Days.events.slice(0, 3).map((payment, idx) => (
+                <div key={`${payment.id || "pay"}-${idx}`} className="flex justify-between items-center text-[13px]">
                   <div className="flex flex-col">
                     <span className="font-medium text-text-primary">{payment.name}</span>
                     <span className="text-[11px] text-text-secondary">{new Date(payment.dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>

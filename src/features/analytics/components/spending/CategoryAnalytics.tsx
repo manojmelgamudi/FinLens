@@ -26,8 +26,9 @@ export function CategoryAnalytics({ categoryId, categoryName, transactions, cate
   const topMerchants = useMemo(() => {
     const mMap = new Map<string, number>();
     categoryTransactions.forEach(t => {
-      if (t.note) {
-        const merchant = t.note.split(" ")[0].trim();
+      const labelSource = t.title || (t as any).merchantName || "";
+      if (labelSource) {
+        const merchant = labelSource.split(" ")[0].trim();
         if (merchant) {
           const amount = t.type === 'refund' ? -Math.abs(t.amount) : Math.abs(t.amount);
           mMap.set(merchant, (mMap.get(merchant) || 0) + amount);
@@ -80,8 +81,8 @@ export function CategoryAnalytics({ categoryId, categoryName, transactions, cate
         <section className="bg-surface rounded-3xl p-5 border border-border shadow-sm">
           <h3 className="text-[15px] font-semibold text-text-primary mb-4">Top Merchants</h3>
           <div className="space-y-4">
-            {topMerchants.map(merchant => (
-              <div key={merchant.name} className="flex justify-between items-center text-[14px]">
+            {topMerchants.map((merchant, idx) => (
+              <div key={`${merchant.name || "merchant"}-${idx}`} className="flex justify-between items-center text-[14px]">
                 <span className="font-medium text-text-primary truncate">{merchant.name}</span>
                 <span className="font-bold text-text-primary">{formatCurrency(merchant.amount)}</span>
               </div>
@@ -94,14 +95,14 @@ export function CategoryAnalytics({ categoryId, categoryName, transactions, cate
         <section className="bg-surface rounded-3xl p-5 border border-border shadow-sm">
           <h3 className="text-[15px] font-semibold text-text-primary mb-4">Largest Transactions</h3>
           <div className="space-y-4">
-            {largestExpenses.map(t => (
+            {largestExpenses.map((t, idx) => (
               <div 
-                key={t.id}
+                key={`${t.id || "exp"}-${idx}`}
                 onClick={() => navigate(`/transactions?id=${t.id}`)}
                 className="w-full flex flex-col active:scale-[0.98] transition-transform text-left cursor-pointer"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[14px] font-medium text-text-primary truncate pr-4">{t.note || t.category || "Unknown"}</span>
+                  <span className="text-[14px] font-medium text-text-primary truncate pr-4">{t.title || (t as any).merchantName || t.category || "Unknown"}</span>
                   <span className="text-[14px] font-bold text-text-primary whitespace-nowrap">{formatCurrency(Math.abs(t.amount))}</span>
                 </div>
                 <span className="text-[12px] text-text-secondary mt-0.5">

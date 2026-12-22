@@ -72,20 +72,21 @@ export function NotificationOnboardingModal() {
 
   return (
     <AnimatePresence>
-      {show && (
-        <>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 z-[200] backdrop-blur-sm"
-          />
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-[340px] bg-surface rounded-[32px] p-6 shadow-2xl z-[210] border border-border"
-          >
+      {show && [
+        <motion.div
+          key="notif-onboarding-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 bg-black/60 z-[200] backdrop-blur-sm"
+        />,
+        <motion.div
+          key="notif-onboarding-dialog"
+          initial={{ opacity: 0, scale: 0.95, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.95, y: 20 }}
+          className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-[340px] bg-surface rounded-[32px] p-6 shadow-2xl z-[210] border border-border"
+        >
 
 
             <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center mb-5 mx-auto shadow-lg shadow-blue-500/20">
@@ -124,9 +125,8 @@ export function NotificationOnboardingModal() {
                 Maybe Later
               </button>
             </div>
-          </motion.div>
-        </>
-      )}
+        </motion.div>,
+      ]}
     </AnimatePresence>
   );
 }

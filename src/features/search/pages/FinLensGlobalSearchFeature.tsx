@@ -117,13 +117,13 @@ export function FinLensGlobalSearchFeature() {
   };
   
   const renderLabel = (type: string) => {
+    if (type === "archived_account") return "ARCHIVED PEOPLE & DEBTS";
     return type.replace("_", " ").toUpperCase();
   };
 
   const quickSearches = [
     { label: "Transactions", type: "transaction" as const },
     { label: "People", type: "person" as const },
-    { label: "Accounts", type: "account" as const },
     { label: "Debts", type: "debt" as const },
     { label: "Investments", type: "investment" as const },
     { label: "Savings", type: "saving_goal" as const },
@@ -147,7 +147,7 @@ export function FinLensGlobalSearchFeature() {
             <Search size={20} className="absolute left-4 text-white/70 z-10 pointer-events-none" />
             <input
               type="text"
-              placeholder="Search transactions, people, accounts..."
+              placeholder="Search transactions, people, debts..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="w-full bg-white/20 dark:bg-black/20 backdrop-blur-md text-white placeholder:text-white/70 rounded-2xl py-3.5 pl-11 pr-11 focus:outline-none focus:ring-1 focus:ring-white transition-all text-[16px]"
@@ -209,7 +209,7 @@ export function FinLensGlobalSearchFeature() {
                   </div>
                   <h3 className="text-[18px] font-bold text-text-primary mb-1">Type to search anything in FinLens</h3>
                   <p className="text-[15px] text-text-secondary max-w-[240px]">
-                    Find your transactions, people, accounts, debts, investments, and more.
+                    Find your transactions, people, debts, investments, and more.
                   </p>
                 </div>
               )}
@@ -228,9 +228,9 @@ export function FinLensGlobalSearchFeature() {
                     {renderLabel(type)}
                   </h3>
                   <div className="space-y-2">
-                    {items.map(item => (
+                    {items.map((item, idx) => (
                       <div
-                        key={item.id}
+                        key={`${item.type}-${item.id || "res"}-${idx}`}
                         onClick={() => handleResultClick(item)}
                         className="flex items-center p-4 bg-surface rounded-2xl border border-border/60 hover:shadow-sm transition-all active:scale-[0.98] cursor-pointer"
                       >
@@ -268,7 +268,7 @@ export function FinLensGlobalSearchFeature() {
               </div>
               <h3 className="text-[18px] font-bold text-text-primary mb-1">No results found</h3>
               <p className="text-[15px] text-text-secondary max-w-[240px]">
-                Try searching by name, category, account, person, or amount.
+                Try searching by name, category, person, or amount.
               </p>
             </motion.div>
           )}

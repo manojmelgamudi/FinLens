@@ -4,7 +4,6 @@ import {
   Search,
   ChevronLeft,
   User,
-  Wallet,
   Folder,
   Landmark,
   CalendarClock,
@@ -297,10 +296,10 @@ export function AskFinLensFeature() {
           <section>
             <h3 className="text-[13px] font-bold text-text-secondary uppercase tracking-widest mb-3 ml-1">Transactions</h3>
             <div className="space-y-2">
-              {results.transactions.map((tx) => {
+              {results.transactions.map((tx, idx) => {
                 const { colorClass, sign } = getTransactionStyling(tx.type);
                 return (
-                  <div key={tx.id} onClick={() => {
+                  <div key={`${tx.id || "tx"}-${idx}`} onClick={() => {
                     if (tx.personId) navigate(`/person/${tx.personId}`);
                     else setSelectedTx(tx);
                   }} className="bg-surface border border-border p-3 rounded-[20px] flex justify-between items-center cursor-pointer">
@@ -332,8 +331,8 @@ export function AskFinLensFeature() {
           <section>
             <h3 className="text-[13px] font-bold text-text-secondary uppercase tracking-widest mb-3 ml-1">Bills & Subscriptions</h3>
             <div className="space-y-2">
-              {results.recurring.map(item => (
-                <div key={item.id} onClick={() => navigate("/recurring")} className="bg-surface border border-border p-3 rounded-[20px] flex items-center justify-between cursor-pointer">
+              {results.recurring.map((item, idx) => (
+                <div key={`${item.id || "rec"}-${idx}`} onClick={() => navigate("/recurring")} className="bg-surface border border-border p-3 rounded-[20px] flex items-center justify-between cursor-pointer">
                   <div className="flex items-center space-x-3 overflow-hidden">
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${item.type === "recurring_income" ? "bg-success-bg text-success" : "bg-brand-gradient/10 text-text-primary"}`}>
                       {item.type === "bill" ? <Folder size={18} /> : item.type === "subscription" ? <CreditCard size={18} /> : <CalendarClock size={18} />}
@@ -354,8 +353,8 @@ export function AskFinLensFeature() {
           <section>
             <h3 className="text-[13px] font-bold text-text-secondary uppercase tracking-widest mb-3 ml-1">People</h3>
             <div className="space-y-2">
-              {results.people.map(person => (
-                <div key={person.id} onClick={() => navigate(`/person/${person.id}`)} className="bg-surface border border-border p-3 rounded-[20px] flex items-center space-x-3 cursor-pointer">
+              {results.people.map((person, idx) => (
+                <div key={`${person.id || "person"}-${idx}`} onClick={() => navigate(`/person/${person.id}`)} className="bg-surface border border-border p-3 rounded-[20px] flex items-center space-x-3 cursor-pointer">
                   <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0"><User size={18} /></div>
                   <h4 className="text-[15px] font-bold text-text-primary truncate">{person.name}</h4>
                 </div>
@@ -364,27 +363,13 @@ export function AskFinLensFeature() {
           </section>
         )}
         
-        {results.accounts.length > 0 && (
-          <section>
-            <h3 className="text-[13px] font-bold text-text-secondary uppercase tracking-widest mb-3 ml-1">Accounts</h3>
-            <div className="space-y-2">
-              {results.accounts.map(acc => (
-                <div key={acc.id} onClick={() => navigate("/accounts")} className="bg-surface border border-border p-3 rounded-[20px] flex items-center space-x-3 cursor-pointer">
-                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0"><Wallet size={18} /></div>
-                  <h4 className="text-[15px] font-bold text-text-primary truncate">{acc.name}</h4>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
         {results.categories.length > 0 && (
           <section>
             <h3 className="text-[13px] font-bold text-text-secondary uppercase tracking-widest mb-3 ml-1">Categories</h3>
             <div className="flex flex-wrap gap-2">
-              {results.categories.map((cat) => (
+              {results.categories.map((cat, idx) => (
                 <div
-                  key={cat.id}
+                  key={`${cat.id || "cat"}-${idx}`}
                   onClick={() => navigate("/categories")}
                   className="bg-surface border border-border px-4 py-2 rounded-xl text-[14px] font-bold text-text-primary cursor-pointer"
                 >
@@ -399,8 +384,8 @@ export function AskFinLensFeature() {
           <section>
             <h3 className="text-[13px] font-bold text-text-secondary uppercase tracking-widest mb-3 ml-1">Loans</h3>
             <div className="space-y-2">
-              {results.loans.map(loan => (
-                <div key={loan.id} onClick={() => navigate("/loans")} className="bg-surface border border-border p-3 rounded-[20px] flex items-center justify-between cursor-pointer">
+              {results.loans.map((loan, idx) => (
+                <div key={`${loan.id || "loan"}-${idx}`} onClick={() => navigate("/loans")} className="bg-surface border border-border p-3 rounded-[20px] flex items-center justify-between cursor-pointer">
                   <div className="flex items-center space-x-3 overflow-hidden">
                     <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0"><Landmark size={18} /></div>
                     <div className="overflow-hidden">
@@ -420,9 +405,9 @@ export function AskFinLensFeature() {
 
   const renderConversation = () => (
     <div className="space-y-6 pt-4 pb-32">
-      {messages.map((msg) => (
+      {messages.map((msg, idx) => (
         <motion.div
-          key={msg.id}
+          key={`${msg.id || "msg"}-${idx}`}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}

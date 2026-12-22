@@ -46,15 +46,15 @@ export function CategorySelect({
     <select
       value={value || ""}
       onChange={onChange}
-      className={`w-full outline-none focus:outline-none appearance-none ${!value ? "text-text-secondary/60" : "text-text-primary"} ${className}`}
+      className={`w-full outline-none focus:outline-none focus-visible:outline-none focus:ring-0 appearance-none ${!value ? "text-text-secondary/60" : "text-text-primary"} ${className}`}
     >
       <option value="" disabled hidden>
         Select Category
       </option>
       {recentCategories.length > 0 && (
         <optgroup label="RECENTLY USED">
-          {recentCategories.map((c) => (
-            <option key={`recent-${c.id}`} value={c.name}>
+          {recentCategories.map((c, idx) => (
+            <option key={`recent-${c.id}-${idx}`} value={c.name}>
               {c.name}
             </option>
           ))}
@@ -62,8 +62,8 @@ export function CategorySelect({
       )}
       {otherCategories.length > 0 && (
         <optgroup label="ALL CATEGORIES">
-          {otherCategories.map((c) => (
-            <option key={`all-${c.id}`} value={c.name}>
+          {otherCategories.map((c, idx) => (
+            <option key={`all-${c.id}-${idx}`} value={c.name}>
               {c.name}
             </option>
           ))}

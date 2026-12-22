@@ -37,12 +37,11 @@ export function WhatIfSimulator() {
         db.transactions.toArray(),
         db.recurringItems.toArray(),
         db.recurringOccurrences.toArray(),
-        db.accounts.toArray(),
         db.loans.toArray(),
         db.budgets.toArray(),
         db.savingsGoals.toArray()
-      ]).then(([transactions, recurringItems, occurrences, accounts, loans, budgets, goals]) => {
-        setBaseData({ transactions, recurringItems, occurrences, accounts, loans, budgets, goals });
+      ]).then(([transactions, recurringItems, occurrences, loans, budgets, goals]) => {
+        setBaseData({ transactions, recurringItems, occurrences, accounts: [], loans, budgets, goals });
       });
     });
   }, []);

@@ -1,12 +1,8 @@
 import express from "express";
+import { createServer } from "http";
 import path from "path";
-import { createServer as createViteServer } from "vite";
 import dotenv from "dotenv";
-import * as pdfParseModule from "pdf-parse";
-import * as XLSX from "xlsx";
 import { initPushServer } from "./server/pushServer";
-
-const pdfParse = (pdfParseModule as any).default || pdfParseModule;
 
 dotenv.config();
 
@@ -43,6 +39,7 @@ async function fetchOpenRouter(payload: any) {
 
 async function startServer() {
   const app = express();
+  const httpServer = createServer(app);
   const PORT = 3000;
 
   app.use(express.json({ limit: "50mb" }));
@@ -191,8 +188,13 @@ async function startServer() {
 
   // Vite middleware for development
   if (process.env.NODE_ENV !== "production") {
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
-      server: { middlewareMode: true, allowedHosts: true },
+      server: {
+        middlewareMode: true,
+        allowedHosts: true,
+        hmr: { server: httpServer },
+      },
       appType: "spa",
     });
     app.use(vite.middlewares);
@@ -204,7 +206,7 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
+  httpServer.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on http://localhost:${PORT}`);
   });
 }

@@ -14,6 +14,7 @@ import { ImportTransactionCandidate, ImportExtractionResult } from "../types";
 import { TransactionImportPipeline } from "../services/TransactionImportPipeline";
 import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
 import { DuplicateDetector } from "@/src/features/import/utils/ai-parser";
+import { isFutureDate } from "@/src/features/core/utils/date-policy";
 
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/src/features/core/db/db";
@@ -278,6 +279,12 @@ export function ImportTransactions() {
       return;
     }
 
+    const futureTxs = selectedTxs.filter(c => isFutureDate(c.date));
+    if (futureTxs.length > 0) {
+      toast("Future transaction dates are not allowed. Please update them before saving.", "error");
+      return;
+    }
+
     setIsSaving(true);
     let successCount = 0;
     
@@ -294,7 +301,8 @@ export function ImportTransactions() {
             category: tx.category || "Other",
             amount: tx.amount,
             date: tx.date,
-            note: tx.name.trim(), // The extracted name becomes the primary FinLens note/title
+            title: tx.name.trim(),
+            note: "",
             ...(matchedPerson ? { personId: matchedPerson.id } : {}),
             ...(tx.referenceId ? { referenceId: tx.referenceId.trim() } : {})
           };
@@ -407,9 +415,9 @@ export function ImportTransactions() {
                   <p className="text-text-secondary font-medium">No transactions found.</p>
                 </div>
               ) : (
-                candidates.map(candidate => (
+                candidates.map((candidate, idx) => (
                   <ImportTransactionCard 
-                    key={candidate.id}
+                    key={`${candidate.id || "cand"}-${idx}`}
                     candidate={candidate}
                     isSelected={selectedIds.has(candidate.id)}
                     onToggleSelect={handleToggleSelect}

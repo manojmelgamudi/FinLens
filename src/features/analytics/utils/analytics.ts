@@ -36,7 +36,16 @@ export function calculateAnalytics(
   const todayStr = now.toISOString().split("T")[0];
 
   transactions.forEach((tx) => {
-    if (tx.isDeleted || tx.isPending) return;
+    if (
+      tx.isDeleted ||
+      tx.isArchived ||
+      tx.isPending ||
+      tx.status === "cancelled" ||
+      tx.status === "skipped" ||
+      tx.status === "archived"
+    ) {
+      return;
+    }
 
     const txTime = new Date(tx.date).getTime();
 
@@ -106,7 +115,7 @@ export function calculateAnalytics(
   people.forEach((p) => (personBalances[p.id!] = 0));
 
   transactions.forEach((tx) => {
-    if (tx.isDeleted || tx.isPending || !tx.personId) return;
+    if (tx.isDeleted || tx.isArchived || tx.isPending || !tx.personId) return;
 
     if (tx.type === "loan_given") {
       personBalances[tx.personId] =
@@ -138,7 +147,7 @@ export function calculateAnalytics(
   let totalBorrowed = 0;
 
   loans.forEach((loan) => {
-    if (loan.isDeleted || loan.status !== "active") return;
+    if (loan.isDeleted || loan.isArchived || loan.status !== "active") return;
     // Calculate remaining for active loans
     const loanTxs = transactions.filter(
       (t) => t.loanId === loan.id && !t.isDeleted,

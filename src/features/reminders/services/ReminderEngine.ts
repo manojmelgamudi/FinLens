@@ -120,7 +120,7 @@ export class ReminderEngine {
 
       await NotificationService.createNotification({
         id: notifId,
-        title: `Reminder: ${tx.note || tx.category || "Transaction"}`,
+        title: `Reminder: ${tx.title || tx.category || "Transaction"}`,
         description: schedule.daysBefore === 0 ? `Due today (${dueStr})` : `Due in ${schedule.daysBefore} days (${dueStr})`,
         type,
         priority: schedule.daysBefore <= 1 ? "critical" : "important",

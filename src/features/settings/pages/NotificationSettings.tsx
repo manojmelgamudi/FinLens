@@ -234,16 +234,17 @@ export function NotificationSettings() {
       </main>
 
       <AnimatePresence>
-        {showConfirmClear && (
-          <>
+        {showConfirmClear && [
             <motion.div
+              key="clear-notif-backdrop"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowConfirmClear(false)}
               className="fixed inset-0 bg-black/60 z-[110] backdrop-blur-sm"
-            />
+            />,
             <motion.div
+              key="clear-notif-dialog"
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -273,9 +274,8 @@ export function NotificationSettings() {
                   Yes, Clear All
                 </button>
               </div>
-            </motion.div>
-          </>
-        )}
+            </motion.div>,
+        ]}
       </AnimatePresence>
     </div>
   );

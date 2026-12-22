@@ -1,55 +1,112 @@
-import { v4 as uuidv4 } from "uuid";
-import { db } from "@/src/features/core/db/db";
+import { db, getDbUserId } from "@/src/features/core/db/db";
 import {
   RecurringItem,
   RecurringOccurrence,
-  Transaction,
-  TransactionType,
   RecurringFrequency,
+  OccurrenceStatus,
 } from "@/src/features/core/types/types";
-import { TransactionEngine } from "@/src/features/timeline/utils/transactions";
 import { EventBus } from "@/src/features/core/services/EventBus";
 import { DateUtils } from "@/src/features/core/utils/dateUtils";
+import { validateCompletedTransactionDate } from "@/src/features/core/utils/date-policy";
 import { PaymentReminderSync } from "@/src/features/notifications/services/PaymentReminderSync";
 
-// Helper to advance date based on frequency
 export const calculateNextDueDate = (
   currentDate: string,
   frequency: RecurringFrequency,
   customIntervalDays?: number,
 ): string => {
-  // Use DateUtils to avoid timezone shifts
   const isDateOnly = !currentDate.includes("T");
   const dateStr = isDateOnly ? currentDate : currentDate.split("T")[0];
-  
+
   let nextYmd = dateStr;
   if (frequency === "daily") nextYmd = DateUtils.addCalendarDays(dateStr, 1);
   if (frequency === "weekly") nextYmd = DateUtils.addCalendarDays(dateStr, 7);
   if (frequency === "monthly") nextYmd = DateUtils.addCalendarMonths(dateStr, 1);
   if (frequency === "quarterly") nextYmd = DateUtils.addCalendarMonths(dateStr, 3);
   if (frequency === "yearly") nextYmd = DateUtils.addCalendarYears(dateStr, 1);
-  if (frequency === "custom" && customIntervalDays)
+  if (frequency === "custom" && customIntervalDays) {
     nextYmd = DateUtils.addCalendarDays(dateStr, customIntervalDays);
-    
+  }
+
   return isDateOnly ? nextYmd : `${nextYmd}T${currentDate.split("T")[1] || "00:00:00"}`;
 };
+
+/**
+ * Resolves the payment deadline YYYY-MM-DD for an occurrence.
+ * Defaults to dueDate if no separate paymentDeadline is set.
+ */
+export function resolveOccurrenceDeadline(
+  dueDateStr: string,
+  item?: Partial<RecurringItem>,
+  existingDeadline?: string,
+): string {
+  if (existingDeadline) return DateUtils.getCalendarDate(existingDeadline);
+  const dueYmd = DateUtils.getCalendarDate(dueDateStr);
+  if (item?.deadlineDays && item.deadlineDays > 0) {
+    return DateUtils.addCalendarDays(dueYmd, item.deadlineDays);
+  }
+  if (item?.paymentDeadline) {
+    const itemDeadlineYmd = DateUtils.getCalendarDate(item.paymentDeadline);
+    const firstDueYmd = DateUtils.getCalendarDate(item.firstDueDate || item.nextDueDate);
+    if (itemDeadlineYmd && firstDueYmd && dueYmd === firstDueYmd) {
+      return itemDeadlineYmd >= dueYmd ? itemDeadlineYmd : dueYmd;
+    }
+  }
+  return dueYmd;
+}
+
+/**
+ * Pure dynamic status calculation for a recurring occurrence as of `todayIso` (YYYY-MM-DD):
+ * - Paid / Partial / Skipped / Cancelled are preserved explicitly
+ * - today < dueDate => "upcoming"
+ * - dueDate <= today <= paymentDeadline => "pending"
+ * - today > paymentDeadline => "overdue"
+ */
+export function computeOccurrenceStatus(
+  occurrence: Pick<RecurringOccurrence, "status" | "occurrenceDate" | "paymentDeadline">,
+  todayIso: string = DateUtils.todayCalendarDate(),
+  item?: Partial<RecurringItem>,
+): OccurrenceStatus {
+  if (
+    occurrence.status === "paid" ||
+    occurrence.status === "partial" ||
+    occurrence.status === "skipped" ||
+    occurrence.status === "cancelled"
+  ) {
+    return occurrence.status;
+  }
+  const dueYmd = DateUtils.getCalendarDate(occurrence.occurrenceDate);
+  const deadlineYmd = resolveOccurrenceDeadline(dueYmd, item, occurrence.paymentDeadline);
+
+  if (todayIso < dueYmd) return "upcoming";
+  if (todayIso <= deadlineYmd) return "pending";
+  return "overdue";
+}
 
 let isGenerating = false;
 
 export const RecurringOccurrenceService = {
+  computeStatus: computeOccurrenceStatus,
+  resolveDeadline: resolveOccurrenceDeadline,
+
   /**
-   * One-time migration to clean up duplicate occurrences and 
-   * ensure all occurrence IDs equal their identity.
+   * Cleans duplicate and orphaned occurrences while preserving historical paid/partial/cancelled occurrences.
    */
   async cleanDuplicates(): Promise<void> {
-    const allOccurrences = await db.recurringOccurrences.filter(o => !o.isDeleted).toArray();
+    const allOccurrences = await db.recurringOccurrences
+      .filter((o) => !o.isDeleted)
+      .toArray();
     const allItems = await db.recurringItems.toArray();
-    const itemIds = new Set(allItems.map(i => i.id));
-    
+    const itemIds = new Set(allItems.map((i) => i.id));
+
     const groups = new Map<string, RecurringOccurrence[]>();
     for (const occ of allOccurrences) {
-      // Clean up orphaned occurrences if the parent item was deleted or doesn't exist
-      if (!itemIds.has(occ.recurringId)) {
+      if (
+        !itemIds.has(occ.recurringId) &&
+        occ.status !== "paid" &&
+        occ.status !== "partial" &&
+        occ.status !== "cancelled"
+      ) {
         await db.recurringOccurrences.delete(occ.id!);
         continue;
       }
@@ -57,34 +114,52 @@ export const RecurringOccurrenceService = {
       if (!groups.has(occ.identity)) groups.set(occ.identity, []);
       groups.get(occ.identity)!.push(occ);
     }
-    
-    const statusWeight = { paid: 4, skipped: 3, overdue: 2, upcoming: 1 };
+
+    const statusWeight: Record<string, number> = {
+      paid: 7,
+      partial: 6,
+      cancelled: 5,
+      skipped: 4,
+      overdue: 3,
+      pending: 2,
+      due: 2,
+      upcoming: 1,
+    };
 
     for (const [identity, group] of groups.entries()) {
       group.sort((a, b) => {
-        const weightA = statusWeight[a.status as keyof typeof statusWeight] || 0;
-        const weightB = statusWeight[b.status as keyof typeof statusWeight] || 0;
+        const weightA = statusWeight[a.status] || 0;
+        const weightB = statusWeight[b.status] || 0;
         if (weightA !== weightB) return weightB - weightA;
         return (b.updatedAt || 0) - (a.updatedAt || 0);
       });
 
       const canonical = group[0];
-      
+
       if (canonical.id !== identity) {
-        const newCanonical = { ...canonical, id: identity, updatedAt: Date.now() };
+        const newCanonical = {
+          ...canonical,
+          id: identity,
+          updatedAt: Date.now(),
+        };
         await db.recurringOccurrences.put(newCanonical);
       }
 
       for (const item of group) {
-         if (item.id !== identity) {
-            await db.recurringOccurrences.update(item.id!, { isDeleted: true, updatedAt: Date.now() });
-         }
+        if (item.id !== identity) {
+          await db.recurringOccurrences.update(item.id!, {
+            isDeleted: true,
+            updatedAt: Date.now(),
+          });
+        }
       }
     }
   },
+
   /**
-   * Generates upcoming occurrences for a given window (default 30 days)
-   * Also flags any overdue occurrences.
+   * Generates occurrences for active recurring templates within `windowDays`
+   * and updates dynamic Upcoming / Pending / Overdue statuses.
+   * Paused, Stopped, Cancelled, or Archived templates do not generate new occurrences.
    */
   async generateOccurrences(windowDays: number = 30): Promise<void> {
     if (isGenerating) return;
@@ -93,18 +168,32 @@ export const RecurringOccurrenceService = {
       await this.cleanDuplicates();
 
       const items = await db.recurringItems
-        .filter((i) => i.status === "active" && !i.isDeleted)
+        .filter((i) => i.status === "active" && !i.isDeleted && !i.isArchived)
         .toArray();
+      const itemMap = new Map(items.map((i) => [i.id, i]));
 
       const todayIso = DateUtils.todayCalendarDate();
-      const windowEndIso = DateUtils.addCalendarDays(todayIso, windowDays) + "T23:59:59";
+      const windowEndIso =
+        DateUtils.addCalendarDays(todayIso, windowDays) + "T23:59:59";
+      const uid = getDbUserId();
 
       for (const item of items) {
-        if (!item.nextDueDate) continue;
+        const dueDate = item.nextDueDate || item.firstDueDate;
+        if (!dueDate) continue;
 
-        if (item.nextDueDate <= windowEndIso) {
-          const occurrenceDateOnly = item.nextDueDate.split("T")[0];
+        if (DateUtils.getCalendarDate(dueDate) <= windowEndIso.split("T")[0]) {
+          const occurrenceDateOnly = DateUtils.getCalendarDate(dueDate);
           const identity = `${item.id}_${occurrenceDateOnly}`;
+          const deadlineYmd = resolveOccurrenceDeadline(occurrenceDateOnly, item);
+          const dynamicStatus = computeOccurrenceStatus(
+            {
+              status: "upcoming",
+              occurrenceDate: occurrenceDateOnly,
+              paymentDeadline: deadlineYmd,
+            },
+            todayIso,
+            item,
+          );
 
           const existing = await db.recurringOccurrences.get(identity);
 
@@ -112,27 +201,66 @@ export const RecurringOccurrenceService = {
             const newOccurrence: RecurringOccurrence = {
               id: identity,
               recurringId: item.id!,
-              occurrenceDate: item.nextDueDate,
+              occurrenceDate: occurrenceDateOnly,
+              paymentDeadline: deadlineYmd,
               identity,
-              status: item.nextDueDate.split("T")[0] < todayIso ? "overdue" : "upcoming",
+              status: dynamicStatus,
               amount: item.amount,
+              paidAmount: 0,
+              remainingAmount: item.amount,
+              userId: item.userId || uid,
+              module: "recurring",
+              recordType: "occurrence",
+              parentRecordId: item.id!,
+              isArchived: false,
               createdAt: Date.now(),
               updatedAt: Date.now(),
               isDeleted: false,
             };
 
             await db.recurringOccurrences.put(newOccurrence);
-          } else {
+          } else if (
+            existing.status !== "paid" &&
+            existing.status !== "partial" &&
+            existing.status !== "skipped" &&
+            existing.status !== "cancelled"
+          ) {
+            const refreshedStatus = computeOccurrenceStatus(existing, todayIso, item);
             if (
-              existing.status === "upcoming" &&
-              existing.occurrenceDate.split("T")[0] < todayIso
+              refreshedStatus !== existing.status ||
+              (!existing.paymentDeadline && deadlineYmd)
             ) {
               await db.recurringOccurrences.update(identity, {
-                status: "overdue",
+                status: refreshedStatus,
+                paymentDeadline: existing.paymentDeadline || deadlineYmd,
                 updatedAt: Date.now(),
               });
             }
           }
+        }
+      }
+
+      // Refresh status of active unpaid occurrences (excluding terminal/partial/archived)
+      const unpaid = await db.recurringOccurrences
+        .filter(
+          (o) =>
+            !o.isDeleted &&
+            !o.isArchived &&
+            o.status !== "paid" &&
+            o.status !== "partial" &&
+            o.status !== "skipped" &&
+            o.status !== "cancelled",
+        )
+        .toArray();
+
+      for (const occ of unpaid) {
+        const parent = itemMap.get(occ.recurringId);
+        const refreshed = computeOccurrenceStatus(occ, todayIso, parent);
+        if (refreshed !== occ.status) {
+          await db.recurringOccurrences.update(occ.id, {
+            status: refreshed,
+            updatedAt: Date.now(),
+          });
         }
       }
     } finally {
@@ -141,131 +269,99 @@ export const RecurringOccurrenceService = {
   },
 
   /**
-   * Creates an actual transaction and marks the occurrence as paid.
+   * Marks a RecurringOccurrence as Paid (or Partial if amount < remaining) via TransactionLifecycleService.
    */
   async markPaid(
     occurrenceId: string,
-    transactionDetails: {
+    paymentDetails: {
       amount: number;
-      accountId: string;
       date: string;
-      note?: string; receiptUrl?: string;
+      note?: string;
+      receiptUrl?: string;
       category?: string;
-    }
+      accountId?: string;
+      customFields?: Record<string, any>;
+      isPartial?: boolean;
+      idempotencyKey?: string;
+    },
   ): Promise<void> {
-    const occurrence = await db.recurringOccurrences.get(occurrenceId);
-    if (!occurrence || occurrence.isDeleted) throw new Error("Occurrence not found");
-    if (occurrence.status === "paid") return; // Prevent duplicate payment
-
-    // Double-check if a transaction already exists linked to this occurrence
-    const existingTx = await db.transactions
-      .filter((t) => t.occurrenceId === occurrenceId && !t.isDeleted)
-      .first();
-
-    if (existingTx) {
-      // Already has a transaction, just update the occurrence state
-      await db.recurringOccurrences.update(occurrenceId, {
-        status: "paid",
-        transactionId: existingTx.id,
-        updatedAt: Date.now(),
-      });
-      return;
-    }
-
-    const item = await db.recurringItems.get(occurrence.recurringId);
-    if (!item) throw new Error("Recurring template not found");
-
-    const txType: TransactionType =
-      item.type === "recurring_income"
-        ? "income"
-        : item.type === "subscription"
-          ? "subscription"
-          : item.type === "bill"
-            ? "bill_payment"
-            : "expense";
-
-    const txData: Omit<Transaction, "id" | "createdAt" | "updatedAt" | "isDeleted"> = {
-      amount: transactionDetails.amount,
-      type: txType,
-      category: transactionDetails.category || item.category,
-      date: transactionDetails.date,
-      accountId: transactionDetails.accountId,
-      note: transactionDetails.note || item.notes || "",
-      receiptUrl: transactionDetails.receiptUrl,
-      recurringItemId: item.id,
-      occurrenceId: occurrence.id,
-      isPending: false, // It's an actual confirmed transaction now
-    };
-
-    // Create the transaction
-    const transactionId = await TransactionEngine.add(txData);
-
-    // Update occurrence
-    await db.recurringOccurrences.update(occurrenceId, {
-      status: "paid",
-      paidAt: Date.now(),
-      transactionId,
-      actualAmount: transactionDetails.amount,
-      actualDate: transactionDetails.date,
-      accountId: transactionDetails.accountId,
-      updatedAt: Date.now(),
-    });
-
-    // Advance next due date on the template
-    const nextDate = calculateNextDueDate(
-      item.nextDueDate,
-      item.frequency,
-      item.customIntervalDays
+    const { TransactionLifecycleService } = await import(
+      "@/src/features/core/services/TransactionLifecycleService"
     );
-    await db.recurringItems.update(item.id!, {
-      nextDueDate: nextDate,
-      updatedAt: Date.now(),
+    await TransactionLifecycleService.recordPayment({
+      module: "recurring",
+      recordId: occurrenceId,
+      amount: paymentDetails.amount,
+      date: paymentDetails.date,
+      note: paymentDetails.note,
+      receiptUrl: paymentDetails.receiptUrl,
+      customFields: paymentDetails.customFields,
+      isPartialIntent: paymentDetails.isPartial,
+      idempotencyKey: paymentDetails.idempotencyKey,
     });
-    
-    EventBus.emit("recurring_bill_paid", occurrence);
-
-    try {
-      await PaymentReminderSync.syncUpcomingPaymentReminders();
-    } catch (err) {
-      console.error("Failed to sync payment reminders after marking occurrence paid:", err);
-    }
   },
 
   /**
-   * Skips this occurrence without creating a transaction.
+   * Skips an unpaid occurrence and advances the template to the next cycle via TransactionLifecycleService.
    */
-  async skip(occurrenceId: string): Promise<void> {
-    const occurrence = await db.recurringOccurrences.get(occurrenceId);
-    if (!occurrence || occurrence.isDeleted) throw new Error("Occurrence not found");
-    if (occurrence.status === "paid" || occurrence.status === "skipped") return;
-
-    await db.recurringOccurrences.update(occurrenceId, {
-      status: "skipped",
-      updatedAt: Date.now(),
+  async skip(occurrenceId: string, idempotencyKey?: string): Promise<void> {
+    const { TransactionLifecycleService } = await import(
+      "@/src/features/core/services/TransactionLifecycleService"
+    );
+    await TransactionLifecycleService.skip({
+      module: "recurring",
+      recordId: occurrenceId,
+      idempotencyKey,
     });
+  },
 
-    const item = await db.recurringItems.get(occurrence.recurringId);
-    if (item) {
-      const nextDate = calculateNextDueDate(
-        item.nextDueDate,
-        item.frequency,
-        item.customIntervalDays
-      );
-      await db.recurringItems.update(item.id!, {
-        nextDueDate: nextDate,
-        updatedAt: Date.now(),
-      });
+  /**
+   * Pauses, stops, cancels, or resumes a recurring item via TransactionLifecycleService.
+   */
+  async setTemplateStatus(
+    recurringId: string,
+    status: "active" | "paused" | "stopped" | "cancelled",
+  ): Promise<void> {
+    const { TransactionLifecycleService } = await import(
+      "@/src/features/core/services/TransactionLifecycleService"
+    );
+    await TransactionLifecycleService.setRecurringTemplateStatus(recurringId, status);
+
+    if (status === "active") {
+      await this.generateOccurrences(30);
     }
 
     try {
       await PaymentReminderSync.syncUpcomingPaymentReminders();
     } catch (err) {
-      console.error("Failed to sync payment reminders after skipping occurrence:", err);
+      console.error("Failed to sync reminders on recurring status change:", err);
     }
   },
 
   /**
-   * Postpones the reminder date.
+   * Safely updates a recurring template via TransactionLifecycleService:
+   * leaves all historical Paid occurrences untouched and updates only unpaid occurrences.
+   */
+  async updateTemplateSafe(
+    recurringId: string,
+    updates: Partial<RecurringItem>,
+  ): Promise<void> {
+    const { TransactionLifecycleService } = await import(
+      "@/src/features/core/services/TransactionLifecycleService"
+    );
+    await TransactionLifecycleService.edit({
+      module: "recurring",
+      recordId: recurringId,
+      recordType: "template",
+      updates,
+    });
+    if (updates.status === "active") {
+      await this.generateOccurrences(30);
+    }
+  },
+
+  /**
+   * Postpones the reminder date on an unpaid occurrence.
    */
   async remindLater(occurrenceId: string, reminderDate: string): Promise<void> {
     const occurrence = await db.recurringOccurrences.get(occurrenceId);

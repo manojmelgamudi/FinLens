@@ -24,7 +24,7 @@ export class GroupAdapter extends BaseAdapter {
           createdAt: t.createdAt,
           amount,
           currency: this.currencyCode,
-          title: t.note || t.category || t.type.replace("_", " "),
+          title: t.title || t.category || t.type.replace("_", " "),
           description: t.note,
           type: "group",
           subtype: t.type,

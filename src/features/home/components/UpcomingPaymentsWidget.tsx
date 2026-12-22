@@ -115,7 +115,7 @@ export function UpcomingPaymentsWidget() {
             const isLast = index === displayedItems.length - 1;
             return (
               <TransactionListItem
-                key={item.id}
+                key={`${item.id || "upcoming"}-${index}`}
                 id={item.id}
                 type={item.type}
                 primaryLabel={item.title}
@@ -132,30 +132,40 @@ export function UpcomingPaymentsWidget() {
         </div>
       )}
 
-      {selectedItem && selectedItem.occurrenceId && (
+      {selectedItem && (
         <PaymentActionSheet
           occurrenceId={selectedItem.occurrenceId}
+          agreementId={selectedItem.agreementId}
+          loanId={selectedItem.loanId}
+          monthIndex={selectedItem.monthIndex}
+          transactionId={
+            !selectedItem.occurrenceId &&
+            !selectedItem.agreementId &&
+            !selectedItem.loanId
+              ? selectedItem.id.replace("tx_", "")
+              : undefined
+          }
           defaultAmount={selectedItem.amount}
           defaultDate={selectedItem.dueDate.toISOString()}
           defaultTitle={selectedItem.title}
           defaultSubtitle={selectedItem.secondaryTitle}
           onClose={() => setSelectedItem(null)}
-          onViewDetails={() => {
-            navigate("/recurring");
+          onViewDetails={(id) => {
+            if (selectedItem.entityType === "recurring") {
+              navigate("/recurring");
+            } else if (selectedItem.entityType === "people") {
+              navigate(selectedItem.route || `/person/${id}`);
+            } else if (selectedItem.entityType === "debt") {
+              navigate(selectedItem.route || "/loans");
+            }
           }}
-        />
-      )}
-      {selectedItem && !selectedItem.occurrenceId && (
-        <PaymentActionSheet
-          transactionId={selectedItem.id.replace('tx_', '')}
-          defaultAmount={selectedItem.amount}
-          defaultDate={selectedItem.dueDate.toISOString()}
-          defaultTitle={selectedItem.title}
-          defaultSubtitle={selectedItem.secondaryTitle}
-          onClose={() => setSelectedItem(null)}
-          onEditTransaction={(id) => {
-            navigate(`/edit/${id}`);
-          }}
+          onEditTransaction={
+            !selectedItem.occurrenceId &&
+            !selectedItem.agreementId &&
+            !selectedItem.loanId
+              ? (id) => navigate(`/edit/${id}`)
+              : undefined
+          }
         />
       )}
     </div>

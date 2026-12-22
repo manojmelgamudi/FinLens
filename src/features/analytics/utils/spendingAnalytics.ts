@@ -1,6 +1,17 @@
-import { Transaction, Category } from "@/src/features/core/types/types";
-import { DateRange, isWithinRange, getPreviousPeriodRange, getEquivalentPreviousPeriodRange, calculatePercentageChange, AnalyticsPeriod } from "./periodUtils";
-import { FinancialEngine } from "@/src/features/core/utils/FinancialEngine";
+import {
+  Transaction,
+  Category,
+  RecurringOccurrence,
+  RecurringItem,
+} from "@/src/features/core/types/types";
+import {
+  DateRange,
+  isWithinRange,
+  getEquivalentPreviousPeriodRange,
+  calculatePercentageChange,
+  AnalyticsPeriod,
+} from "./periodUtils";
+import { FinancialEngine, round2 } from "@/src/features/core/utils/FinancialEngine";
 
 export interface CategorySpend {
   categoryId: string;
@@ -45,169 +56,242 @@ export function calculateSpendingAnalytics(
   transactions: Transaction[],
   categories: Category[],
   currentRange: DateRange,
-  periodType: AnalyticsPeriod
+  periodType: AnalyticsPeriod,
+  occurrences: RecurringOccurrence[] = [],
+  recurringItems: RecurringItem[] = [],
 ): SpendingAnalyticsResult {
-  
-  // 1. Filter out deleted, keep only recognized expenses
-  const validTransactions = transactions.filter(
-    (t) => !t.isDeleted && FinancialEngine.getRecognizedExpense(t) !== 0
-  );
-
-  // 2. Separate into current period and previous period
+  const itemMap = new Map(recurringItems.map((i) => [i.id, i]));
   const previousRange = getEquivalentPreviousPeriodRange(periodType, currentRange);
 
-  const currentPeriodTx = validTransactions.filter((t) =>
-    isWithinRange(t.date, currentRange)
+  // Build unified expense records (Expense Transactions + Paid Recurring Occurrences)
+  type NormalizedExpense = {
+    id: string;
+    date: string;
+    category: string;
+    amount: number;
+    label: string;
+    isRecurring: boolean;
+    sourceTx?: Transaction;
+  };
+
+  const validExpenses: NormalizedExpense[] = [];
+
+  for (const t of transactions) {
+    const exp = FinancialEngine.getRecognizedExpense(t);
+    if (exp !== 0) {
+      validExpenses.push({
+        id: t.id,
+        date: t.date,
+        category: t.category || "Uncategorized",
+        amount: exp,
+        label: t.title || (t as any).merchantName || t.category || "Expense",
+        isRecurring: Boolean(t.recurringItemId),
+        sourceTx: t,
+      });
+    }
+  }
+
+  for (const occ of occurrences) {
+    const parent = itemMap.get(occ.recurringId);
+    const exp = FinancialEngine.getPaidOccurrenceExpense(occ, parent);
+    if (exp > 0 && parent) {
+      const effectiveDate = FinancialEngine.getOccurrenceEffectiveDate(occ);
+      validExpenses.push({
+        id: occ.id,
+        date: effectiveDate,
+        category: parent.category || "Bills & Utilities",
+        amount: exp,
+        label: parent.name,
+        isRecurring: true,
+        sourceTx: {
+          id: occ.id,
+          title: parent.name,
+          amount: exp,
+          type: "expense",
+          category: parent.category || "Bills & Utilities",
+          date: effectiveDate,
+          note: occ.notes || parent.notes || parent.name,
+          recurringItemId: parent.id,
+          occurrenceId: occ.id,
+          createdAt: occ.createdAt,
+          updatedAt: occ.updatedAt,
+        },
+      });
+    }
+  }
+
+  const currentPeriodExpenses = validExpenses.filter((e) =>
+    isWithinRange(e.date, currentRange),
   );
-  
-  const previousPeriodTx = validTransactions.filter((t) =>
-    isWithinRange(t.date, previousRange)
+  const previousPeriodExpenses = validExpenses.filter((e) =>
+    isWithinRange(e.date, previousRange),
   );
 
-  const totalSpending = currentPeriodTx.reduce((sum, t) => sum + FinancialEngine.getRecognizedExpense(t), 0);
-  const previousPeriodSpending = previousPeriodTx.reduce((sum, t) => sum + FinancialEngine.getRecognizedExpense(t), 0);
-  
-  const percentageChange = calculatePercentageChange(totalSpending, previousPeriodSpending);
+  const totalSpending = round2(
+    currentPeriodExpenses.reduce((sum, e) => sum + e.amount, 0),
+  );
+  const previousPeriodSpending = round2(
+    previousPeriodExpenses.reduce((sum, e) => sum + e.amount, 0),
+  );
+  const percentageChange = calculatePercentageChange(
+    totalSpending,
+    previousPeriodSpending,
+  );
 
-  // 3. Category Analysis
-  const categoryMap = new Map<string, number>();
-  currentPeriodTx.forEach((t) => {
-    if (t.category) {
-      const amount = FinancialEngine.getRecognizedExpense(t);
-      categoryMap.set(t.category, (categoryMap.get(t.category) || 0) + amount);
+  // Category breakdown (normalize to canonical categoryId before aggregating so name/ID/casing variants never emit duplicate keys)
+  const resolveCanonicalCategory = (rawCat: string) => {
+    const trimmed = (rawCat || "Uncategorized").trim() || "Uncategorized";
+    const matched = categories.find(
+      (c) =>
+        c.id === trimmed ||
+        c.name.trim().toLowerCase() === trimmed.toLowerCase(),
+    );
+    return {
+      key: matched ? matched.id : trimmed,
+      matched,
+      fallbackName: trimmed,
+    };
+  };
+
+  const categoryMap = new Map<
+    string,
+    { amount: number; matched?: Category; fallbackName: string }
+  >();
+  currentPeriodExpenses.forEach((e) => {
+    const resolved = resolveCanonicalCategory(e.category);
+    const existing = categoryMap.get(resolved.key);
+    if (existing) {
+      existing.amount += e.amount;
+    } else {
+      categoryMap.set(resolved.key, {
+        amount: e.amount,
+        matched: resolved.matched,
+        fallbackName: resolved.fallbackName,
+      });
     }
   });
 
   const previousCategoryMap = new Map<string, number>();
-  previousPeriodTx.forEach((t) => {
-    if (t.category) {
-      const amount = FinancialEngine.getRecognizedExpense(t);
-      previousCategoryMap.set(t.category, (previousCategoryMap.get(t.category) || 0) + amount);
-    }
+  previousPeriodExpenses.forEach((e) => {
+    const resolved = resolveCanonicalCategory(e.category);
+    previousCategoryMap.set(
+      resolved.key,
+      (previousCategoryMap.get(resolved.key) || 0) + e.amount,
+    );
   });
 
   const categoriesResult: CategorySpend[] = Array.from(categoryMap.entries())
-    .map(([categoryId, amount]) => {
-      const cat = categories.find((c) => c.id === categoryId);
-      const previousAmount = previousCategoryMap.get(categoryId) || 0;
+    .map(([categoryKey, entry]) => {
+      const cat = entry.matched;
+      const previousAmount = previousCategoryMap.get(categoryKey) || 0;
       return {
-        categoryId,
-        name: cat ? cat.name : "Uncategorized",
-        amount,
-        previousAmount,
-        percentage: totalSpending > 0 ? (amount / totalSpending) * 100 : 0,
+        categoryId: cat ? cat.id : categoryKey,
+        name: cat ? cat.name : entry.fallbackName || "Uncategorized",
+        amount: round2(entry.amount),
+        previousAmount: round2(previousAmount),
+        percentage: totalSpending > 0 ? (entry.amount / totalSpending) * 100 : 0,
         color: cat ? cat.color : "#9CA3AF",
-        icon: cat ? cat.icon : "HelpCircle"
+        icon: cat ? cat.icon : "HelpCircle",
       };
     })
     .sort((a, b) => b.amount - a.amount);
 
-  // 4. Merchant Analysis (using note field's first word or specific structure)
-  // Assuming note acts as merchant name for simplicity, ignoring empty
+  // Merchant / Title analysis
   const merchantMap = new Map<string, number>();
-  currentPeriodTx.forEach((t) => {
-    if (t.note) {
-      // Very basic extraction, in a real app might be a dedicated field
-      const merchant = t.note.split(" ")[0].trim(); 
+  currentPeriodExpenses.forEach((e) => {
+    if (e.label) {
+      const merchant = e.label.split(" ")[0].trim();
       if (merchant) {
-        const amount = FinancialEngine.getRecognizedExpense(t);
-        merchantMap.set(merchant, (merchantMap.get(merchant) || 0) + amount);
+        merchantMap.set(merchant, (merchantMap.get(merchant) || 0) + e.amount);
       }
     }
   });
-
   const merchantsResult: MerchantSpend[] = Array.from(merchantMap.entries())
-    .map(([name, amount]) => ({ name, amount }))
+    .map(([name, amount]) => ({ name, amount: round2(amount) }))
     .sort((a, b) => b.amount - a.amount)
     .slice(0, 10);
 
-  // 5. Daily Analysis & Weekday vs Weekend
+  // Daily Analysis & Weekday vs Weekend
   const dailyMap = new Map<string, number>();
   let weekdaySpending = 0;
   let weekendSpending = 0;
 
-  currentPeriodTx.forEach((t) => {
-    const tDateStr = t.date.includes("T") ? t.date : `${t.date}T00:00:00`;
+  currentPeriodExpenses.forEach((e) => {
+    const tDateStr = e.date.includes("T") ? e.date : `${e.date}T00:00:00`;
     const d = new Date(tDateStr);
-    const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const amount = FinancialEngine.getRecognizedExpense(t);
-    dailyMap.set(dateKey, (dailyMap.get(dateKey) || 0) + amount);
+    const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    dailyMap.set(dateKey, (dailyMap.get(dateKey) || 0) + e.amount);
 
     const dayOfWeek = d.getDay();
     if (dayOfWeek === 0 || dayOfWeek === 6) {
-      weekendSpending += amount;
+      weekendSpending += e.amount;
     } else {
-      weekdaySpending += amount;
+      weekdaySpending += e.amount;
     }
   });
 
-  const durationDays = Math.max(1, Math.ceil((currentRange.end.getTime() - currentRange.start.getTime()) / (1000 * 60 * 60 * 24)));
-  const averageDailySpend = totalSpending / durationDays;
+  const durationDays = Math.max(
+    1,
+    Math.ceil(
+      (currentRange.end.getTime() - currentRange.start.getTime()) /
+        (1000 * 60 * 60 * 24),
+    ),
+  );
+  const averageDailySpend = round2(totalSpending / durationDays);
 
   let highestSpendingDay: { amount: number; dateStr: string } | null = null;
   let lowestSpendingDay: { amount: number; dateStr: string } | null = null;
 
   Array.from(dailyMap.entries()).forEach(([dateStr, amount]) => {
     if (!highestSpendingDay || amount > highestSpendingDay.amount) {
-      highestSpendingDay = { amount, dateStr };
+      highestSpendingDay = { amount: round2(amount), dateStr };
     }
     if (!lowestSpendingDay || amount < lowestSpendingDay.amount) {
-      lowestSpendingDay = { amount, dateStr };
+      lowestSpendingDay = { amount: round2(amount), dateStr };
     }
   });
 
-  // 6. Largest Expenses (Excluding refunds for this view)
-  const largestExpenses = currentPeriodTx
-    .filter(t => t.type !== 'refund')
+  const largestExpenses = currentPeriodExpenses
+    .filter((e) => e.amount > 0 && e.sourceTx)
+    .map((e) => e.sourceTx!)
     .sort((a, b) => b.amount - a.amount)
     .slice(0, 5);
 
-  // 7. Fixed vs Variable
   let fixedExpenses = 0;
   let variableExpenses = 0;
-
-  currentPeriodTx.forEach((t) => {
-    const amount = FinancialEngine.getRecognizedExpense(t);
-    // Basic heuristic: if it has a recurringItemId, it's fixed. Otherwise variable.
-    // Real implementation might check categories like Rent, Utilities, etc.
-    if (t.recurringItemId) {
-      fixedExpenses += amount;
-    } else {
-      variableExpenses += amount;
-    }
+  currentPeriodExpenses.forEach((e) => {
+    if (e.isRecurring) fixedExpenses += e.amount;
+    else variableExpenses += e.amount;
   });
 
-  // 8. Projected Month-End (Only if period is "This Month")
   let projectedMonthEndSpend: number | null = null;
   if (periodType === "This Month") {
     const now = new Date();
     const daysPassed = now.getDate();
-    const totalDays = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-    
+    const totalDays = new Date(
+      now.getFullYear(),
+      now.getMonth() + 1,
+      0,
+    ).getDate();
     if (daysPassed > 0) {
-      const runRate = totalSpending / daysPassed;
-      projectedMonthEndSpend = runRate * totalDays;
+      projectedMonthEndSpend = round2((totalSpending / daysPassed) * totalDays);
     }
   }
 
-  // 9. Trend Data (Aggregate based on duration)
+  // Trend Data
   const trendData: TrendDataPoint[] = [];
-  
   if (durationDays <= 31) {
-    // Daily trend
     const current = new Date(currentRange.start);
     while (current <= currentRange.end) {
-      const dateKey = `${current.getFullYear()}-${String(current.getMonth() + 1).padStart(2, '0')}-${String(current.getDate()).padStart(2, '0')}`;
-      const amount = dailyMap.get(dateKey) || 0;
+      const dateKey = `${current.getFullYear()}-${String(current.getMonth() + 1).padStart(2, "0")}-${String(current.getDate()).padStart(2, "0")}`;
       trendData.push({
-        label: String(current.getDate()), // e.g. "12"
-        amount,
-        date: new Date(current)
+        label: String(current.getDate()),
+        amount: round2(dailyMap.get(dateKey) || 0),
+        date: new Date(current),
       });
       current.setDate(current.getDate() + 1);
     }
   } else if (durationDays <= 92) {
-    // Weekly trend (group by ISO week or roughly 7 days)
     let currentWeekStart = new Date(currentRange.start);
     while (currentWeekStart <= currentRange.end) {
       const weekEnd = new Date(currentWeekStart);
@@ -215,43 +299,48 @@ export function calculateSpendingAnalytics(
       if (weekEnd > currentRange.end) weekEnd.setTime(currentRange.end.getTime());
 
       let weekAmount = 0;
-      currentPeriodTx.forEach(t => {
-        const tDateStr = t.date.includes("T") ? t.date : `${t.date}T00:00:00`;
-        const d = new Date(tDateStr).getTime();
-        if (d >= currentWeekStart.getTime() && d <= weekEnd.getTime()) {
-          weekAmount += FinancialEngine.getRecognizedExpense(t);
+      currentPeriodExpenses.forEach((e) => {
+        if (isWithinRange(e.date, { start: currentWeekStart, end: weekEnd })) {
+          weekAmount += e.amount;
         }
       });
 
       trendData.push({
-        label: `${currentWeekStart.getDate()}/${currentWeekStart.getMonth()+1}`,
-        amount: weekAmount,
-        date: new Date(currentWeekStart)
+        label: `${currentWeekStart.getDate()}/${currentWeekStart.getMonth() + 1}`,
+        amount: round2(weekAmount),
+        date: new Date(currentWeekStart),
       });
-
       currentWeekStart.setDate(currentWeekStart.getDate() + 7);
     }
   } else {
-    // Monthly trend
-    let currentMonth = new Date(currentRange.start.getFullYear(), currentRange.start.getMonth(), 1);
+    let currentMonth = new Date(
+      currentRange.start.getFullYear(),
+      currentRange.start.getMonth(),
+      1,
+    );
     while (currentMonth <= currentRange.end) {
-      const monthEnd = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 0, 23, 59, 59, 999);
-      
+      const monthEnd = new Date(
+        currentMonth.getFullYear(),
+        currentMonth.getMonth() + 1,
+        0,
+        23,
+        59,
+        59,
+        999,
+      );
+
       let monthAmount = 0;
-      currentPeriodTx.forEach(t => {
-        const tDateStr = t.date.includes("T") ? t.date : `${t.date}T00:00:00`;
-        const d = new Date(tDateStr).getTime();
-        if (d >= currentMonth.getTime() && d <= monthEnd.getTime()) {
-          monthAmount += FinancialEngine.getRecognizedExpense(t);
+      currentPeriodExpenses.forEach((e) => {
+        if (isWithinRange(e.date, { start: currentMonth, end: monthEnd })) {
+          monthAmount += e.amount;
         }
       });
 
       trendData.push({
-        label: currentMonth.toLocaleString('default', { month: 'short' }), // "Jan"
-        amount: monthAmount,
-        date: new Date(currentMonth)
+        label: currentMonth.toLocaleString("default", { month: "short" }),
+        amount: round2(monthAmount),
+        date: new Date(currentMonth),
       });
-
       currentMonth.setMonth(currentMonth.getMonth() + 1);
     }
   }
@@ -265,12 +354,12 @@ export function calculateSpendingAnalytics(
     averageDailySpend,
     highestSpendingDay,
     lowestSpendingDay,
-    weekdaySpending,
-    weekendSpending,
+    weekdaySpending: round2(weekdaySpending),
+    weekendSpending: round2(weekendSpending),
     largestExpenses,
-    fixedExpenses,
-    variableExpenses,
+    fixedExpenses: round2(fixedExpenses),
+    variableExpenses: round2(variableExpenses),
     projectedMonthEndSpend,
-    trendData
+    trendData,
   };
 }

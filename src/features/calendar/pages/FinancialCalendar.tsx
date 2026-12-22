@@ -16,7 +16,6 @@ export function FinancialCalendar() {
   const [viewMode, setViewMode] = useState<"Agenda" | "Month">("Agenda");
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [liquidBalance, setLiquidBalance] = useState(0);
-  const [accounts, setAccounts] = useState<any[]>([]);
 
   // Fetch all raw data on mount
   useEffect(() => {
@@ -35,19 +34,14 @@ export function FinancialCalendar() {
   }, []);
 
   const loadData = async () => {
-    const [transactions, recurringItems, occurrences, goals, investments, reminders, accounts] = await Promise.all([
+    const [transactions, recurringItems, occurrences, goals, investments, reminders] = await Promise.all([
       db.transactions.filter(t => !t.isDeleted).toArray(),
       db.recurringItems.filter(r => !r.isDeleted).toArray(),
       db.recurringOccurrences.toArray(),
       db.savingsGoals.filter(g => !g.isDeleted).toArray(),
       db.investments.toArray(),
       db.reminders.toArray(),
-      db.accounts.filter(a => !a.isDeleted).toArray()
     ]);
-    
-    const balance = accounts.reduce((acc, a) => acc + (a.balance || 0), 0);
-    setLiquidBalance(balance);
-    setAccounts(accounts);
 
     const generated = generateCalendarEvents({
       transactions,
@@ -89,7 +83,6 @@ export function FinancialCalendar() {
         if (occurrence) {
           await RecurringOccurrenceService.markPaid(event.sourceRecordId, {
             amount: event.amount,
-            accountId: accounts[0]?.id || "",
             date: new Date().toISOString(),
           });
         }
@@ -187,8 +180,8 @@ export function FinancialCalendar() {
 
                   {/* Events for this day */}
                   <div className="space-y-3 ml-1">
-                    {day.events.map((evt) => (
-                      <div key={evt.id} className="bg-surface rounded-2xl border border-border p-4 shadow-sm flex flex-col space-y-3 relative overflow-hidden group">
+                    {day.events.map((evt, idx) => (
+                      <div key={`${evt.id || "evt"}-${idx}`} className="bg-surface rounded-2xl border border-border p-4 shadow-sm flex flex-col space-y-3 relative overflow-hidden group">
                         
                         {/* Priority Indicator */}
                         {evt.priority === 'critical' && <div className="absolute top-0 left-0 w-1 h-full bg-danger"></div>}

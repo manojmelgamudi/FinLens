@@ -9,10 +9,9 @@ export class SavingsGoalAdapter extends BaseAdapter {
     }
 
     const allSavings = await db.savingsGoals.filter(s => !s.isDeleted).toArray();
-    const transactions = await db.transactions.filter(t => !t.isDeleted).toArray();
+    const contributions = await db.savingsContributions.filter(c => !c.isDeleted).toArray();
 
     const normalized: StatementTransaction[] = [];
-    
     let contributed = 0, withdrawn = 0, target = 0, currentSaved = 0;
 
     const selectedSavings = allSavings.filter(s => this.filters.savingsGoalIds.includes(s.id));
@@ -21,30 +20,34 @@ export class SavingsGoalAdapter extends BaseAdapter {
       currentSaved += (s.currentAmount || 0);
     });
 
-    for (const t of transactions) {
-      if ((t.type as string) === "savings_deposit" || (t.type as string) === "savings_withdrawal") {
-        const goalId = (t as any).savingsGoalId;
-        if (goalId && this.filters.savingsGoalIds.includes(goalId) && this.isTransactionInPeriod(t)) {
-          const dir = (t.type as string) === "savings_withdrawal" ? "in" : "out";
-          const amount = this.getSafeAmount(t);
+    const isInPeriod = (dateStr: string) => {
+      const tTime = dateStr.includes("T") ? new Date(dateStr).getTime() : new Date(`${dateStr}T00:00:00`).getTime();
+      return tTime >= this.startTimestamp && tTime <= this.endTimestamp;
+    };
 
-          normalized.push({
-            id: t.id,
-            date: t.date,
-            createdAt: t.createdAt,
-            amount,
-            currency: this.currencyCode,
-            title: t.note || t.category || (t.type as string).replace("_", " "),
-            description: t.note,
-            type: "savings",
-            subtype: t.type,
-            direction: dir,
-            savingsGoalId: goalId,
-          });
+    for (const c of contributions) {
+      if (this.filters.savingsGoalIds.includes(c.goalId) && isInPeriod(c.date)) {
+        const isWithdrawal = c.kind === "withdrawal";
+        const dir = isWithdrawal ? "in" : "out";
+        const amount = Math.abs(c.amount || 0);
+        const goal = selectedSavings.find(s => s.id === c.goalId);
 
-          if ((t.type as string) === "savings_deposit") contributed += amount;
-          else if ((t.type as string) === "savings_withdrawal") withdrawn += amount;
-        }
+        normalized.push({
+          id: c.id,
+          date: c.date,
+          createdAt: c.createdAt,
+          amount,
+          currency: this.currencyCode,
+          title: goal ? `${goal.name} ${isWithdrawal ? "Withdrawal" : "Contribution"}` : "Savings Contribution",
+          description: c.notes,
+          type: "savings",
+          subtype: isWithdrawal ? "savings_withdrawal" : "savings_deposit",
+          direction: dir,
+          savingsGoalId: c.goalId,
+        });
+
+        if (isWithdrawal) withdrawn += amount;
+        else contributed += amount;
       }
     }
 

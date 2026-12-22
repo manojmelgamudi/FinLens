@@ -58,7 +58,7 @@ export function AssetAllocation({ wealth }: AssetAllocationProps) {
       <div className="flex h-3 w-full rounded-full overflow-hidden mb-6 bg-background">
         {fullAllocation.map((item, i) => (
           <div 
-            key={item.category}
+            key={`${item.category}-${i}`}
             style={{ width: `${item.percentage}%` }}
             className={`${ALLOCATION_COLORS[i % ALLOCATION_COLORS.length]}`}
           />
@@ -67,7 +67,7 @@ export function AssetAllocation({ wealth }: AssetAllocationProps) {
 
       <div className="space-y-4 mb-4">
         {topCategories.map((item, i) => (
-          <div key={item.category} className="flex items-center justify-between">
+          <div key={`${item.category}-${i}`} className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
               <div className={`w-3 h-3 rounded-full ${ALLOCATION_COLORS[i % ALLOCATION_COLORS.length]}`} />
               <span className="text-[14px] font-medium text-text-primary">{item.category}</span>

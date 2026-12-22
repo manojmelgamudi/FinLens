@@ -18,11 +18,11 @@ export function CategoryBreakdown({ categories, totalSpending }: CategoryBreakdo
       <h3 className="text-[15px] font-semibold text-text-primary mb-4">Categories</h3>
       
       <div className="space-y-4">
-        {topCategories.map(cat => {
+        {topCategories.map((cat, idx) => {
           const percent = totalSpending > 0 ? (cat.amount / totalSpending) * 100 : 0;
           return (
             <div 
-              key={cat.categoryId}
+              key={`${cat.categoryId || "cat"}-${idx}`}
               className="w-full text-left"
             >
               <div className="flex justify-between items-end mb-1.5">

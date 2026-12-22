@@ -1,4 +1,37 @@
-import { isHeic, heicTo } from "heic-to";
+const HEIC_TO_CDN_URL =
+  "https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/heic-to.min.js";
+
+interface HeicToModule {
+  isHeic: (file: File) => Promise<boolean>;
+  heicTo: (args: {
+    blob: Blob;
+    type: string;
+    quality?: number;
+  }) => Promise<Blob>;
+}
+
+let cachedHeicTo: HeicToModule | null = null;
+async function loadHeicTo(): Promise<HeicToModule> {
+  if (cachedHeicTo) return cachedHeicTo;
+  const mod = (await import(/* @vite-ignore */ HEIC_TO_CDN_URL)) as HeicToModule;
+  cachedHeicTo = mod;
+  return mod;
+}
+
+async function hasIsoBmffHeader(file: File): Promise<boolean> {
+  try {
+    const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+    return (
+      header.length >= 12 &&
+      header[4] === 0x66 && // 'f'
+      header[5] === 0x74 && // 't'
+      header[6] === 0x79 && // 'y'
+      header[7] === 0x70    // 'p'
+    );
+  } catch {
+    return false;
+  }
+}
 
 export interface NormalizedImportImage {
   blob: Blob;
@@ -22,8 +55,12 @@ export class ImagePreprocessor {
       file.name.toLowerCase().endsWith(".heif");
       
     if (isHeicMime) return true;
+
+    // Avoid loading the 3 MB HEIC decoder for standard JPEG/PNG/WebP images
+    if (!(await hasIsoBmffHeader(file))) return false;
     
     try {
+      const { isHeic } = await loadHeicTo();
       return await isHeic(file);
     } catch {
       return false;
@@ -44,6 +81,7 @@ export class ImagePreprocessor {
       // Handle HEIC/HEIF decoding first
       if (isHeic) {
         try {
+          const { heicTo } = await loadHeicTo();
           processableBlob = await heicTo({
             blob: file,
             type: "image/jpeg",

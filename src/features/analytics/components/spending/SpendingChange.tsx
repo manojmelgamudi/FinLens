@@ -26,13 +26,13 @@ export function SpendingChange({ categories }: SpendingChangeProps) {
       <h3 className="text-[15px] font-semibold text-text-primary mb-4">What's Changed</h3>
       
       <div className="space-y-4">
-        {topChanges.map(cat => {
+        {topChanges.map((cat, idx) => {
           const isIncrease = cat.diff > 0;
           const pct = calculatePercentageChange(cat.amount, cat.previousAmount);
           
           return (
             <div 
-              key={cat.categoryId}
+              key={`${cat.categoryId || "cat"}-${idx}`}
               className="w-full flex items-center justify-between text-left"
             >
               <div className="flex items-center space-x-2">

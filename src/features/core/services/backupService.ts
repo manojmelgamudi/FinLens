@@ -1,12 +1,10 @@
 import Papa from 'papaparse';
-import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
 import { writeTextFile, shareContent, isNativeApp } from '@/src/native';
 import { db } from "@/src/features/core/db/db";
-import { recalculateBalances } from "@/src/features/accounts/utils/balances";
+import { DatabaseMigrationService } from "@/src/features/core/services/DatabaseMigrationService";
 
 export const BACKUP_FORMAT_NAME = "finlens-backup";
-export const CURRENT_BACKUP_VERSION = 1;
+export const CURRENT_BACKUP_VERSION = 2;
 export const APP_VERSION = "1.0.0";
 
 export interface FinLensBackupManifest {
@@ -42,6 +40,14 @@ export interface FinLensTablesBackup {
   learningCorrections: any[];
   recurringOccurrences: any[];
   groups: any[];
+  peopleAgreements: any[];
+  peopleRepayments: any[];
+  debtRepayments: any[];
+  savingsContributions: any[];
+  formConfigs: any[];
+  financialNotes: any[];
+  auditLogs?: any[];
+  notificationRecords?: any[];
   [key: string]: any[];
 }
 
@@ -85,6 +91,14 @@ const ALL_TABLE_KEYS = [
   "learningCorrections",
   "recurringOccurrences",
   "groups",
+  "peopleAgreements",
+  "peopleRepayments",
+  "debtRepayments",
+  "savingsContributions",
+  "formConfigs",
+  "financialNotes",
+  "auditLogs",
+  "notificationRecords",
 ] as const;
 
 /**
@@ -109,6 +123,14 @@ export async function createFinLensBackup(): Promise<FinLensBackupPayload> {
     learningCorrections: [],
     recurringOccurrences: [],
     groups: [],
+    peopleAgreements: [],
+    peopleRepayments: [],
+    debtRepayments: [],
+    savingsContributions: [],
+    formConfigs: [],
+    financialNotes: [],
+    auditLogs: [],
+    notificationRecords: [],
   };
 
   const collectionsManifest: Record<string, number> = {};
@@ -224,6 +246,10 @@ export async function downloadFinLensBackupCSV(): Promise<void> {
 }
 
 export async function downloadFinLensBackupPDF(): Promise<void> {
+  const [{ jsPDF }, { default: autoTable }] = await Promise.all([
+    import('jspdf'),
+    import('jspdf-autotable'),
+  ]);
   const payload = await createFinLensBackup();
   const doc = new jsPDF();
   
@@ -353,6 +379,14 @@ export function normalizeAndValidateBackup(rawObj: any): {
     learningCorrections: Array.isArray(rawTables.learningCorrections) ? rawTables.learningCorrections : [],
     recurringOccurrences: Array.isArray(rawTables.recurringOccurrences) ? rawTables.recurringOccurrences : [],
     groups: Array.isArray(rawTables.groups) ? rawTables.groups : [],
+    peopleAgreements: Array.isArray(rawTables.peopleAgreements) ? rawTables.peopleAgreements : [],
+    peopleRepayments: Array.isArray(rawTables.peopleRepayments) ? rawTables.peopleRepayments : [],
+    debtRepayments: Array.isArray(rawTables.debtRepayments) ? rawTables.debtRepayments : [],
+    savingsContributions: Array.isArray(rawTables.savingsContributions) ? rawTables.savingsContributions : [],
+    formConfigs: Array.isArray(rawTables.formConfigs) ? rawTables.formConfigs : [],
+    financialNotes: Array.isArray(rawTables.financialNotes) ? rawTables.financialNotes : [],
+    auditLogs: Array.isArray(rawTables.auditLogs) ? rawTables.auditLogs : [],
+    notificationRecords: Array.isArray(rawTables.notificationRecords) ? rawTables.notificationRecords : [],
   };
 
   return {
@@ -461,15 +495,12 @@ export async function restoreFinLensBackup(fileContent: string): Promise<ImportS
     preferencesRestored.push("Archived Notifications");
   }
 
-  // Rebuild derived state (e.g. recalculating account balances from restored source transactions)
+  // Normalize any legacy backup records safely into the v13 standalone schema
   try {
-    const allAccounts = await db.accounts.toArray();
-    const accountIds = allAccounts.map((a) => a.id);
-    if (accountIds.length > 0) {
-      await recalculateBalances(accountIds);
-    }
+    localStorage.removeItem("finlens_schema_migration_v13");
+    await DatabaseMigrationService.migrateIfNeeded();
   } catch (err) {
-    console.warn("[Backup Restore] Error recalculating account balances:", err);
+    console.warn("[Backup Restore] Error migrating restored backup records:", err);
   }
 
   // Dispatch events so React UI & theme update live

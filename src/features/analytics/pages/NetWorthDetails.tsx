@@ -75,9 +75,9 @@ export function NetWorthDetails() {
               Assets Breakdown
             </h3>
             <div className="glass-card rounded-[24px] p-2 space-y-1">
-              {analytics.wealth.assetAllocation.map(asset => (
+              {analytics.wealth.assetAllocation.map((asset, idx) => (
                 <div
-                  key={asset.category}
+                  key={`${asset.category}-${idx}`}
                   className="w-full flex items-center justify-between p-4 rounded-2xl bg-surface/50 text-left"
                 >
                   <div className="flex-1 mr-3">
@@ -106,9 +106,9 @@ export function NetWorthDetails() {
               Liabilities
             </h3>
             <div className="glass-card rounded-[24px] p-2 space-y-1">
-              {analytics.wealth.debts.map(debt => (
+              {analytics.wealth.debts.map((debt, idx) => (
                 <div
-                  key={debt.name}
+                  key={`${debt.name}-${idx}`}
                   className="w-full flex items-center justify-between p-4 rounded-2xl bg-surface/50 text-left"
                 >
                   <div className="flex-1 mr-3">

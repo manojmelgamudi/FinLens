@@ -15,9 +15,9 @@ export function Profile() {
   const { user, signInWithGoogle, signOut, isLoading } = useAuth();
   const { toast } = useToast();
   
-  const txCount = useLiveQuery(() => db.transactions.count(), []) || 0;
-  const accCount = useLiveQuery(() => db.accounts.count(), []) || 0;
-  const loanCount = useLiveQuery(() => db.loans.count(), []) || 0;
+  const txCount = useLiveQuery(() => db.transactions.filter(t => !t.isDeleted).count(), []) || 0;
+  const goalCount = useLiveQuery(() => db.savingsGoals.filter(g => !g.isDeleted).count(), []) || 0;
+  const loanCount = useLiveQuery(() => db.loans.filter(l => !l.isDeleted).count(), []) || 0;
 
   const [localName, setLocalName] = React.useState(localStorage.getItem("preferredLocalName") || "");
   const [localAvatar, setLocalAvatar] = React.useState(localStorage.getItem("preferredLocalAvatar") || "");
@@ -317,12 +317,12 @@ export function Profile() {
                       <span className="text-xs font-medium text-text-secondary mt-1">Transactions</span>
                     </div>
                     <div className="flex flex-col items-center p-3 bg-border rounded-2xl border border-border">
-                      <span className="text-xl font-bold text-text-primary">{accCount}</span>
-                      <span className="text-xs font-medium text-text-secondary mt-1">Accounts</span>
+                      <span className="text-xl font-bold text-text-primary">{goalCount}</span>
+                      <span className="text-xs font-medium text-text-secondary mt-1">Goals</span>
                     </div>
                     <div className="flex flex-col items-center p-3 bg-border rounded-2xl border border-border">
                       <span className="text-xl font-bold text-text-primary">{loanCount}</span>
-                      <span className="text-xs font-medium text-text-secondary mt-1">Loans</span>
+                      <span className="text-xs font-medium text-text-secondary mt-1">Debts</span>
                     </div>
                   </div>
                 </div>

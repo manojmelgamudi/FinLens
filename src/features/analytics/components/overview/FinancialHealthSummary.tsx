@@ -23,10 +23,7 @@ export function FinancialHealthSummary({ cashFlow, budget, wealth }: FinancialHe
     cashFlowColor = "text-danger";
   }
 
-  // Calculate Budget Adherence
-  const trackedBudgets = budget.statuses.length;
-  const underLimitBudgets = budget.statuses.filter(b => b.usagePercentage <= 100).length;
-  const budgetAdherence = trackedBudgets > 0 ? (underLimitBudgets / trackedBudgets) * 100 : null;
+  const budgetAdherence = budget.budgetAdherence;
 
   // Render a compact row for a metric
   const renderRow = (label: string, value: string | React.ReactNode, valueClass: string = "text-text-primary") => (
@@ -39,7 +36,6 @@ export function FinancialHealthSummary({ cashFlow, budget, wealth }: FinancialHe
   const hasAnyData = 
     cashFlow.netCashFlow !== 0 || 
     cashFlow.savingsRate !== null || 
-    cashFlow.cashRunwayMonths !== null || 
     budgetAdherence !== null || 
     cashFlow.committedIncomeRatio !== null;
 
@@ -56,11 +52,8 @@ export function FinancialHealthSummary({ cashFlow, budget, wealth }: FinancialHe
           {cashFlow.savingsRate !== null && 
             renderRow("Savings Rate", `${cashFlow.savingsRate.toFixed(1)}%`)}
             
-          {cashFlow.cashRunwayMonths !== null && 
-            renderRow("Cash Runway", `${cashFlow.cashRunwayMonths.toFixed(1)} mo`)}
-            
           {budgetAdherence !== null && 
-            renderRow("Budget Adherence", `${budgetAdherence.toFixed(0)}%`)}
+            renderRow("Historical Budget Adherence", `${budgetAdherence.toFixed(0)}%`)}
             
           {cashFlow.committedIncomeRatio !== null && 
             renderRow("Committed Income", `${cashFlow.committedIncomeRatio.toFixed(0)}%`)}

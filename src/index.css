@@ -324,6 +324,20 @@
     box-shadow: 0 0 0 3px rgba(90, 156, 255, 0.12);
   }
 
+  .bare-field,
+  .bare-field:focus,
+  .bare-field:focus-visible,
+  .dark .bare-field,
+  .dark .bare-field:focus,
+  .dark .bare-field:focus-visible {
+    background-color: transparent !important;
+    border: none !important;
+    border-width: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+  }
+
   .dark input::placeholder, 
   .dark select::placeholder, 
   .dark textarea::placeholder {

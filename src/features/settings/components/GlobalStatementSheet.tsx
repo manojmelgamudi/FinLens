@@ -7,8 +7,6 @@ import { formatCurrency } from "@/src/features/core/utils/utils";
 import { DateUtils } from "@/src/features/core/utils/dateUtils";
 import { db } from "@/src/features/core/db/db";
 import { useCurrencySettings } from "@/src/features/core/context/CurrencyContext";
-import jsPDF from "jspdf";
-import html2canvas from "html2canvas-pro";
 import { useLiveQuery } from "dexie-react-hooks";
 import { StatementTransaction, StatementFilters } from "@/src/features/core/types/statement";
 import { EntityMultiSelectSheet } from "./EntityMultiSelectSheet";
@@ -19,7 +17,7 @@ interface GlobalStatementSheetProps {
   onClose: () => void;
 }
 
-type ActiveSheetType = "accounts" | "people" | "debts" | "investments" | "savings" | "groups" | "archivedAccounts" | null;
+type ActiveSheetType = "people" | "debts" | "investments" | "savings" | "groups" | null;
 
 interface StatementSummary {
   count: number;
@@ -66,10 +64,6 @@ export function GlobalStatementSheet({ isOpen, onClose }: GlobalStatementSheetPr
   const { currencyConfig } = useCurrencySettings();
 
   // Load available entities for multi-select
-  const allAccounts = useLiveQuery(() => db.accounts.filter(a => !a.isDeleted).toArray()) || [];
-  const activeAccounts = allAccounts.filter(a => (a.type as string) !== "closed" && !a.name.toLowerCase().includes("archived")); 
-  const archivedAccounts = allAccounts.filter(a => (a.type as string) === "closed" || a.name.toLowerCase().includes("archived"));
-  
   const allPeople = useLiveQuery(() => db.people.filter(p => !p.isDeleted).toArray()) || [];
   const allDebts = useLiveQuery(() => db.loans.filter(l => !l.isDeleted).toArray()) || [];
   const allInvestments = useLiveQuery(() => db.investments.filter(i => !i.isDeleted).toArray()) || [];
@@ -89,13 +83,11 @@ export function GlobalStatementSheet({ isOpen, onClose }: GlobalStatementSheetPr
       
       let newFilters = { ...prev, includedTypes: newTypes };
       if (newTypes.includes(type) && !prev.includedTypes.includes(type)) {
-        if (type === "accounts" && prev.accountIds.length === 0) newFilters.accountIds = activeAccounts.map(a => a.id!);
         if (type === "people" && prev.personIds.length === 0) newFilters.personIds = allPeople.map(p => p.id!);
         if (type === "debts" && prev.debtIds.length === 0) newFilters.debtIds = allDebts.map(d => d.id!);
         if (type === "investments" && prev.investmentIds.length === 0) newFilters.investmentIds = allInvestments.map(i => i.id!);
         if (type === "savings" && prev.savingsGoalIds.length === 0) newFilters.savingsGoalIds = allSavings.map(s => s.id!);
         if (type === "groups" && prev.groupIds.length === 0) newFilters.groupIds = allGroups.map(g => g.id!);
-        if (type === "archivedAccounts" && prev.archivedAccountIds.length === 0) newFilters.archivedAccountIds = archivedAccounts.map(a => a.id!);
       }
       return newFilters;
     });
@@ -169,6 +161,10 @@ export function GlobalStatementSheet({ isOpen, onClose }: GlobalStatementSheetPr
     await new Promise(resolve => setTimeout(resolve, 500));
     
     try {
+      const [{ default: jsPDF }, { default: html2canvas }] = await Promise.all([
+        import("jspdf"),
+        import("html2canvas-pro"),
+      ]);
       const pdf = new jsPDF({
         orientation: "portrait",
         unit: "mm",
@@ -401,15 +397,13 @@ export function GlobalStatementSheet({ isOpen, onClose }: GlobalStatementSheetPr
                     <div style={{ marginBottom: "16px" }}>
                       <h4 style={{ fontSize: "11px", fontWeight: 700, color: "#6b7280", textTransform: "uppercase", letterSpacing: "0.05em", margin: "0 0 4px 0" }}>Investments</h4>
                       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}><span style={{ fontSize: "12px", color: "#4b5563" }}>Total Invested</span><span style={{ fontWeight: 700, fontSize: "12px", color: "#1f2937" }}>{formatCurrency(statementSummary.investments.invested)}</span></div>
-                      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}><span style={{ fontSize: "12px", color: "#4b5563" }}>Current Value</span><span style={{ fontWeight: 700, fontSize: "12px", color: "#1f2937" }}>{formatCurrency(statementSummary.investments.currentValue)}</span></div>
-                      <div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid #e5e7eb", paddingTop: "4px", marginTop: "4px" }}><span style={{ fontWeight: 700, fontSize: "12px", color: "#1f2937" }}>Net Return</span><span style={{ fontWeight: 700, fontSize: "12px", color: statementSummary.investments.returns >= 0 ? '#16a34a' : '#dc2626' }}>{statementSummary.investments.returns >= 0 ? "+" : ""}{formatCurrency(statementSummary.investments.returns)}</span></div>
                     </div>
                   )}
 
                   {statementSummary.savings && (
                     <div style={{ marginBottom: "16px" }}>
                       <h4 style={{ fontSize: "11px", fontWeight: 700, color: "#6b7280", textTransform: "uppercase", letterSpacing: "0.05em", margin: "0 0 4px 0" }}>Savings Goals</h4>
-                      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}><span style={{ fontSize: "12px", color: "#4b5563" }}>Total Saved</span><span style={{ fontWeight: 700, color: "#16a34a", fontSize: "12px" }}>{formatCurrency(statementSummary.savings.saved)}</span></div>
+                      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}><span style={{ fontSize: "12px", color: "#4b5563" }}>Total Saved</span><span style={{ fontWeight: 700, color: "#16a34a", fontSize: "12px" }}>{formatCurrency(statementSummary.savings.currentSaved)}</span></div>
                       <div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid #e5e7eb", paddingTop: "4px", marginTop: "4px" }}><span style={{ fontWeight: 700, fontSize: "12px", color: "#1f2937" }}>Target</span><span style={{ fontWeight: 700, fontSize: "12px", color: "#1f2937" }}>{formatCurrency(statementSummary.savings.target)}</span></div>
                     </div>
                   )}
@@ -457,8 +451,8 @@ export function GlobalStatementSheet({ isOpen, onClose }: GlobalStatementSheetPr
                 </tr>
               </thead>
               <tbody>
-                {page.items.map((t) => (
-                  <React.Fragment key={t.id}>
+                {page.items.map((t, idx) => (
+                  <React.Fragment key={`${t.id || "stmt"}-${idx}`}>
                     {t.monthHeading && (
                       <tr>
                         <td colSpan={4} style={{ padding: "16px 0 4px 0", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", borderBottom: "1px solid #e5e7eb", fontSize: "12px", color: "#111827" }}>
@@ -579,15 +573,13 @@ export function GlobalStatementSheet({ isOpen, onClose }: GlobalStatementSheetPr
                   <div className="space-y-1">
                     <h4 className="text-[11px] font-bold text-[#6b7280] uppercase tracking-wider">Investments</h4>
                     <div className="flex justify-between"><span className="text-[12px] text-[#4b5563] dark:text-[#9ca3af]">Total Invested</span><span className="font-bold text-[12px] text-[#1f2937] dark:text-[#e5e7eb]">{formatCurrency(statementSummary.investments.invested)}</span></div>
-                    <div className="flex justify-between"><span className="text-[12px] text-[#4b5563] dark:text-[#9ca3af]">Current Value</span><span className="font-bold text-[12px] text-[#1f2937] dark:text-[#e5e7eb]">{formatCurrency(statementSummary.investments.currentValue)}</span></div>
-                    <div className="flex justify-between border-t pt-1 mt-1 border-[#e5e7eb] dark:border-[#ffffff]/10"><span className="font-bold text-[12px] text-[#1f2937] dark:text-[#e5e7eb]">Net Return</span><span className={`font-bold text-[12px] ${statementSummary.investments.returns >= 0 ? 'text-[#16a34a]' : 'text-[#dc2626]'}`}>{statementSummary.investments.returns >= 0 ? "+" : ""}{formatCurrency(statementSummary.investments.returns)}</span></div>
                   </div>
                 )}
 
                 {statementSummary.savings && (
                   <div className="space-y-1">
                     <h4 className="text-[11px] font-bold text-[#6b7280] uppercase tracking-wider">Savings Goals</h4>
-                    <div className="flex justify-between"><span className="text-[12px] text-[#4b5563] dark:text-[#9ca3af]">Total Saved</span><span className="font-bold text-[#16a34a] text-[12px]">{formatCurrency(statementSummary.savings.saved)}</span></div>
+                    <div className="flex justify-between"><span className="text-[12px] text-[#4b5563] dark:text-[#9ca3af]">Total Saved</span><span className="font-bold text-[#16a34a] text-[12px]">{formatCurrency(statementSummary.savings.currentSaved)}</span></div>
                     <div className="flex justify-between border-t pt-1 mt-1 border-[#e5e7eb] dark:border-[#ffffff]/10"><span className="font-bold text-[12px] text-[#1f2937] dark:text-[#e5e7eb]">Target</span><span className="font-bold text-[12px] text-[#1f2937] dark:text-[#e5e7eb]">{formatCurrency(statementSummary.savings.target)}</span></div>
                   </div>
                 )}
@@ -636,8 +628,8 @@ export function GlobalStatementSheet({ isOpen, onClose }: GlobalStatementSheetPr
               </tr>
             </thead>
             <tbody>
-              {page.items.map((t) => (
-                <React.Fragment key={t.id}>
+              {page.items.map((t, idx) => (
+                <React.Fragment key={`${t.id || "stmt"}-${idx}`}>
                   {t.monthHeading && (
                     <tr>
                       <td colSpan={4} className="pt-4 pb-1 font-bold uppercase tracking-widest border-b text-[10px] text-[#111827] dark:text-[#ffffff] border-[#e5e7eb] dark:border-[#ffffff]/10">
@@ -786,8 +778,12 @@ export function GlobalStatementSheet({ isOpen, onClose }: GlobalStatementSheetPr
                 <div className="bg-background rounded-2xl border border-border overflow-hidden flex flex-col">
                   {renderCategoryCard("expenses", "Expenses")}
                   {renderCategoryCard("income", "Income")}
-                  {renderCategoryCard("accounts", "Accounts", "accounts", filters.accountIds.length, activeAccounts.length)}
                   {renderCategoryCard("recurring", "Recurring")}
+                  {renderCategoryCard("people", "People", "people", filters.personIds.length, allPeople.length)}
+                  {renderCategoryCard("debts", "Debts", "debts", filters.debtIds.length, allDebts.length)}
+                  {renderCategoryCard("savings", "Savings Goals", "savings", filters.savingsGoalIds.length, allSavings.length)}
+                  {renderCategoryCard("investments", "Investments", "investments", filters.investmentIds.length, allInvestments.length)}
+                  {renderCategoryCard("groups", "Groups", "groups", filters.groupIds.length, allGroups.length)}
                 </div>
               </div>
             </motion.div>
@@ -806,8 +802,6 @@ export function GlobalStatementSheet({ isOpen, onClose }: GlobalStatementSheetPr
       </SafeSheetLayout>
 
       {/* Sub-sheets for entity selection */}
-      <EntityMultiSelectSheet isOpen={activeSheet === "accounts"} onClose={() => setActiveSheet(null)} title="Select Accounts" items={activeAccounts.map(a => ({ id: a.id!, name: a.name, subtitle: a.type }))} selectedIds={filters.accountIds} onApply={(ids) => setFilters({ ...filters, accountIds: ids })} />
-      <EntityMultiSelectSheet isOpen={activeSheet === "archivedAccounts"} onClose={() => setActiveSheet(null)} title="Select Archived Accounts" items={archivedAccounts.map(a => ({ id: a.id!, name: a.name, subtitle: "Archived" }))} selectedIds={filters.archivedAccountIds} onApply={(ids) => setFilters({ ...filters, archivedAccountIds: ids })} />
       <EntityMultiSelectSheet isOpen={activeSheet === "people"} onClose={() => setActiveSheet(null)} title="Select People" items={allPeople.map(p => ({ id: p.id!, name: p.name }))} selectedIds={filters.personIds} onApply={(ids) => setFilters({ ...filters, personIds: ids })} />
       <EntityMultiSelectSheet isOpen={activeSheet === "debts"} onClose={() => setActiveSheet(null)} title="Select Debts" items={allDebts.map(d => ({ id: d.id!, name: d.name, subtitle: d.status }))} selectedIds={filters.debtIds} onApply={(ids) => setFilters({ ...filters, debtIds: ids })} />
       <EntityMultiSelectSheet isOpen={activeSheet === "investments"} onClose={() => setActiveSheet(null)} title="Select Investments" items={allInvestments.map(i => ({ id: i.id!, name: i.name, subtitle: i.type }))} selectedIds={filters.investmentIds} onApply={(ids) => setFilters({ ...filters, investmentIds: ids })} />

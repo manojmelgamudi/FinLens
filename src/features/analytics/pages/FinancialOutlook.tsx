@@ -159,8 +159,8 @@ export function FinancialOutlook() {
         <section className="bg-surface rounded-3xl p-5 border border-border shadow-sm space-y-4">
           <h3 className="text-[15px] font-semibold text-text-primary">End of Month Budgets</h3>
           <div className="space-y-3">
-            {forecast.budgetForecasts.map(b => (
-              <div key={b.budgetId} className="flex flex-col space-y-1">
+            {forecast.budgetForecasts.map((b, idx) => (
+              <div key={`${b.budgetId || "budget"}-${idx}`} className="flex flex-col space-y-1">
                 <div className="flex justify-between items-center text-[13px]">
                   <span className="font-medium text-text-primary">{b.name}</span>
                   <span className={`font-bold ${b.isProjectedToOverspend ? 'text-danger' : 'text-text-primary'}`}>
@@ -193,7 +193,7 @@ export function FinancialOutlook() {
           ) : (
             <div className="space-y-3">
               {events.map((e, idx) => (
-                <div key={e.id + idx} className="flex justify-between items-center group">
+                <div key={`${e.id}-${idx}`} className="flex justify-between items-center group">
                   <div className="flex flex-col">
                     <span className="text-[13px] font-semibold text-text-primary flex items-center">
                       {e.name}

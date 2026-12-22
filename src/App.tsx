@@ -42,6 +42,7 @@ import { NotificationOnboardingModal } from "@/src/features/notifications/compon
 import { useEffect, useRef, useState } from "react";
 import { db } from "@/src/features/core/db/db";
 import { loadDefaultCategories } from "@/src/features/core/utils/defaults";
+import { DatabaseMigrationService } from "@/src/features/core/services/DatabaseMigrationService";
 
 
 import { SheetProvider } from "@/src/features/timeline/context/SheetContext";
@@ -67,7 +68,6 @@ import { ArchivedPeople } from "@/src/features/people/pages/ArchivedPeople";
 import { LoansList } from "@/src/features/loans/pages/Loans";
 import { RecurringList } from "@/src/features/recurring/pages/Recurring";
 import { AddRecurring } from "@/src/features/recurring/pages/AddRecurring";
-import { AccountsList } from "@/src/features/accounts/pages/Accounts";
 import { BudgetsList } from "@/src/features/budgets/pages/Budgets";
 import { Categories } from "@/src/features/categories/pages/Categories";
 import { GlobalSearch } from "@/src/features/search/pages/GlobalSearch";
@@ -81,6 +81,15 @@ const ImportTransactions = lazy(() =>
 // Removed SharePaymentReview
 const Analytics = lazy(() =>
   import("@/src/features/analytics/pages/Analytics").then((module) => ({ default: module.Analytics })),
+);
+const MonthlyCashFlow = lazy(() =>
+  import("@/src/features/cashflow/pages/MonthlyCashFlow").then((module) => ({ default: module.MonthlyCashFlow })),
+);
+const FinancialNotes = lazy(() =>
+  import("@/src/features/settings/pages/FinancialNotes").then((module) => ({ default: module.FinancialNotes })),
+);
+const FinancialNoteDetail = lazy(() =>
+  import("@/src/features/settings/pages/FinancialNotes").then((module) => ({ default: module.FinancialNoteDetail })),
 );
 const AskFinLensPage = lazy(() =>
   import("@/src/features/analytics/pages/AskFinLensPage").then((module) => ({ default: module.AskFinLensPage })),
@@ -169,9 +178,9 @@ function AnimatedRoutes() {
           <Route path="/settings/notifications" element={withTransition(NotificationSettings)} />
           <Route path="/loans" element={withTransition(LoansList)} />
           <Route path="/recurring" element={withTransition(RecurringList)} />
-          <Route path="/accounts" element={withTransition(AccountsList)} />
           <Route path="/categories" element={withTransition(Categories)} />
           <Route path="/budgets" element={withTransition(BudgetsList)} />
+          <Route path="/monthly-cash-flow" element={withTransition(MonthlyCashFlow)} />
           <Route path="/analytics" element={withTransition(Analytics, true)} />
           <Route path="/analytics/ask" element={<Navigate to="/search" replace />} />
           <Route path="/analytics/category/:categoryId" element={withTransition(CategoryAnalytics)} />
@@ -186,7 +195,9 @@ function AnimatedRoutes() {
           <Route path="/settings" element={withTransition(Settings, true)} />
           <Route path="/settings/backup" element={withTransition(BackupSettings)} />
           <Route path="/settings/security" element={withTransition(SecuritySettings)} />
-          <Route path="/settings/shortcuts" element={withTransition(ShortcutsSettings)} />
+          <Route path="/settings/shortcuts" element={isNativeApp() ? withTransition(ShortcutsSettings) : <Navigate to="/settings" replace />} />
+          <Route path="/settings/financial-notes" element={withTransition(FinancialNotes)} />
+          <Route path="/settings/financial-notes/:noteId" element={withTransition(FinancialNoteDetail)} />
           <Route path="/settings/archived-accounts" element={withTransition(ArchivedPeople)} />
           <Route path="/calendar" element={withTransition(FinancialCalendar)} />
           <Route path="/import" element={withTransition(ImportTransactions)} />
@@ -254,65 +265,12 @@ export default function App() {
     const init = async () => {
       await loadDefaultCategories();
       try {
-        const defaultAccount = await db.accounts.get("default_cash");
-        if (!defaultAccount) {
-          await db.accounts.add({
-            id: "default_cash",
-            name: "Cash",
-            type: "cash",
-            color: "#4ade80",
-            balance: 0,
-            allowNegativeBalance: true,
-            createdAt: Date.now(),
-            updatedAt: Date.now(),
-          });
-        }
+        await DatabaseMigrationService.migrateIfNeeded();
       } catch (e) {
-        console.error("Failed to init default data", e);
+        console.error("Database migration failed", e);
       }
-      
+
       try {
-        const allTx = await db.transactions.toArray();
-        const pendingMap = new Map<string, any[]>();
-        const toDelete: string[] = [];
-        const seen = new Set<string>();
-
-        for (const tx of allTx) {
-          if (tx.isDeleted) continue;
-          
-          if (tx.isPending && tx.recurringItemId) {
-            // Group pending transactions by recurringItemId AND occurrence date
-            const key = `${tx.recurringItemId}-${tx.date}`;
-            if (!pendingMap.has(key)) pendingMap.set(key, []);
-            pendingMap.get(key)!.push(tx);
-          } else {
-            // Deduplicate regular identical bugs
-            const key = `${tx.amount}-${tx.category}-${tx.type}-${tx.date}-${tx.note || ""}`;
-            if (seen.has(key)) {
-              toDelete.push(tx.id!);
-            } else {
-              seen.add(key);
-            }
-          }
-        }
-        
-        // Process pending duplicates
-        for (const [key, txs] of pendingMap.entries()) {
-          if (txs.length > 1) {
-            // Sort by createdAt ascending to keep the oldest
-            txs.sort((a, b) => a.createdAt - b.createdAt);
-            // Delete all except the first one
-            for (let i = 1; i < txs.length; i++) {
-              toDelete.push(txs[i].id);
-            }
-          }
-        }
-
-        if (toDelete.length > 0) {
-          await Promise.all(toDelete.map(id => db.transactions.update(id, { isDeleted: true })));
-          console.log("Cleaned up duplicate transactions:", toDelete.length);
-        }
-
         const hasCompleted = localStorage.getItem("finlens_onboarding_completed") === "true";
         if (!hasCompleted) {
           const txCount = await db.transactions.count();
@@ -335,7 +293,7 @@ export default function App() {
         }, 300);
 
       } catch (e) {
-        console.error("Duplicate cleanup failed", e);
+        console.error("App init failed", e);
       }
     };
     init();

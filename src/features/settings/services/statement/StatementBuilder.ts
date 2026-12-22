@@ -48,7 +48,6 @@ export class StatementBuilder {
       new InvestmentAdapter(this.filters, this.startTimestamp, this.endTimestamp, this.currencyCode),
       new RecurringAdapter(this.filters, this.startTimestamp, this.endTimestamp, this.currencyCode),
       new AccountAdapter(this.filters, this.startTimestamp, this.endTimestamp, this.currencyCode, false), // Active Accounts
-      new AccountAdapter(this.filters, this.startTimestamp, this.endTimestamp, this.currencyCode, true), // Archived Accounts
       new SavingsGoalAdapter(this.filters, this.startTimestamp, this.endTimestamp, this.currencyCode),
       new GroupAdapter(this.filters, this.startTimestamp, this.endTimestamp, this.currencyCode),
     ];
@@ -94,12 +93,6 @@ export class StatementBuilder {
       else if (res.sourceType === "savings") finalSummary.savings = res.summary as any;
       else if (res.sourceType === "groups") finalSummary.groups = res.summary as any;
       else if (res.sourceType === "accounts") {
-        if (!finalSummary.accounts) finalSummary.accounts = { moneyIn: 0, moneyOut: 0, netActivity: 0 };
-        finalSummary.accounts.moneyIn += res.summary.moneyIn;
-        finalSummary.accounts.moneyOut += res.summary.moneyOut;
-        finalSummary.accounts.netActivity += res.summary.netActivity;
-      }
-      else if (res.sourceType === "archivedAccounts") {
         if (!finalSummary.accounts) finalSummary.accounts = { moneyIn: 0, moneyOut: 0, netActivity: 0 };
         finalSummary.accounts.moneyIn += res.summary.moneyIn;
         finalSummary.accounts.moneyOut += res.summary.moneyOut;

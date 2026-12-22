@@ -185,14 +185,13 @@ export async function buildAiContext(analytics: any, domains: FinancialDomain[],
   }
 
   // Inject raw application data for precise entity resolution (People, Goals, Investments, etc.)
-  const [allPeople, allGroups, allGoals, allRecurring, allInvestments, allBudgets, allAccounts, allLoans] = await Promise.all([
+  const [allPeople, allGroups, allGoals, allRecurring, allInvestments, allBudgets, allLoans] = await Promise.all([
     db.people.filter(p => !p.isDeleted).toArray(),
     db.groups.filter(g => !g.isDeleted).toArray(),
     db.savingsGoals.filter(g => !g.isDeleted).toArray(),
     db.recurringItems.filter(r => !r.isDeleted).toArray(),
     db.investments.filter(i => i.status !== "closed" && i.status !== "sold").toArray(),
     db.budgets.toArray(),
-    db.accounts.filter(a => !a.isDeleted).toArray(),
     db.loans.filter(l => !l.isDeleted).toArray()
   ]);
 
@@ -201,9 +200,8 @@ export async function buildAiContext(analytics: any, domains: FinancialDomain[],
     groups: allGroups.map(g => ({ id: g.id, name: g.name, type: g.type })),
     savingsGoals: allGoals.map(g => ({ id: g.id, name: g.name, target: g.targetAmount, progress: g.currentAmount, status: g.status })),
     recurringItems: allRecurring.map(r => ({ id: r.id, name: r.name, amount: r.amount, frequency: r.frequency, type: r.type, status: r.status })),
-    investments: allInvestments.map(i => ({ id: i.id, name: i.name, type: i.type, category: i.category, currentValue: i.currentValue, investedAmount: i.investedAmount })),
+    investments: allInvestments.map(i => ({ id: i.id, name: i.name, type: i.investmentType || i.type, amountInvested: i.amountInvested ?? i.investedAmount ?? 0 })),
     budgets: allBudgets.map(b => ({ id: b.id, name: b.name, amount: b.amount, category: b.category, period: b.period })),
-    accounts: allAccounts.map(a => ({ id: a.id, name: a.name, type: a.type, balance: a.balance })),
     loans: allLoans.map(l => ({ id: l.id, name: l.name, type: l.type, principal: l.principalAmount, status: l.status, template: l.template }))
   };
 
