@@ -151,10 +151,10 @@ export function Onboarding({ onComplete }: OnboardingProps) {
       </p>
       <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 max-w-[320px] mb-7 text-left space-y-2">
         <p className="text-[14px] text-white/85 leading-relaxed">
-          Uninstalling the app or clearing your browser data may lead to data loss.
+          Uninstalling the app may lead to data loss.
         </p>
         <p className="text-[14px] text-white/95 font-semibold leading-relaxed">
-          Make sure to export your data from Settings before clearing browser data or uninstalling the app.
+          Make sure to export your data from More → Manage Data → Export Data before uninstalling the app.
         </p>
       </div>
       <button

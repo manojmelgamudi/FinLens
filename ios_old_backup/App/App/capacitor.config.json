@@ -1,0 +1,17 @@
+{
+	"appId": "com.finlens.app",
+	"appName": "FinLens",
+	"webDir": "dist",
+	"plugins": {
+		"StatusBar": {
+			"overlaysWebView": true
+		}
+	},
+	"packageClassList": [
+		"FirebaseAuthenticationPlugin",
+		"AppPlugin",
+		"KeyboardPlugin",
+		"SplashScreenPlugin",
+		"StatusBarPlugin"
+	]
+}
